@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { memo, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ArrowLeft, Check, Eye, EyeOff, Lock, X } from '../components/icons'
 import { Avatar, Brand, CompanyLogo, FitRing, Monogram } from '../components/ui'
@@ -212,7 +212,7 @@ function AuthShell({ children, back = false }: { children: ReactNode; back?: boo
 }
 
 /** Wide screens only: the intro slides on a panel beside the form, turning every few seconds. */
-function Showcase() {
+const Showcase = memo(function Showcase() {
   const [at, setAt] = useState(0)
   const [paused, setPaused] = useState(false)
   useEffect(() => {
@@ -251,7 +251,7 @@ function Showcase() {
       </div>
     </aside>
   )
-}
+})
 
 function AuthField({ label, id, error, hint, children }: { label: string; id: string; error?: string; hint?: string; children: ReactNode }) {
   return (

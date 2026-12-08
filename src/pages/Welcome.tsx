@@ -126,8 +126,40 @@ export function Welcome() {
       // Phones: a plain full-screen page like native setup flows (no card, slim progress bar). Larger screens: a card.
       <div className={`min-h-dvh pb-[calc(48px+var(--sab))] ${phone ? 'bg-card' : ''}`}>
         {header}
-        <main className={`mx-auto max-w-[620px] ${phone ? 'px-5' : 'px-5 pt-6'}`}>
-          {phone ? <Progress at={step === 'review' ? 1 : 2} /> : <Stepper at={step === 'review' ? 1 : 2} />}
+        <main className={`mx-auto px-5 ${phone ? 'max-w-[620px]' : step === 'review' ? 'max-w-[1080px] pt-6' : 'max-w-[620px] pt-6'}`}>
+          {phone ? <Progress at={step === 'review' ? 1 : 2} /> : <div className="mx-auto max-w-[620px]"><Stepper at={step === 'review' ? 1 : 2} /></div>}
+          {!phone && step === 'review' && draft ? (
+            // Larger screens: what we found and the actions on the left, the fields to fix on the right.
+            <div className="fade-in mt-6 grid items-start gap-5 lg:grid-cols-[340px_minmax(0,1fr)]">
+              <aside className="card !rounded-[24px] p-6 lg:sticky lg:top-6">
+                <h1 className="text-[24px] leading-tight font-bold tracking-[-0.025em]">Check what we found</h1>
+                <p className="mt-2 flex items-start gap-1.5 text-[14px] text-muted-foreground">
+                  <ShieldCheck className="mt-0.5 size-4 shrink-0 text-success" />
+                  <span>{draft.fileName ? `From ${draft.fileName === 'sample-resume.txt' ? 'the sample resume' : draft.fileName}. ` : ''}Fix anything we got wrong.</span>
+                </p>
+                {draft.experience.length > 0 && (
+                  <div className="mt-5 rounded-2xl bg-muted/60 p-4">
+                    <p className="mb-2 text-[12px] font-semibold tracking-[.06em] text-muted-foreground uppercase">Roles we found</p>
+                    <ul className="space-y-2 text-[13.5px]">
+                      {draft.experience.slice(0, 4).map((e, i) => (
+                        <li key={i} className="min-w-0">
+                          <p className="truncate font-semibold">{e.title}</p>
+                          <p className="flex justify-between gap-2 text-[12.5px] text-muted-foreground"><span className="truncate">{e.company}</span>{(e.from || e.to) && <span className="shrink-0 font-mono">{e.from}–{e.to}</span>}</p>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                <button type="button" className="btn btn-primary mt-6 !h-12 w-full" onClick={finish} disabled={!draft.skills.length && !draft.targetRole}>
+                  Show my matches <ArrowRight className="size-4" />
+                </button>
+                <button type="button" className="btn btn-outline mt-2 !h-11 w-full" onClick={() => { setStep('drop'); setDraft(null) }}>Use another resume</button>
+              </aside>
+              <section className="card !rounded-[24px] p-7">
+                <ProfileEditor value={draft} onChange={setDraft} />
+              </section>
+            </div>
+          ) : (
           <section className={phone ? 'fade-in mt-5' : 'card fade-in mt-4 overflow-hidden !rounded-[24px]'}>
             {step === 'review' && draft && (
               <div className={phone ? '' : 'p-7'}>
@@ -168,7 +200,8 @@ export function Welcome() {
               </div>
             )}
           </section>
-          {step === 'review' && draft && (
+          )}
+          {phone && step === 'review' && draft && (
             // Sticky on phones so the main action is always under the thumb.
             <div className={phone ? 'sticky bottom-0 z-10 -mx-5 mt-6 border-t border-border bg-card/90 px-5 pt-3 pb-[calc(12px+var(--sab))] backdrop-blur-xl' : 'mt-4 flex gap-2'}>
               {!phone && <button type="button" className="btn btn-outline !h-12" onClick={() => { setStep('drop'); setDraft(null) }}>Use another resume</button>}
@@ -192,7 +225,7 @@ export function Welcome() {
           onDragOver={(e) => { if (step === 'drop' && !paste) { e.preventDefault(); setDrag(true) } }}
           onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setDrag(false) }}
           onDrop={(e) => { e.preventDefault(); setDrag(false); if (step === 'drop' && !paste) onFile(e.dataTransfer.files[0]) }}
-          className="arc-panel relative mx-auto max-w-[1180px] overflow-clip px-5 pt-12 pb-8 max-sm:min-h-[calc(100dvh-4rem-var(--sat))] sm:rounded-[32px] sm:px-8 sm:pt-20 sm:pb-12">
+          className="arc-panel relative mx-auto max-w-[1180px] overflow-clip px-5 pt-12 pb-8 max-sm:min-h-[calc(100dvh-4rem-var(--sat))] sm:rounded-[32px] sm:px-8 sm:pt-16 sm:pb-8">
           <div className="arc-blob arc-blob-a" aria-hidden="true" />
           <div className="arc-blob arc-blob-b" aria-hidden="true" />
           <div className="arc-blob arc-blob-c" aria-hidden="true" />
@@ -202,6 +235,7 @@ export function Welcome() {
             <div className="arc-word mb-6 flex justify-center sm:mb-7" style={{ ['--i' as string]: 0 }}>
               <KaisOrb size={92} busy={step === 'reading'} />
             </div>
+            {step !== 'reading' && (<>
             <p className="arc-word mx-auto inline-flex items-center gap-1.5 rounded-full bg-white/70 px-3 py-1 text-[12.5px] font-semibold text-soft shadow-[0_0_0_1px_rgb(0_0_0/.06)] backdrop-blur" style={{ ['--i' as string]: 0 }}>
               <Sparkles className="size-3.5 text-primary" />Free resume-to-job matching
             </p>
@@ -213,10 +247,12 @@ export function Welcome() {
             <p className="arc-word mx-auto mt-4 max-w-[46ch] text-[15.5px] leading-relaxed text-pretty text-soft sm:text-[17px]" style={{ ['--i' as string]: 8 }}>
               Fitwise ranks {jobs.length ? <b className="font-semibold text-foreground tabular-nums">{jobs.length.toLocaleString('en-IN')} open roles</b> : 'open roles'} from {companies ? <b className="font-semibold text-foreground tabular-nums">{companies} companies</b> : 'company careers pages'} against your skills, experience and the role you want.
             </p>
+            </>)}
+            {step === 'reading' && <h1 className="fade-in text-[24px] font-semibold tracking-[-0.03em] sm:text-[30px]">Reading your resume…</h1>}
           </div>
 
           {/* Upload: just the button. Reading and pasting open in a white card in its place. */}
-          <div className="arc-word relative mx-auto mt-8 max-w-[420px] sm:mt-10" style={{ ['--i' as string]: 10 }}>
+          <div className={`arc-word relative mx-auto max-w-[420px] ${step === 'reading' ? 'mt-6' : 'mt-8 sm:mt-10'}`} style={{ ['--i' as string]: 10 }}>
             {step === 'reading' || paste ? (
               <div className="rounded-[24px] bg-white p-4 text-left shadow-[0_1px_2px_rgb(0_0_0/.06),0_24px_60px_-12px_rgb(20_30_60/.25)]">
                 {step === 'reading' ? (
@@ -268,10 +304,9 @@ export function Welcome() {
           </div>
 
           <p className="relative mt-6 text-center text-[12.5px] text-muted-foreground">No account, no card, and you never pay to apply.</p>
-        </section>
 
-        {/* Where the roles come from */}
-        <div className="mx-auto mt-10 max-w-[1180px] text-center">
+          {/* Where the roles come from */}
+        <div className="relative mx-auto mt-10 max-w-[900px] border-t border-black/[.06] pt-6 text-center sm:mt-12">
           <p className="text-[13px] text-muted-foreground">Live roles from company careers pages, including</p>
           <div className="arc-marquee mt-4" aria-label={LOGOS.map((b) => b.company).join(', ')}>
             <div className="arc-track" aria-hidden="true">
@@ -283,6 +318,7 @@ export function Welcome() {
             </div>
           </div>
         </div>
+        </section>
 
         {/* How it works */}
         <ol className="mx-auto mt-10 grid max-w-[1180px] gap-3 px-1 sm:grid-cols-3">

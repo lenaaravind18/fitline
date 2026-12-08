@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { createContext, startTransition, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { BOARDS, cacheFresh, cleanLocation, loadAllJobs, readCache, roleQuery, TTL, type FeedStatus, type Job } from './jobs'
 import { rankJobs, type Ranked } from './match'
 import { setNativeTheme } from './native'
@@ -62,6 +62,15 @@ function load<T>(key: string, fallback: T): T {
 }
 function save(key: string, v: unknown) {
   try { localStorage.setItem(key, JSON.stringify(v)) } catch { /* storage unavailable */ }
+}
+
+const AUTH_ROUTE = /^#\/(start|signup|login)([/?]|$)/
+/** Runs `fn` now, or once the page leaves the auth screens. Returns a cancel function. */
+function whenPastAuth(fn: () => void) {
+  if (!AUTH_ROUTE.test(location.hash)) { fn(); return () => {} }
+  const on = () => { if (!AUTH_ROUTE.test(location.hash)) { window.removeEventListener('hashchange', on); fn() } }
+  window.addEventListener('hashchange', on)
+  return () => window.removeEventListener('hashchange', on)
 }
 
 export function StoreProvider({ children }: { children: ReactNode }) {
@@ -141,18 +150,23 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     abort.current = ac
     setLoading(true)
     let lastPaint = 0
+    // Feed updates are low priority, so typing and taps are never held up by re-ranking.
     loadAllJobs((status, partial) => {
-      setFeed(status)
-      // Show jobs as boards arrive, but don't re-rank on every single board.
-      if (Date.now() - lastPaint > 600 || status.every((s) => s.state !== 'loading')) {
-        lastPaint = Date.now()
-        setJobs(partial)
-      }
+      startTransition(() => {
+        setFeed(status)
+        // Show jobs as boards arrive, but don't re-rank on every single board.
+        if (Date.now() - lastPaint > 600 || status.every((s) => s.state !== 'loading')) {
+          lastPaint = Date.now()
+          setJobs(partial)
+        }
+      })
     }, ac.signal, queryRef.current)
       .then((all) => {
         if (ac.signal.aborted) return
-        setJobs(all)
-        setFetchedAt(Date.now())
+        startTransition(() => {
+          setJobs(all)
+          setFetchedAt(Date.now())
+        })
       })
       .finally(() => { if (!ac.signal.aborted) setLoading(false) })
   }, [])
@@ -160,6 +174,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   // Show the cached feed at once; fetch a fresh one when it is older than a few hours.
   useEffect(() => {
     let live = true
+    let hold = () => {}
     readCache().then((c) => {
       if (!live) return
       if (c) {
@@ -168,11 +183,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         setFeed(BOARDS.map((board) => ({ board, state: 'ok', count: c.jobs.filter((j) => j.board === board.slug).length })))
       }
       // A new target role needs a fresh search of the big employers.
-      if (!cacheFresh(c) || (c?.query || '') !== queryRef.current) refresh()
+      // Wait until the person is past the intro, sign up and log in screens, so typing there stays quick.
+      if (!cacheFresh(c) || (c?.query || '') !== queryRef.current) hold = whenPastAuth(refresh)
       else setLoading(false)
     })
     return () => {
       live = false
+      hold()
       abort.current?.abort()
     }
   }, [refresh])
