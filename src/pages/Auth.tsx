@@ -1,6 +1,6 @@
 import { memo, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ArrowLeft, Check, Eye, EyeOff, Lock, X } from '../components/icons'
+import { ArrowLeft, Check, CheckBold, Eye, EyeOff, Lock, X } from '../components/icons'
 import { Avatar, Brand, CompanyLogo, FitRing, Monogram } from '../components/ui'
 import { deleteAccount, logIn, normEmail, signUp, useAccount, validEmail } from '../lib/account'
 import { useStore } from '../lib/store'
@@ -32,7 +32,7 @@ export function Start() {
         <ul className="mt-7 space-y-3">
           {SLIDES.map((s) => (
             <li key={s.title} className="flex items-center gap-3 text-[15px] font-medium">
-              <span className="grid size-6 shrink-0 place-items-center rounded-full bg-primary-soft text-primary"><Check className="size-3.5" /></span>
+              <span className="grid size-6 shrink-0 place-items-center rounded-full bg-primary-soft text-primary"><CheckBold className="size-3.5" /></span>
               {s.title}
             </li>
           ))}

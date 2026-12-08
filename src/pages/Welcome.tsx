@@ -1,4 +1,4 @@
-import { ArrowRight, Check, CloudUpload, Lock, ShieldCheck, Sparkles, TriangleAlert, X } from '../components/icons'
+import { ArrowRight, CheckBold, CloudUpload, Lock, ShieldCheck, Sparkles, TriangleAlert, X } from '../components/icons'
 import { useCallback, useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { MatchLoader, PARSE_STAGES, ParseLoader, STAGE_MS } from '../components/ParseLoader'
@@ -108,15 +108,13 @@ export function Welcome() {
   const goHome = useCallback(() => nav('/'), [nav])
 
   const header = (
-    <header className={`flex h-16 items-center gap-2.5 px-5 pt-[var(--sat)] ${phone ? 'sticky top-0 z-30 bg-card/85 backdrop-blur-xl' : 'mx-auto max-w-[1180px]'}`} style={{ boxSizing: 'content-box' }}>
+    <header className={`flex h-16 items-center gap-2.5 px-5 pt-[var(--sat)] ${phone ? 'sticky top-0 z-30 bg-card/85 backdrop-blur-xl' : 'mx-auto w-full max-w-[1180px] box-border'}`} style={phone ? { boxSizing: 'content-box' } : undefined}>
       <Brand size={28} />
       {profile ? (
         <button type="button" onClick={() => nav(-1)} className="ml-auto grid size-10 place-items-center rounded-full text-muted-foreground hover:bg-muted" aria-label="Close">
           <X className="size-5" />
         </button>
-      ) : (
-        <span className="ml-auto rounded-full px-3 py-1.5 text-[12.5px] font-medium text-soft shadow-[inset_0_0_0_1px_var(--border)]">Free, no sign-up</span>
-      )}
+      ) : null}
     </header>
   )
 
@@ -124,14 +122,15 @@ export function Welcome() {
   if (step === 'review' || step === 'matching') {
     return (
       // Phones: a plain full-screen page like native setup flows (no card, slim progress bar). Larger screens: a card.
-      <div className={`min-h-dvh pb-[calc(48px+var(--sab))] ${phone ? 'bg-card' : ''}`}>
+      // Larger screens, check step: one screen tall; only the fields panel scrolls.
+      <div className={`min-h-dvh pb-[calc(48px+var(--sab))] ${phone ? 'bg-card' : ''} ${!phone && step === 'review' ? 'lg:flex lg:h-dvh lg:flex-col lg:pb-6' : ''}`}>
         {header}
-        <main className={`mx-auto px-5 ${phone ? 'max-w-[620px]' : step === 'review' ? 'max-w-[1080px] pt-6' : 'max-w-[620px] pt-6'}`}>
-          {phone ? <Progress at={step === 'review' ? 1 : 2} /> : <div className="mx-auto max-w-[620px]"><Stepper at={step === 'review' ? 1 : 2} /></div>}
+        <main className={`mx-auto w-full px-5 ${phone ? 'max-w-[620px]' : step === 'review' ? 'max-w-[1080px] pt-6 lg:flex lg:min-h-0 lg:flex-1 lg:flex-col' : 'max-w-[620px] pt-6'}`}>
+          {phone ? <Progress at={step === 'review' ? 1 : 2} /> : <div className="mx-auto w-full max-w-[620px]"><Stepper at={step === 'review' ? 1 : 2} /></div>}
           {!phone && step === 'review' && draft ? (
             // Larger screens: what we found and the actions on the left, the fields to fix on the right.
-            <div className="fade-in mt-6 grid items-start gap-5 lg:grid-cols-[340px_minmax(0,1fr)]">
-              <aside className="card !rounded-[24px] p-6 lg:sticky lg:top-6">
+            <div className="fade-in mt-6 grid items-start gap-5 lg:min-h-0 lg:flex-1 lg:grid-cols-[340px_minmax(0,1fr)]">
+              <aside className="card !rounded-[24px] p-6">
                 <h1 className="text-[24px] leading-tight font-bold tracking-[-0.025em]">Check what we found</h1>
                 <p className="mt-2 flex items-start gap-1.5 text-[14px] text-muted-foreground">
                   <ShieldCheck className="mt-0.5 size-4 shrink-0 text-success" />
@@ -155,7 +154,7 @@ export function Welcome() {
                 </button>
                 <button type="button" className="btn btn-outline mt-2 !h-11 w-full" onClick={() => { setStep('drop'); setDraft(null) }}>Use another resume</button>
               </aside>
-              <section className="card !rounded-[24px] p-7">
+              <section className="card !rounded-[24px] p-7 lg:h-full lg:overflow-y-auto lg:overscroll-contain">
                 <ProfileEditor value={draft} onChange={setDraft} />
               </section>
             </div>
@@ -347,7 +346,7 @@ function FileRow({ name }: { name: string }) {
         <p className="truncate text-[13.5px] font-semibold">{name}</p>
         <p className="text-[12px] text-muted-foreground">Uploaded to this device only</p>
       </div>
-      <span className="grid size-7 place-items-center rounded-full bg-[#16a34a] text-white"><Check className="size-4" /></span>
+      <span className="grid size-7 place-items-center rounded-full bg-[#16a34a] text-white"><CheckBold className="size-4" /></span>
     </div>
   )
 }
@@ -372,7 +371,7 @@ function Stepper({ at }: { at: number }) {
         return (
           <li key={label} className="flex flex-1 items-center gap-2" aria-current={now ? 'step' : undefined}>
             <span className={`grid size-8 shrink-0 place-items-center rounded-full text-[12px] font-semibold ${done ? 'bg-success text-white' : now ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'}`}>
-              {done ? <Check className="size-4" /> : icon}
+              {done ? <CheckBold className="size-[18px]" /> : icon}
             </span>
             <span className={`text-[13px] font-semibold ${now ? 'text-foreground' : 'text-muted-foreground'}`}>{label}</span>
             {i < steps.length - 1 && <span className={`h-[2px] flex-1 rounded-full ${done ? 'bg-success' : 'bg-muted'}`} />}
