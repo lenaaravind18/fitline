@@ -3,11 +3,12 @@
 // action card (jobs, a guided Naukri-style application, skill gaps, follow-ups…).
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, Briefcase, Check, ChevronDown, Copy, Edit, ExternalLink, MapPin, Plus, RefreshCw, Send, Sparkles, X } from '../components/icons'
+import { ArrowLeft, ArrowRight, Briefcase, Check, ChevronDown, Copy, Edit, MapPin, Plus, RefreshCw, Send, Sparkles, X } from '../components/icons'
 import { KaisOrb } from '../components/Orb'
 import { ArrowUp20Filled, Mic20Regular, History20Regular, ThumbLike20Regular, ThumbLike20Filled, ThumbDislike20Regular, ThumbDislike20Filled, Compose20Regular, Stop20Filled, Flash20Filled, ArrowDown20Regular, ThumbDislike16Regular } from '@fluentui/react-icons'
 import { ApplySheet } from '../components/ApplySheet'
-import { CopyButton } from '../components/ApplyKit'
+import { ContactRow, CopyButton } from '../components/ApplyKit'
+import { cityOf } from '../lib/people'
 import { useDescription } from '../components/JobDetail'
 import { CompanyLogo, FitRing } from '../components/ui'
 import { coverLetter, detailsFrom, saveAnswer, useAnswers, type Answers } from '../lib/apply'
@@ -613,22 +614,11 @@ function LetterCard({ r, profile }: { r: Ranked; profile: Profile }) {
 
 function ContactsCard({ r, profile }: { r: Ranked; profile: Profile }) {
   const list = outreachFor(profile, r.job, r.fit)
+  // Same rows as the job page: real people with photos, nearest first; the first group opens straight away.
   return (
-    <div className="scout-card !p-1.5">
-      {list.map((c) => (
-        <div key={c.kind} className="rounded-xl p-2.5">
-          <div className="flex items-start gap-3">
-            <div className="min-w-0 flex-1">
-              <p className="text-[14px] font-semibold">{c.title}</p>
-              <p className="text-[12.5px] text-muted-foreground">{c.why}</p>
-            </div>
-            <a href={c.linkedin} target="_blank" rel="noopener noreferrer" className="btn btn-outline btn-sm shrink-0">Find on LinkedIn <ExternalLink className="size-3.5" /></a>
-          </div>
-          <p className="mt-2 rounded-lg bg-background/60 p-2.5 text-[13px] text-soft">{c.note}</p>
-          <div className="mt-2 flex gap-2"><CopyButton text={c.note} label="Copy note" />{c.referral && <CopyButton text={c.referral} label="Copy referral ask" />}</div>
-        </div>
-      ))}
-    </div>
+    <ul className="scout-card divide-y divide-border !p-0">
+      {list.map((c, i) => <ContactRow key={c.kind} c={c} city={cityOf(profile.location)} defaultOpen={i === 0} />)}
+    </ul>
   )
 }
 

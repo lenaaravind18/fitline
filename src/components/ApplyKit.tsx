@@ -64,8 +64,9 @@ const KIND_ICON: Record<ContactKind, ReactNode> = {
 type Tab = 'note' | 'message' | 'referral'
 const TAB_LABEL: Record<Tab, string> = { note: 'Connection note', message: 'Message', referral: 'Ask for referral' }
 
-function ContactRow({ c, city }: { c: ContactTarget; city: string }) {
-  const [open, setOpen] = useState(false)
+/** One kind of contact (recruiters, managers…): expands to real people on LinkedIn and a note addressed to the one you pick. */
+export function ContactRow({ c, city, defaultOpen = false }: { c: ContactTarget; city: string; defaultOpen?: boolean }) {
+  const [open, setOpen] = useState(defaultOpen)
   const [tab, setTab] = useState<Tab>('note')
   const [note, setNote] = useState(c.note)
   const [msg, setMsg] = useState(c.message)

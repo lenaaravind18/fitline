@@ -110,12 +110,18 @@ export function outreachFor(profile: Profile, job: Job, fit: Fit): ContactTarget
   const company = job.company
   const fam = job.families[0] || roleFamilies(job.title)[0]
   const managerTitle = MANAGER_BY_FAMILY[fam] || (job.department ? `${job.department} Manager` : 'Hiring Manager')
-  const skills = fit.matched.slice(0, 2)
-  const skillText = skills.length === 2 ? `${skills[0]} and ${skills[1]}` : skills[0] || profile.targetRole
+  // The skills this job asks for that you have; failing that, your own top skills. Never the job title.
+  const skills = fit.matched.length ? fit.matched.slice(0, 2) : profile.skills.slice(0, 2)
+  const skillText = skills.length === 2 ? `${skills[0]} and ${skills[1]}` : skills[0] || ''
+  const asRole = `as a ${profile.targetRole || 'professional'}`
   const n = Math.round(profile.years)
   const years = profile.years >= 1 ? `${n} year${n === 1 ? '' : 's'}` : 'hands-on experience'
-  const spent = profile.years >= 1 ? `I've spent ${years} on ${skillText}.` : `I've been working with ${skillText}.`
-  const bring = profile.years >= 1 ? `I bring ${years} with ${skillText}.` : `I work with ${skillText}.`
+  const spent = skillText
+    ? (profile.years >= 1 ? `I've spent ${years} on ${skillText}.` : `I've been working with ${skillText}.`)
+    : (profile.years >= 1 ? `I've spent ${years} ${asRole}.` : `I've been working ${asRole}.`)
+  const bring = skillText
+    ? (profile.years >= 1 ? `I bring ${years} with ${skillText}.` : `I work with ${skillText}.`)
+    : (profile.years >= 1 ? `I bring ${years} ${asRole}.` : `I work ${asRole}.`)
   const over = profile.years >= 1 ? `Over ${years} I've` : `So far I've`
   const fullName = profile.name && profile.name !== 'You' ? profile.name : '[Your name]'
   const me = fullName === '[Your name]' ? fullName : fullName.split(' ')[0]
@@ -125,12 +131,14 @@ export function outreachFor(profile: Profile, job: Job, fit: Fit): ContactTarget
   const myTitle = (now?.title || profile.targetRole || role).replace(/\s*\(.*?\)\s*/g, ' ').trim()
   // "I'm Lena, a Senior Product Designer at Kebs.ai" — from the resume, so nothing needs filling in.
   const intro = `I'm ${me === '[Your name]' ? 'a' : `${me}, a`} ${myTitle}${nowCompany && nowCompany !== company ? ` at ${nowCompany}` : ''}`
+  // Ends a sentence after the intro without doubling a full stop ("Fintech Co." + ".").
+  const introEnd = /\.$/.test(intro) ? intro : `${intro}.`
   const c = contactsFrom(profile.resumeText)
   const reach = [c.phone, c.email].filter(Boolean).join(' · ')
   const links = [c.linkedin && `LinkedIn: ${c.linkedin}`, c.portfolio && `Portfolio: ${c.portfolio}`].filter(Boolean).join('\n')
   const sign = `\n\nThanks,\n${fullName}${reach ? `\n${reach}` : ''}${links ? `\n${links}` : ''}`
   const link = `\n\nJob post: ${job.url}`
-  const top3 = fit.matched.slice(0, 3).join(', ') || skillText
+  const top3 = fit.matched.slice(0, 3).join(', ') || profile.skills.slice(0, 3).join(', ') || profile.targetRole
   const referral = (who: string) =>
     `Hi ${firstName},\n\n${intro} with ${profile.years >= 1 ? `${years} of experience` : 'hands-on experience'} in ${top3}. ` +
     `I'm applying for the ${job.title} role at ${company}${who}, and I think my work lines up well with what the team needs.` +
@@ -153,14 +161,14 @@ export function outreachFor(profile: Profile, job: Job, fit: Fit): ContactTarget
       google: googleXray(company, 'recruiter'),
       search: { company, role: 'recruiter' },
       note: fit200([
-        `Hi ${firstName}, ${intro}.`,
+        `Hi ${firstName}, ${introEnd}`,
         `I've applied for the ${role} role at ${company}.`,
         bring,
         'Could you point me to the right person on the hiring team?',
       ]),
       message:
         `Hi ${firstName},\n\nI've just applied for the ${job.title} role at ${company} and wanted to reach out directly. ` +
-        `${intro} with ${profile.years >= 1 ? `${years} of experience` : 'hands-on experience'}, mostly with ${fit.matched.slice(0, 4).join(', ') || skillText}.` +
+        `${intro} with ${profile.years >= 1 ? `${years} of experience` : 'hands-on experience'}, mostly with ${fit.matched.slice(0, 4).join(', ') || skillText || profile.targetRole}.` +
         `\n\nIf it helps, I'm happy to share my resume here or have a quick call about the role.` + link + sign,
     },
     {
@@ -171,14 +179,14 @@ export function outreachFor(profile: Profile, job: Job, fit: Fit): ContactTarget
       google: googleXray(company, managerTitle),
       search: { company, role: managerTitle },
       note: fit200([
-        `Hi ${firstName}, ${intro}.`,
+        `Hi ${firstName}, ${introEnd}`,
         `I'm applying for the ${role} role at ${company}.`,
         spent,
         'Would you be open to a short chat about the team?',
       ]),
       message:
-        `Hi ${firstName},\n\n${intro}. I came across the ${job.title} opening at ${company} and it lines up closely with what I do. ` +
-        `${over} worked with ${fit.matched.slice(0, 3).join(', ') || skillText}, and I'd like to bring that to your team.` +
+        `Hi ${firstName},\n\n${introEnd} I came across the ${job.title} opening at ${company} and it lines up closely with what I do. ` +
+        `${over} worked with ${fit.matched.slice(0, 3).join(', ') || skillText || 'this kind of work'}, and I'd like to bring that to your team.` +
         `\n\nWould you be open to a 15-minute conversation about what the team is working on? I've also applied through the careers page.` + link + sign,
     },
     {
@@ -189,15 +197,15 @@ export function outreachFor(profile: Profile, job: Job, fit: Fit): ContactTarget
       google: googleXray(company, role),
       search: { company, role: role },
       note: fit200([
-        `Hi ${firstName}, ${intro}.`,
+        `Hi ${firstName}, ${introEnd}`,
         `I'm applying for a ${role} role at ${company}.`,
-        `I work with ${skillText}.`,
+        skillText ? `I work with ${skillText}.` : `I work ${asRole}.`,
         'Could I ask you a couple of questions about the team?',
       ]),
       message:
         `Hi ${firstName},\n\n${intro}, and I'm applying for the ${job.title} role at ${company}. I'd value a peer's view. ` +
         `What's the day-to-day like, and what does the team look for?` +
-        `\n\nIf you think I'd be a good fit after a quick look at my background (${skillText}), I'd be grateful for a referral. No pressure at all.` + link + sign,
+        `\n\nIf you think I'd be a good fit after a quick look at my background (${skillText || profile.targetRole}), I'd be grateful for a referral. No pressure at all.` + link + sign,
       referral: referral(''),
     },
   ]
@@ -211,14 +219,14 @@ export function outreachFor(profile: Profile, job: Job, fit: Fit): ContactTarget
       google: googleXray(company, uni),
       search: { company, role: uni },
       note: fit200([
-        `Hi ${firstName}, fellow ${uni} grad here. ${intro}.`,
+        `Hi ${firstName}, fellow ${uni} grad here. ${introEnd}`,
         `I'm applying for the ${role} role at ${company}.`,
         'Would you have 10 minutes to tell me about the team?',
       ]),
       message:
         `Hi ${firstName},\n\nI saw you're at ${company}, and I'm a fellow ${uni} graduate. ` +
         `I'm applying for the ${job.title} role and would love to hear how you've found it there.` +
-        `\n\nI work with ${skillText}. If you think I'd fit, a referral would mean a lot.` + link + sign,
+        `\n\n${skillText ? `I work with ${skillText}.` : `I work ${asRole}.`} If you think I'd fit, a referral would mean a lot.` + link + sign,
       referral: referral(` (we're both ${uni} alumni)`),
     })
   }
