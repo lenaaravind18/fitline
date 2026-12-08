@@ -156,27 +156,45 @@ function DesktopHeader() {
 }
 
 /** Phone header: your photo (opens the side menu) and a search pill, like the big job apps. */
+/** Phone title per tab. Sub-screens (Scout, Profile) draw their own back bar instead. */
+const PHONE_TITLES: [RegExp, string][] = [[/^\/jobs/, 'Jobs'], [/^\/tracker/, 'My jobs'], [/^\/alerts/, 'Alerts']]
+
 function PhoneHeader() {
   const { profile } = useStore()
   const { q, setQ, submit } = useSearch()
+  const loc = useLocation()
   const [menu, setMenu] = useState(false)
+  const [searching, setSearching] = useState(false)
+  useEffect(() => setSearching(false), [loc.pathname])
+  if (/^\/(scout|profile)/.test(loc.pathname)) return null
+  const title = PHONE_TITLES.find(([re]) => re.test(loc.pathname))?.[1]
+  const onJobs = loc.pathname.startsWith('/jobs')
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-nav/85 pt-[env(safe-area-inset-top)] backdrop-blur-xl md:hidden">
       <div className="flex h-[56px] items-center gap-2 px-2.5">
         <button type="button" onClick={() => setMenu(true)} aria-label="Open menu" aria-haspopup="dialog" aria-expanded={menu} className="grid size-11 shrink-0 place-items-center rounded-full active:bg-muted">
-          <Avatar name={profile?.name || 'You'} size={34} />
+          <Avatar name={profile?.name || 'You'} size={32} />
         </button>
-        <form onSubmit={submit} className="relative flex-1" role="search">
-          <Search className="pointer-events-none absolute top-1/2 left-3.5 size-[18px] -translate-y-1/2 text-muted-foreground" />
-          <input
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="Search jobs, skills, companies"
-            aria-label="Search jobs"
-            enterKeyHint="search"
-            className="h-11 w-full rounded-full border border-transparent bg-muted pr-4 pl-10 text-[16px] outline-none placeholder:text-muted-foreground focus:border-ring"
-          />
-        </form>
+        {onJobs && searching ? (
+          <form onSubmit={(e) => { submit(e); setSearching(false) }} className="relative flex-1" role="search">
+            <Search className="pointer-events-none absolute top-1/2 left-3.5 size-[18px] -translate-y-1/2 text-muted-foreground" />
+            <input
+              autoFocus
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              onBlur={() => { if (!q.trim()) setSearching(false) }}
+              placeholder="Role, skill or company"
+              aria-label="Search jobs"
+              enterKeyHint="search"
+              className="h-10 w-full rounded-full border border-transparent bg-muted pr-4 pl-10 text-[16px] outline-none placeholder:text-muted-foreground focus:border-ring"
+            />
+          </form>
+        ) : (
+          <>
+            {title ? <p className="flex-1 truncate text-[20px] font-bold tracking-[-0.02em]">{title}</p> : <span className="flex flex-1 items-center gap-2"><Logo size={26} /><span className="text-[20px] font-bold tracking-[-0.02em]">Fitwise</span></span>}
+            {onJobs && <button type="button" onClick={() => setSearching(true)} className="grid size-11 place-items-center rounded-full active:bg-muted" aria-label="Search jobs"><Search className="size-[22px]" /></button>}
+          </>
+        )}
       </div>
       {menu && <PhoneMenu onClose={() => setMenu(false)} />}
     </header>

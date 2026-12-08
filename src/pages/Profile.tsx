@@ -20,7 +20,7 @@ export function Profile() {
   return (
     <div className="mx-auto max-w-[760px] space-y-3 pt-0 pb-24 md:px-4 md:pt-5 md:pb-10">
       {/* Phone: a sub-screen with a back bar, not a tab */}
-      <div className="sticky top-[calc(57px+env(safe-area-inset-top))] z-20 flex items-center gap-1 bg-background/85 px-2 py-1.5 backdrop-blur-xl md:hidden">
+      <div className="sticky top-0 z-20 flex items-center gap-1 border-b border-border bg-background/85 px-2 pt-[calc(6px+env(safe-area-inset-top))] pb-1.5 backdrop-blur-xl md:hidden">
         <button type="button" className="btn btn-ghost btn-sm !px-2" onClick={() => (history.length > 1 ? nav(-1) : nav('/'))} aria-label="Back"><ArrowLeft className="size-5" /></button>
         <p className="text-[16px] font-bold">Your profile</p>
       </div>

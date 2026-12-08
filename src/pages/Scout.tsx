@@ -152,9 +152,9 @@ export function Scout() {
   }
 
   return (
-    <div className="scout mx-auto flex min-h-[calc(100dvh-57px)] max-w-[860px] flex-col px-3 sm:px-5">
+    <div className="scout mx-auto flex min-h-dvh md:min-h-[calc(100dvh-57px)] max-w-[860px] flex-col px-3 sm:px-5">
       {/* Header: back, Scout, history and new chat */}
-      <div className="sticky top-[calc(57px+env(safe-area-inset-top))] z-20 -mx-3 flex items-center gap-1 bg-background/85 px-2 py-2 backdrop-blur-xl sm:-mx-5 sm:px-4">
+      <div className="sticky top-0 z-20 -mx-3 flex items-center gap-1 border-b border-border bg-background/85 px-2 pt-[calc(8px+env(safe-area-inset-top))] pb-2 backdrop-blur-xl sm:-mx-5 sm:px-4 md:top-[57px] md:border-b-0">
         <button type="button" className="btn btn-ghost btn-sm !px-2" onClick={() => (msgs.length ? newChat() : nav('/'))} aria-label={msgs.length ? 'Back to start' : 'Back to Home'}><ArrowLeft className="size-5" /></button>
         <button type="button" onClick={() => setHistory((h) => !h)} className="flex min-w-0 items-center gap-2 rounded-full py-1 pr-2.5 pl-1 hover:bg-muted" aria-expanded={history} aria-label="Your chats with Scout">
           <KaisOrb size={26} still />

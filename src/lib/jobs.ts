@@ -105,7 +105,7 @@ function remoteOpenToIndia(location: string) {
   if (INDIA.test(location) || GLOBAL.test(location)) return true
   const rest = location
     .replace(/\b(fully remote|remote|work from home|wfh|distributed|hybrid|first|ok|friendly)\b/gi, '')
-    .replace(/[()Â·,;|/\sâ€“-]+/g, '')
+    .replace(/[()·,;|/\s–-]+/g, '')
   return rest.length === 0
 }
 
@@ -124,13 +124,13 @@ export function htmlToText(html: string) {
 /** Pulls "3+ years", "2-5 years", "minimum of 4 years" out of a job post. */
 export function extractExperience(text: string): { min?: number; max?: number } {
   const t = text.toLowerCase()
-  const range = t.match(/(\d{1,2})\s*(?:-|â€“|to)\s*(\d{1,2})\s*\+?\s*(?:years|yrs)/)
+  const range = t.match(/(\d{1,2})\s*(?:-|–|to)\s*(\d{1,2})\s*\+?\s*(?:years|yrs)/)
   if (range) {
     const a = +range[1], b = +range[2]
     if (a <= 20 && b <= 25 && a <= b) return { min: a, max: b }
   }
   const mins: number[] = []
-  for (const m of t.matchAll(/(?:minimum(?: of)?|at least|over|more than)?\s*(\d{1,2})\s*\+?\s*(?:\+\s*)?(?:years|yrs)(?:'|â€™)?\s*(?:of)?\s*(?:\w+\s){0,4}?(?:experience|exp\b|industry|professional|work)/g)) {
+  for (const m of t.matchAll(/(?:minimum(?: of)?|at least|over|more than)?\s*(\d{1,2})\s*\+?\s*(?:\+\s*)?(?:years|yrs)(?:'|’)?\s*(?:of)?\s*(?:\w+\s){0,4}?(?:experience|exp\b|industry|professional|work)/g)) {
     const n = +m[1]
     if (n > 0 && n <= 20) mins.push(n)
   }
@@ -139,8 +139,15 @@ export function extractExperience(text: string): { min?: number; max?: number } 
   return {}
 }
 
+/** Older builds wrote a garbled separator ("Â·"), and some boards repeat a city: tidy both. */
+export function cleanLocation(l: string) {
+  const parts = (l || "").split(/\s*(?:Â)?·\s*/).filter(Boolean)
+  return [...new Map(parts.map((p) => [p.toLowerCase(), p])).values()].join(" · ")
+}
+
 function finish(partial: Omit<Job, 'skills' | 'expMin' | 'expMax' | 'seniority' | 'families' | 'excerpt' | 'india' | 'remote' | 'remoteIndia' | 'firstSeen'> & { text: string; remoteHint?: boolean }, seen: Record<string, string>, firstRun = false): Job {
   const { text, remoteHint, ...j } = partial
+  j.location = cleanLocation(j.location)
   const full = `${j.title}. ${text}`
   const exp = extractExperience(text)
   const seniority = seniorityOf(j.title)
@@ -200,7 +207,7 @@ async function loadBoard(b: Board, seen: Record<string, string>, fr: boolean, si
       const html = `${x.description || ''}${lists}${x.additional || ''}`
       const loc = [x.categories?.location, ...(x.categories?.allLocations || [])].filter(Boolean)
       return {
-        ...finish({ id: `lv-${b.slug}-${x.id}`, source: 'lever', title: x.text, company: b.company, domain: b.domain, location: [...new Set(loc)].join(' Â· '), url: x.hostedUrl, postedAt: x.createdAt ? new Date(x.createdAt).toISOString() : undefined, type: x.categories?.commitment, department: x.categories?.team || x.categories?.department, text: `${x.descriptionPlain || ''} ${(x.lists || []).map((l: any) => l.text + ' ' + htmlToText(l.content || '')).join(' ')} ${x.additionalPlain || ''}`, remoteHint: x.workplaceType === 'remote', board: b.slug }, seen, fr),
+        ...finish({ id: `lv-${b.slug}-${x.id}`, source: 'lever', title: x.text, company: b.company, domain: b.domain, location: [...new Map(loc.map((l: string) => [l.toLowerCase(), l])).values()].join(' · '), url: x.hostedUrl, postedAt: x.createdAt ? new Date(x.createdAt).toISOString() : undefined, type: x.categories?.commitment, department: x.categories?.team || x.categories?.department, text: `${x.descriptionPlain || ''} ${(x.lists || []).map((l: any) => l.text + ' ' + htmlToText(l.content || '')).join(' ')} ${x.additionalPlain || ''}`, remoteHint: x.workplaceType === 'remote', board: b.slug }, seen, fr),
         html,
       }
     })
@@ -210,7 +217,7 @@ async function loadBoard(b: Board, seen: Record<string, string>, fr: boolean, si
     return (d.jobs as any[]).filter((x) => x.isListed !== false).map((x) => {
       const locs = [x.location, ...(x.secondaryLocations || []).map((s: any) => s.location)].filter(Boolean)
       return {
-        ...finish({ id: `ab-${b.slug}-${x.id}`, source: 'ashby', title: x.title, company: b.company, domain: b.domain, location: [...new Set(locs)].join(' Â· '), url: x.jobUrl, postedAt: x.publishedAt, type: x.employmentType?.replace(/([a-z])([A-Z])/g, '$1-$2'), department: x.department, text: x.descriptionPlain || '', remoteHint: x.isRemote, board: b.slug }, seen, fr),
+        ...finish({ id: `ab-${b.slug}-${x.id}`, source: 'ashby', title: x.title, company: b.company, domain: b.domain, location: [...new Set(locs)].join(' · '), url: x.jobUrl, postedAt: x.publishedAt, type: x.employmentType?.replace(/([a-z])([A-Z])/g, '$1-$2'), department: x.department, text: x.descriptionPlain || '', remoteHint: x.isRemote, board: b.slug }, seen, fr),
         html: x.descriptionHtml,
       }
     })
@@ -218,13 +225,13 @@ async function loadBoard(b: Board, seen: Record<string, string>, fr: boolean, si
   if (b.source === 'remotive') {
     const d = await getJson('https://remotive.com/api/remote-jobs?limit=600', signal)
     return (d.jobs as any[]).map((x) => ({
-      ...finish({ id: `rm-${x.id}`, source: 'remotive', title: x.title, company: x.company_name, domain: guessDomain(x.url_company || ''), location: x.candidate_required_location ? `Remote Â· ${x.candidate_required_location}` : 'Remote', url: x.url, postedAt: x.publication_date, type: x.job_type?.replace('_', '-'), department: x.category, text: `${(x.tags || []).join(', ')}. ${htmlToText(x.description || '')}`, remoteHint: true, board: 'remotive' }, seen, fr),
+      ...finish({ id: `rm-${x.id}`, source: 'remotive', title: x.title, company: x.company_name, domain: guessDomain(x.url_company || ''), location: x.candidate_required_location ? `Remote · ${x.candidate_required_location}` : 'Remote', url: x.url, postedAt: x.publication_date, type: x.job_type?.replace('_', '-'), department: x.category, text: `${(x.tags || []).join(', ')}. ${htmlToText(x.description || '')}`, remoteHint: true, board: 'remotive' }, seen, fr),
       html: x.description,
     }))
   }
   const d = await getJson('https://www.arbeitnow.com/api/job-board-api', signal)
   return (d.data as any[]).map((x) => ({
-    ...finish({ id: `an-${x.slug}`, source: 'arbeitnow', title: x.title, company: x.company_name, location: x.remote ? `Remote${x.location ? ' Â· ' + x.location : ''}` : x.location, url: x.url, postedAt: x.created_at ? new Date(x.created_at * 1000).toISOString() : undefined, type: (x.job_types || [])[0], text: `${(x.tags || []).join(', ')}. ${htmlToText(x.description || '')}`, remoteHint: x.remote, board: 'arbeitnow' }, seen, fr),
+    ...finish({ id: `an-${x.slug}`, source: 'arbeitnow', title: x.title, company: x.company_name, location: x.remote ? `Remote${x.location ? ' · ' + x.location : ''}` : x.location, url: x.url, postedAt: x.created_at ? new Date(x.created_at * 1000).toISOString() : undefined, type: (x.job_types || [])[0], text: `${(x.tags || []).join(', ')}. ${htmlToText(x.description || '')}`, remoteHint: x.remote, board: 'arbeitnow' }, seen, fr),
     html: x.description,
   }))
 }
@@ -278,7 +285,7 @@ export async function readCache(): Promise<JobCache | null> {
   if (!c || !Array.isArray(c.jobs)) return null
   // Role rules change between versions; re-derive each job's track so saved jobs follow the current rules.
   lastQuery = c.query || ''
-  return { ...c, jobs: c.jobs.map((j) => ({ ...j, families: roleFamilies(j.title) })) }
+  return { ...c, jobs: c.jobs.map((j) => ({ ...j, location: cleanLocation(j.location), families: roleFamilies(j.title) })) }
 }
 
 export function cacheFresh(c: { at: number } | null) {
@@ -342,7 +349,7 @@ export async function loadDescription(job: Job): Promise<string> {
       if (hit?.html) return hit.html
     }
   }
-  return `<p>${job.excerpt}â€¦</p>`
+  return `<p>${job.excerpt}…</p>`
 }
 let lastQuery = ''
 

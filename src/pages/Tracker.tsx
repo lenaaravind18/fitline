@@ -33,7 +33,7 @@ export function Tracker() {
     <div className="pb-tabbar mx-auto max-w-[1180px] px-4 pt-5">
       <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
         <div>
-          <h1 className="text-[22px] font-bold tracking-tight max-md:text-[26px]"><span className="md:hidden">My jobs</span><span className="max-md:hidden">Application tracker</span></h1>
+          <h1 className="text-[22px] font-bold tracking-tight max-md:sr-only">Application tracker</h1>
           <p className="text-[13.5px] text-muted-foreground"><span className="hidden md:inline">Drag a card to move it, or use the arrows. </span><span className="md:hidden">Use the arrows to move a role along. </span>Everything stays on this device.</p>
         </div>
         <div className="hidden gap-2 text-[12.5px] md:flex">
@@ -119,11 +119,11 @@ function TrackCard({ id, t, onDrag, prev, next, onMove, onRemove }: { id: string
       )}
       <div className="mt-2 flex items-center gap-0.5 text-muted-foreground">
         <span className="mr-auto text-[11.5px]">{timeAgo(t.updatedAt)}</span>
-        <button type="button" className="rounded px-1.5 py-1 text-[11.5px] hover:bg-muted hover:text-foreground" onClick={() => setNoteOpen(true)}>Note</button>
-        <a href={t.job.url} target="_blank" rel="noopener noreferrer" className="rounded p-1 max-md:p-2 hover:bg-muted hover:text-foreground" aria-label="Open posting"><ExternalLink className="size-3.5" /></a>
-        <button type="button" className="rounded p-1 max-md:p-2 hover:bg-muted hover:text-foreground disabled:opacity-30" disabled={!prev} onClick={() => prev && onMove(prev)} aria-label={prev ? `Move to ${prev}` : undefined}><ChevronLeft className="size-4" /></button>
-        <button type="button" className="rounded p-1 max-md:p-2 hover:bg-muted hover:text-foreground disabled:opacity-30" disabled={!next} onClick={() => next && onMove(next)} aria-label={next ? `Move to ${next}` : undefined}><ChevronRight className="size-4" /></button>
-        <button type="button" className="rounded p-1 max-md:p-2 hover:bg-muted hover:text-danger" onClick={onRemove} aria-label="Remove from tracker"><Trash2 className="size-3.5" /></button>
+        <button type="button" className="rounded px-1.5 py-1 text-[11.5px] max-md:h-10 max-md:rounded-full max-md:px-3 hover:bg-muted hover:text-foreground" onClick={() => setNoteOpen(true)}>Note</button>
+        <a href={t.job.url} target="_blank" rel="noopener noreferrer" className="rounded p-1 max-md:grid max-md:size-10 max-md:place-items-center max-md:rounded-full max-md:p-0 hover:bg-muted hover:text-foreground" aria-label="Open posting"><ExternalLink className="size-3.5" /></a>
+        <button type="button" className="rounded p-1 max-md:grid max-md:size-10 max-md:place-items-center max-md:rounded-full max-md:p-0 hover:bg-muted hover:text-foreground disabled:opacity-30" disabled={!prev} onClick={() => prev && onMove(prev)} aria-label={prev ? `Move to ${prev}` : undefined}><ChevronLeft className="size-4" /></button>
+        <button type="button" className="rounded p-1 max-md:grid max-md:size-10 max-md:place-items-center max-md:rounded-full max-md:p-0 hover:bg-muted hover:text-foreground disabled:opacity-30" disabled={!next} onClick={() => next && onMove(next)} aria-label={next ? `Move to ${next}` : undefined}><ChevronRight className="size-4" /></button>
+        <button type="button" className="rounded p-1 max-md:grid max-md:size-10 max-md:place-items-center max-md:rounded-full max-md:p-0 hover:bg-muted hover:text-danger" onClick={onRemove} aria-label="Remove from tracker"><Trash2 className="size-3.5" /></button>
       </div>
     </article>
   )

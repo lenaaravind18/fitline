@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { BOARDS, cacheFresh, loadAllJobs, readCache, roleQuery, TTL, type FeedStatus, type Job } from './jobs'
+import { BOARDS, cacheFresh, cleanLocation, loadAllJobs, readCache, roleQuery, TTL, type FeedStatus, type Job } from './jobs'
 import { rankJobs, type Ranked } from './match'
 import { setNativeTheme } from './native'
 import type { Profile } from './parse'
@@ -61,7 +61,7 @@ function save(key: string, v: unknown) {
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [profile, setProfileState] = useState<Profile | null>(() => load('fitline.profile', null))
-  const [tracked, setTracked] = useState<Record<string, Tracked>>(() => load('fitline.tracked', {}))
+  const [tracked, setTracked] = useState<Record<string, Tracked>>(() => Object.fromEntries(Object.entries(load<Record<string, Tracked>>('fitline.tracked', {})).map(([k, t]) => [k, { ...t, job: { ...t.job, location: cleanLocation(t.job.location) } }])))
   const [hiddenArr, setHidden] = useState<string[]>(() => load('fitline.hidden', []))
   const [theme, setTheme] = useState<'dark' | 'light'>(() => (document.documentElement.classList.contains('light') ? 'light' : 'dark'))
   const [jobs, setJobs] = useState<Job[]>([])
