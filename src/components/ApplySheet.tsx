@@ -178,7 +178,7 @@ export function ApplySheet({ job, fit, html, descHtml, onClose }: { job: Job; fi
     <>
       <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/55 md:items-center md:p-5" onClick={onClose} role="presentation">
         <div role="dialog" aria-modal="true" aria-label={`Apply to ${job.company}`} onClick={(e) => e.stopPropagation()} className="sheet-in flex h-[100dvh] w-full flex-col overflow-hidden bg-background md:h-[94vh] md:max-w-[1240px] md:rounded-2xl md:border md:border-border">
-          <header className="flex items-center gap-2 border-b border-border bg-nav px-3 pt-[env(safe-area-inset-top)] md:px-4">
+          <header className="flex items-center gap-2 border-b border-border bg-nav px-3 pt-[var(--sat)] md:px-4">
             <div className="flex h-14 min-w-0 flex-1 items-center gap-2.5">
               <button type="button" onClick={onClose} className="grid size-10 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-muted" aria-label="Close"><X className="size-5" /></button>
               <CompanyLogo name={job.company} domain={job.domain} size={32} />
@@ -209,7 +209,7 @@ export function ApplySheet({ job, fit, html, descHtml, onClose }: { job: Job; fi
             </aside>
           </div>
 
-          <footer className="flex items-center gap-3 border-t border-border bg-nav px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))]">
+          <footer className="flex items-center gap-3 border-t border-border bg-nav px-4 pt-3 pb-[calc(12px+var(--sab))]">
             {done || applied ? (
               <p className="flex flex-1 items-center gap-2 text-[13.5px] font-medium text-[var(--tag-green-text)]"><CircleCheck className="size-5" />Moved to Applied in My jobs. We'll remind you to follow up in a week.</p>
             ) : (

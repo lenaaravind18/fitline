@@ -74,7 +74,7 @@ export function Home() {
       <main className="min-w-0 space-y-3">
         <InstallBanner />
         <PhoneSummary strong={strong} saved={t.filter((x) => x.stage === 'Saved').length} applied={t.filter((x) => x.stage !== 'Saved').length} />
-        <Card className="m-bar sticky top-[calc(57px+env(safe-area-inset-top))] z-20 p-3 max-md:py-2 md:static md:p-4">
+        <Card className="m-bar sticky top-[calc(57px+var(--sat))] z-20 p-3 max-md:py-2 md:static md:p-4">
           <div className="hidden items-center gap-3 md:flex">
             <Avatar name={profile.name} size={44} />
             <Link to="/scout" className="flex h-11 flex-1 items-center gap-2 rounded-full px-4 text-[13.5px] text-muted-foreground shadow-[inset_0_0_0_1px_var(--input)] hover:bg-muted">

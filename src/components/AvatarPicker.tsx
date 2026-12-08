@@ -44,7 +44,7 @@ export function AvatarPicker({ name, onClose }: { name: string; onClose: () => v
         aria-modal="true"
         aria-labelledby="avatar-title"
         onClick={(e) => e.stopPropagation()}
-        className="sheet-in max-h-[88dvh] w-full overflow-y-auto rounded-t-2xl bg-card pb-[env(safe-area-inset-bottom)] md:max-w-[520px] md:rounded-2xl md:border md:border-border"
+        className="sheet-in max-h-[88dvh] w-full overflow-y-auto rounded-t-2xl bg-card pb-[var(--sab)] md:max-w-[520px] md:rounded-2xl md:border md:border-border"
       >
         <header className="sticky top-0 z-10 flex items-center justify-between border-b border-border bg-card px-5 py-3.5">
           <div>

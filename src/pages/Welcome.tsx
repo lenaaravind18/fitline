@@ -106,7 +106,7 @@ export function Welcome() {
   const goHome = useCallback(() => nav('/'), [nav])
 
   const header = (
-    <header className="mx-auto flex h-16 max-w-[1180px] items-center gap-2.5 px-5 pt-[env(safe-area-inset-top)]" style={{ boxSizing: 'content-box' }}>
+    <header className="mx-auto flex h-16 max-w-[1180px] items-center gap-2.5 px-5 pt-[var(--sat)]" style={{ boxSizing: 'content-box' }}>
       <Logo size={28} />
       <span className="text-[16px] font-bold tracking-tight">Fitwise</span>
       {profile ? (
@@ -122,7 +122,7 @@ export function Welcome() {
   // After the resume is read: one focused column with a progress bar on top.
   if (step === 'review' || step === 'matching') {
     return (
-      <div className="min-h-dvh pb-[calc(48px+env(safe-area-inset-bottom))]">
+      <div className="min-h-dvh pb-[calc(48px+var(--sab))]">
         {header}
         <main className="mx-auto max-w-[620px] px-3 pt-2 sm:px-5 sm:pt-6">
           <Stepper at={step === 'review' ? 1 : 2} />
@@ -165,7 +165,7 @@ export function Welcome() {
           </section>
           {step === 'review' && draft && (
             // Sticky on phones so the main action is always under the thumb.
-            <div className="sticky bottom-0 z-10 -mx-3 mt-4 flex gap-2 bg-background/90 px-3 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] backdrop-blur-xl sm:static sm:mx-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
+            <div className="sticky bottom-0 z-10 -mx-3 mt-4 flex gap-2 bg-background/90 px-3 pt-3 pb-[calc(12px+var(--sab))] backdrop-blur-xl sm:static sm:mx-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
               <button type="button" className="btn btn-outline !h-12" onClick={() => { setStep('drop'); setDraft(null) }}>Use another resume</button>
               <button type="button" className="btn btn-primary !h-12 flex-1" onClick={finish} disabled={!draft.skills.length && !draft.targetRole}>
                 Show my matches <ArrowRight className="size-4" />
@@ -179,7 +179,7 @@ export function Welcome() {
 
   // Start page: UI Arc style hero panel with the upload card inside it.
   return (
-    <div className="min-h-dvh overflow-x-clip pb-[calc(40px+env(safe-area-inset-bottom))]">
+    <div className="min-h-dvh overflow-x-clip pb-[calc(40px+var(--sab))]">
       {header}
 
       <main className="px-2.5 sm:px-4">

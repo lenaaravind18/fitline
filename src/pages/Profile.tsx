@@ -20,7 +20,7 @@ export function Profile() {
   return (
     <div className="mx-auto max-w-[760px] space-y-3 pt-0 pb-24 md:px-4 md:pt-5 md:pb-10">
       {/* Phone: a sub-screen with a back bar, not a tab */}
-      <div className="sticky top-0 z-20 flex items-center gap-1 border-b border-border bg-background/85 px-2 pt-[calc(6px+env(safe-area-inset-top))] pb-1.5 backdrop-blur-xl md:hidden">
+      <div className="sticky top-0 z-20 flex items-center gap-1 border-b border-border bg-background/85 px-2 pt-[calc(6px+var(--sat))] pb-1.5 backdrop-blur-xl md:hidden">
         <button type="button" className="btn btn-ghost btn-sm !px-2" onClick={() => (history.length > 1 ? nav(-1) : nav('/'))} aria-label="Back"><ArrowLeft className="size-5" /></button>
         <p className="text-[16px] font-bold">Your profile</p>
       </div>
@@ -71,7 +71,7 @@ export function Profile() {
         <ProfileEditor value={draft} onChange={(p) => { setDraft(p); setSaved(false) }} />
       </Card>
 
-      <div className="sticky bottom-[calc(env(safe-area-inset-bottom)+12px)] z-10 flex justify-end gap-2 px-4 md:bottom-4 md:px-0">
+      <div className="sticky bottom-[calc(var(--sab)+12px)] z-10 flex justify-end gap-2 px-4 md:bottom-4 md:px-0">
         {dirty && <button type="button" className="btn btn-outline bg-card" onClick={() => setDraft(profile)}>Discard</button>}
         <button
           type="button"

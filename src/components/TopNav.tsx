@@ -170,7 +170,7 @@ function PhoneHeader() {
   const title = PHONE_TITLES.find(([re]) => re.test(loc.pathname))?.[1]
   const onJobs = loc.pathname.startsWith('/jobs')
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-nav/85 pt-[env(safe-area-inset-top)] backdrop-blur-xl md:hidden">
+    <header className="sticky top-0 z-40 border-b border-border bg-nav/85 pt-[var(--sat)] backdrop-blur-xl md:hidden">
       <div className="flex h-[56px] items-center gap-2 px-2.5">
         <button type="button" onClick={() => setMenu(true)} aria-label="Open menu" aria-haspopup="dialog" aria-expanded={menu} className="grid size-11 shrink-0 place-items-center rounded-full active:bg-muted">
           <Avatar name={profile?.name || 'You'} size={32} />
@@ -235,7 +235,7 @@ function PhoneMenu({ onClose }: { onClose: () => void }) {
   return createPortal(
     <div className="drawer-in fixed inset-0 z-[55] flex flex-col overflow-y-auto overscroll-contain bg-card md:hidden" role="dialog" aria-modal="true" aria-label="Menu">
       <Cover height={130} className="shrink-0">
-        <button type="button" onClick={onClose} aria-label="Close menu" className="absolute top-[calc(10px+env(safe-area-inset-top))] right-3 grid size-11 place-items-center rounded-full bg-black/30 text-white backdrop-blur-md active:bg-black/45">
+        <button type="button" onClick={onClose} aria-label="Close menu" className="absolute top-[calc(10px+var(--sat))] right-3 grid size-11 place-items-center rounded-full bg-black/30 text-white backdrop-blur-md active:bg-black/45">
           <X className="size-5" />
         </button>
       </Cover>
@@ -294,7 +294,7 @@ function PhoneMenu({ onClose }: { onClose: () => void }) {
         )}
       </nav>
 
-      <p className="px-5 pt-4 pb-[calc(20px+env(safe-area-inset-bottom))] text-[12px] leading-snug text-muted-foreground">
+      <p className="px-5 pt-4 pb-[calc(20px+var(--sab))] text-[12px] leading-snug text-muted-foreground">
         Free. Your resume stays on this phone and is never uploaded.
       </p>
     </div>,
@@ -345,7 +345,7 @@ function PhoneTabBar() {
   // and the bar steps aside while the keyboard is up instead of riding on top of it.
   if (typing || /^\/(scout|profile)/.test(loc.pathname)) return null
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-nav/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden" aria-label="Main">
+    <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-nav/90 pb-[var(--sab)] backdrop-blur-xl md:hidden" aria-label="Main">
       <div className="flex h-[58px]">
         {tabs.map(({ to, label, Icon, end, badge, muted }) => (
           <NavLink

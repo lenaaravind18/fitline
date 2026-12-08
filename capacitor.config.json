@@ -9,9 +9,8 @@
   },
   "plugins": {
     "StatusBar": {
-      "style": "DARK",
-      "backgroundColor": "#17181b",
-      "overlaysWebView": false
+      "overlaysWebView": true,
+      "style": "DARK"
     }
   },
   "server": {

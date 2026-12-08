@@ -269,7 +269,7 @@ export function ResumeSheet({ resume: tailored, job, onClose }: { resume: Tailor
           onClick={(e) => e.stopPropagation()}
           className="sheet-in flex h-[100dvh] w-full flex-col overflow-hidden bg-background md:h-[92vh] md:max-w-[860px] md:rounded-2xl md:border md:border-border"
         >
-          <header className="flex items-center gap-2 border-b border-border bg-nav px-3 pt-[env(safe-area-inset-top)] md:px-4">
+          <header className="flex items-center gap-2 border-b border-border bg-nav px-3 pt-[var(--sat)] md:px-4">
             <div className="flex h-14 min-w-0 flex-1 items-center gap-2">
               <button type="button" onClick={onClose} className="grid size-10 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-muted" aria-label="Close"><X className="size-5" /></button>
               <div className="min-w-0">
@@ -319,7 +319,7 @@ export function ResumeSheet({ resume: tailored, job, onClose }: { resume: Tailor
             </div>
           </div>
 
-          <footer className="grid grid-cols-3 gap-2 border-t border-border bg-nav px-3 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] md:hidden">
+          <footer className="grid grid-cols-3 gap-2 border-t border-border bg-nav px-3 pt-3 pb-[calc(12px+var(--sab))] md:hidden">
             <CopyButton text={resumeToText(resume)} label="Copy" className="btn btn-outline !h-11" />
             <button type="button" className="btn btn-outline !h-11" onClick={downloadWord}><FileTypeIcon type="docx" size={18} />Word</button>
             <button type="button" className="btn btn-primary !h-11" onClick={print}><FileTypeIcon type="pdf" size={18} />PDF</button>

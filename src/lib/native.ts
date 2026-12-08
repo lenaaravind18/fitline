@@ -4,8 +4,9 @@ export const isNative = typeof window !== 'undefined' && 'Capacitor' in window &
 export async function setNativeTheme(theme: 'dark' | 'light') {
   if (!isNative) return
   const { StatusBar, Style } = await import('@capacitor/status-bar')
+  // The app draws edge to edge (see MainActivity): bars are transparent, only their icons follow the theme.
+  ;(window as unknown as { FitwiseNative?: { setTheme: (t: string) => void } }).FitwiseNative?.setTheme(theme)
   await StatusBar.setStyle({ style: theme === 'dark' ? Style.Dark : Style.Light }).catch(() => {})
-  await StatusBar.setBackgroundColor({ color: theme === 'dark' ? '#17181b' : '#ffffff' }).catch(() => {})
 }
 
 /** Android back button: go back inside the app, and leave the app from the home screen. */

@@ -161,7 +161,7 @@ export function JobDetail({ job, fit, phone = false, rail = false }: { job: Job;
       </div>
 
       {phone && (
-        <div className="sticky bottom-0 z-10 border-t border-border bg-card/90 px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] backdrop-blur-xl">
+        <div className="sticky bottom-0 z-10 border-t border-border bg-card/90 px-4 pt-3 pb-[calc(12px+var(--sab))] backdrop-blur-xl">
           {t && (
             <div className="no-scrollbar -mx-4 mb-3 flex gap-1.5 overflow-x-auto px-4" role="radiogroup" aria-label="Stage">
               {STAGES.map((s) => (

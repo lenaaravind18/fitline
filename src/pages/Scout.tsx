@@ -154,7 +154,7 @@ export function Scout() {
   return (
     <div className="scout mx-auto flex min-h-dvh md:min-h-[calc(100dvh-57px)] max-w-[860px] flex-col px-3 sm:px-5">
       {/* Header: back, Scout, history and new chat */}
-      <div className="sticky top-0 z-20 -mx-3 flex items-center gap-1 border-b border-border bg-background/85 px-2 pt-[calc(8px+env(safe-area-inset-top))] pb-2 backdrop-blur-xl sm:-mx-5 sm:px-4 md:top-[57px] md:border-b-0">
+      <div className="sticky top-0 z-20 -mx-3 flex items-center gap-1 border-b border-border bg-background/85 px-2 pt-[calc(8px+var(--sat))] pb-2 backdrop-blur-xl sm:-mx-5 sm:px-4 md:top-[57px] md:border-b-0">
         <button type="button" className="btn btn-ghost btn-sm !px-2" onClick={() => (msgs.length ? newChat() : nav('/'))} aria-label={msgs.length ? 'Back to start' : 'Back to Home'}><ArrowLeft className="size-5" /></button>
         <button type="button" onClick={() => setHistory((h) => !h)} className="flex min-w-0 items-center gap-2 rounded-full py-1 pr-2.5 pl-1 hover:bg-muted" aria-expanded={history} aria-label="Your chats with Scout">
           <KaisOrb size={26} still />
@@ -317,7 +317,7 @@ function Composer({ value, onChange, onSend, busy, onStop, placeholder, onQuick 
     r.start()
   }
   return (
-    <form className="sticky bottom-0 z-20 -mx-3 bg-gradient-to-t from-background from-70% to-transparent px-3 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] sm:-mx-5 sm:px-5 md:bottom-0" onSubmit={(e) => { e.preventDefault(); onSend() }}>
+    <form className="sticky bottom-0 z-20 -mx-3 bg-gradient-to-t from-background from-70% to-transparent px-3 pt-3 pb-[calc(12px+var(--sab))] sm:-mx-5 sm:px-5 md:bottom-0" onSubmit={(e) => { e.preventDefault(); onSend() }}>
       {quick && (
         <div className="scout-quick fade-in" role="menu" aria-label="Quick actions">
           {STARTERS.map((q) => (

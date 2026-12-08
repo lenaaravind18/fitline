@@ -93,7 +93,7 @@ export function Jobs() {
   if (id && narrow) {
     return (
       <div className="sheet-in fixed inset-0 z-50 flex flex-col bg-card md:static md:mx-auto md:mt-4 md:max-w-[760px] md:rounded-xl md:shadow-card">
-        <div className="flex h-[52px] shrink-0 items-center gap-1 border-b border-border bg-card/90 px-1 pt-[env(safe-area-inset-top)] backdrop-blur-xl" style={{ boxSizing: 'content-box' }}>
+        <div className="flex h-[52px] shrink-0 items-center gap-1 border-b border-border bg-card/90 px-1 pt-[var(--sat)] backdrop-blur-xl" style={{ boxSizing: 'content-box' }}>
           <button type="button" className="grid size-11 place-items-center rounded-full active:bg-muted" onClick={() => (history.length > 1 ? nav(-1) : nav('/jobs'))} aria-label="Back">
             <ArrowLeft className="size-5" />
           </button>
@@ -170,7 +170,7 @@ export function Jobs() {
   if (phone) {
     return (
       <div className="pb-tabbar">
-        <div className="m-bar sticky top-[calc(57px+env(safe-area-inset-top))] z-20">
+        <div className="m-bar sticky top-[calc(57px+var(--sat))] z-20">
           {q && (
             <div className="flex items-center gap-2 px-4 pt-2.5">
               <span className="tag tag-blue">“{q}”</span>
