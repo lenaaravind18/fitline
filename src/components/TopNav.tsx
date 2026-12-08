@@ -3,7 +3,7 @@ import { ChevronDown, Edit, LogOut, Moon, ResumeIcon, Search, Sun, UserRound } f
 import { useEffect, useState, type FormEvent } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useStore } from '../lib/store'
-import { BellIcon, BriefcaseIcon, HomeIcon, PlusSquareIcon, TrackerIcon } from './TabIcons'
+import { BellIcon, BriefcaseIcon, HomeIcon, ScoutIcon, TrackerIcon } from './TabIcons'
 import { Avatar, Logo } from './ui'
 import { AvatarPicker } from './AvatarPicker'
 
@@ -16,6 +16,7 @@ export function useNewMatches() {
 const NAV = [
   { to: '/', label: 'Home', Icon: HomeIcon, end: true },
   { to: '/jobs', label: 'Jobs', Icon: BriefcaseIcon },
+  { to: '/scout', label: 'Scout', Icon: ScoutIcon },
   { to: '/tracker', label: 'My jobs', Icon: TrackerIcon },
   { to: '/alerts', label: 'Alerts', Icon: BellIcon },
 ]
@@ -191,7 +192,7 @@ function PhoneTabBar() {
   const tabs = [
     { to: '/', label: 'Home', Icon: HomeIcon, end: true, badge: 0 },
     { to: '/tracker', label: 'My jobs', Icon: TrackerIcon, end: false, badge: trackedCount, muted: true },
-    { to: '/welcome', label: 'Resume', Icon: PlusSquareIcon, end: false, badge: 0 },
+    { to: '/scout', label: 'Scout', Icon: ScoutIcon, end: false, badge: 0 },
     { to: '/alerts', label: 'Alerts', Icon: BellIcon, end: false, badge: alerts },
     { to: '/jobs', label: 'Jobs', Icon: BriefcaseIcon, end: false, badge: 0 },
   ]

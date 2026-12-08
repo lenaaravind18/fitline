@@ -6,6 +6,7 @@ import { Alerts } from './pages/Alerts'
 import { Home } from './pages/Home'
 import { Jobs } from './pages/Jobs'
 import { Profile } from './pages/Profile'
+import { Scout } from './pages/Scout'
 import { Tracker } from './pages/Tracker'
 import { Welcome } from './pages/Welcome'
 
@@ -33,6 +34,7 @@ export default function App() {
             <Route index element={<Home />} />
             <Route path="/jobs" element={<Jobs />} />
             <Route path="/jobs/:id" element={<Jobs />} />
+            <Route path="/scout" element={<Scout />} />
             <Route path="/tracker" element={<Tracker />} />
             <Route path="/alerts" element={<Alerts />} />
             <Route path="/profile" element={<Profile />} />

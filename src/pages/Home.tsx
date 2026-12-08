@@ -1,4 +1,4 @@
-import { Bookmark, CircleCheck, Loader2, MapPin, Plus, RefreshCw, Send, SlidersHorizontal, TriangleAlert, BellRing } from '../components/icons'
+import { Bookmark, CircleCheck, Loader2, MapPin, Plus, RefreshCw, Sparkles, Send, SlidersHorizontal, TriangleAlert, BellRing } from '../components/icons'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { InstallBanner } from '../components/InstallBanner'
@@ -75,8 +75,8 @@ export function Home() {
         <Card className="m-flat sticky top-[calc(57px+env(safe-area-inset-top))] z-20 p-3 md:static md:p-4">
           <div className="hidden items-center gap-3 md:flex">
             <Avatar name={profile.name} size={44} />
-            <Link to="/jobs" className="flex h-11 flex-1 items-center rounded-full px-4 text-[13.5px] text-muted-foreground shadow-[inset_0_0_0_1px_var(--input)] hover:bg-muted">
-              Roles like {profile.targetRole || 'yours'}{profile.regions.includes('Anywhere') ? ', anywhere' : ` in ${profile.regions.join(' or ')}`}
+            <Link to="/scout" className="flex h-11 flex-1 items-center gap-2 rounded-full px-4 text-[13.5px] text-muted-foreground shadow-[inset_0_0_0_1px_var(--input)] hover:bg-muted">
+              <Sparkles className="size-4 text-primary" />Ask Scout to find roles, apply or follow up…
             </Link>
           </div>
           <div className="no-scrollbar -mx-3 flex gap-1.5 overflow-x-auto px-3 md:mx-0 md:mt-3 md:px-0 md:pb-0.5" role="tablist" aria-label="Filter matches">

@@ -299,3 +299,26 @@ body { overscroll-behavior-y: none; }
 .dd[data-state=open][data-side=bottom] { animation: dd-in-bottom 200ms var(--ease-power3-out) both; }
 .dd[data-state=open][data-side=top] { animation: dd-in-top 200ms var(--ease-power3-out) both; }
 .dd[data-state=closed] { animation: dd-out 150ms var(--ease-power3-in) both; }
+
+/* ---------- Scout, the job agent (laid out like the KEBS "Ask Kais" assistant) ---------- */
+.scout-hello { background: linear-gradient(90deg, var(--primary), #5aacff 55%, #8b7bff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.scout-av { display: inline-grid; place-items: center; border-radius: 10px; position: relative; }
+.scout-av.busy::after { content: ""; position: absolute; inset: -3px; border-radius: 12px; border: 2px solid transparent; border-top-color: var(--primary); animation: spin .9s linear infinite; }
+.scout-shimmer { background: linear-gradient(90deg, var(--muted-foreground) 0%, var(--foreground) 50%, var(--muted-foreground) 100%); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: scoutShimmer 1.6s linear infinite; }
+@keyframes scoutShimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+.scout-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--primary); animation: scoutPulse 1s ease-in-out infinite; }
+@keyframes scoutPulse { 50% { transform: scale(.6); opacity: .5; } }
+.scout-caret { display: inline-block; width: 8px; height: 16px; margin-left: 2px; vertical-align: -3px; border-radius: 2px; background: var(--primary); animation: scoutBlink .9s steps(2) infinite; }
+@keyframes scoutBlink { 50% { opacity: 0; } }
+.scout-card { padding: 14px; border-radius: 16px; background: var(--card); box-shadow: inset 0 0 0 1px var(--border), 0 1px 2px rgb(0 0 0 / .04); }
+.scout-tool { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; transition: background-color .15s, color .15s; }
+.scout-tool:hover { background: var(--muted); color: var(--foreground); }
+.scout-tool.on { color: var(--primary); background: var(--primary-soft); }
+.scout-follow { display: inline-flex; align-items: center; gap: 8px; padding: 8px 13px; border-radius: 12px; font-size: 13.5px; font-weight: 600; color: var(--soft); background: var(--card); box-shadow: inset 0 0 0 1px var(--border); text-align: left; transition: box-shadow .15s, color .15s; }
+.scout-follow:hover { box-shadow: inset 0 0 0 1px var(--primary); color: var(--primary); }
+.scout-box { display: flex; flex-direction: column; gap: 6px; padding: 10px 10px 8px 14px; border-radius: 24px; background: color-mix(in srgb, var(--card) 88%, transparent); backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%); box-shadow: inset 0 0 0 1px var(--border), 0 10px 28px rgb(3 7 18 / .1); transition: box-shadow .2s; }
+.scout-box:focus-within { box-shadow: inset 0 0 0 1.5px var(--primary), 0 12px 30px rgb(3 7 18 / .12); }
+.scout-send { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; flex: none; background: var(--primary); color: #fff; transition: transform .15s, opacity .15s; }
+.scout-send:hover:not(:disabled) { transform: scale(1.06); }
+.scout-send:disabled { opacity: .35; }
+.scout-send.stop { background: var(--foreground); color: var(--background); }
