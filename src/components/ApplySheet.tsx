@@ -8,6 +8,7 @@ import type { Profile } from '../lib/parse'
 import { useStore } from '../lib/store'
 import { tailorResume } from '../lib/tailor'
 import { ResumeSheet } from './ApplyKit'
+import { CopyDescription } from './CopyDescription'
 import { Check, ChevronRight, CircleCheck, Copy, ExternalLink, ResumeIcon, X } from './icons'
 import { Bone } from './Skeletons'
 import { CompanyLogo } from './ui'
@@ -139,7 +140,7 @@ function FormFrame({ src, title }: { src: string; title: string }) {
   )
 }
 
-export function ApplySheet({ job, fit, html, onClose }: { job: Job; fit: Fit; html?: string; onClose: () => void }) {
+export function ApplySheet({ job, fit, html, descHtml, onClose }: { job: Job; fit: Fit; html?: string; descHtml?: string; onClose: () => void }) {
   const { profile, tracked, track } = useStore()
   const src = embedUrl(job)
   const [tab, setTab] = useState<'form' | 'kit'>(src ? 'form' : 'kit')
@@ -183,6 +184,7 @@ export function ApplySheet({ job, fit, html, onClose }: { job: Job; fit: Fit; ht
                 <p className="truncate text-[12px] text-muted-foreground">{job.title}</p>
               </div>
             </div>
+            {descHtml && <CopyDescription job={job} html={descHtml} label="Copy job description" />}
             <a href={job.url} target="_blank" rel="noopener noreferrer" className="btn btn-ghost btn-sm hidden md:inline-flex">Open on their site <ExternalLink className="size-4" /></a>
           </header>
 

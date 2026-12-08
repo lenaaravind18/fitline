@@ -112,7 +112,7 @@
 /* ---- Light ---- */
 :root.light {
   color-scheme: light;
-  --background: #f4f2ee;
+  --background: #f9f9f9; /* KEBS B2B SaaS light: neutral page, white cards, hairline greys */
   --foreground: #181818;
   --card: #ffffff;
   --card-hover: #fafafa;
@@ -123,9 +123,9 @@
   --primary-hover: #004c9b;
   --primary-soft: #e6f0fb;
   --muted: #f3f3f3;
-  --muted-foreground: #6b6b6b;
+  --muted-foreground: #707070;
   --muted-hover: #e6e6e6;
-  --border: #e3e3e3;
+  --border: #e6e6e6;
   --input: #d6d6d6;
   --ring: #0a66c2;
   --nav: #ffffff;
@@ -137,7 +137,7 @@
   --warning: #d97706;
   --danger: #dc2626;
   --ai: #b7791f;
-  --card-shadow: 0px 0px 0px 1px #e3e3e3;
+  --card-shadow: 0px 0px 0px 1px #e6e6e6;
   --overlay-shadow: 0px 16px 40px 0px rgba(0, 0, 0, 0.1), 0px 0px 0px 1px #e6e6e6;
   --secondary: #ffffff;
   --secondary-foreground: #181818;
@@ -209,7 +209,7 @@ textarea.input { height: auto; padding: 10px 12px; resize: vertical; }
 /* Skeletons: one soft light band sweeps across the whole screen. The gradient is fixed to the
    viewport, so every bone on the page catches the same band at the same moment. */
 :root { --shimmer: rgba(255, 255, 255, 0.055); --bone: var(--muted); }
-.light { --shimmer: rgba(255, 255, 255, 0.75); --bone: #ecebe8; }
+.light { --shimmer: rgba(255, 255, 255, 0.75); --bone: #efefef; }
 @layer components {
 .skeleton {
   background-color: var(--bone);
