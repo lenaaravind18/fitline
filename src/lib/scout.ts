@@ -4,6 +4,7 @@
 import { useSyncExternalStore } from 'react'
 import type { Answers } from './apply'
 import { CITIES, CITY_LABELS, inCity } from './city'
+import { inYears } from './experience'
 import { onTrack, type Ranked } from './match'
 import type { Profile } from './parse'
 import { norm } from './skills'
@@ -81,6 +82,7 @@ const mine = (c: Ctx) => c.ranked.filter((r) => onTrack(r.fit))
 export const STARTERS = [
   "What's new for me today?",
   'Remote design roles posted this week',
+  'Design roles for 2–4 years experience',
   'Senior roles in Bengaluru above 80% fit',
   'Which skills should I learn next?',
   'Who should I follow up with?',
@@ -89,7 +91,7 @@ export const STARTERS = [
 
 // ---------- Understanding the message ----------
 const ORDINALS: Record<string, number> = { first: 0, '1st': 0, one: 0, second: 1, '2nd': 1, two: 1, third: 2, '3rd': 2, three: 2, fourth: 3, '4th': 3, fifth: 4, '5th': 4, top: 0 }
-const FILLER = new Set(['show', 'me', 'find', 'any', 'some', 'jobs', 'job', 'roles', 'role', 'openings', 'opening', 'positions', 'position', 'in', 'at', 'for', 'with', 'the', 'a', 'an', 'and', 'or', 'of', 'to', 'on', 'my', 'i', 'want', 'need', 'looking', 'look', 'please', 'can', 'you', 'get', 'list', 'that', 'which', 'are', 'is', 'posted', 'this', 'week', 'today', 'new', 'latest', 'recent', 'remote', 'hybrid', 'onsite', 'wfh', 'work', 'from', 'home', 'above', 'over', 'fit', 'match', 'matches', 'matching', 'best', 'top', 'strong', 'good', 'senior', 'lead', 'junior', 'entry', 'level', 'fresher', 'like', 'similar', 'more', 'other', 'all', 'only', 'near', 'city', 'india', 'past', 'last', 'days', 'day', 'hours', 'than', 'percent', 'hiring', 'what', 'whats', "what's", 'there', 'month', 'months', 'year', 'field', 'domain', 'area', 'need', 'needs', 'ask', 'asks', 'require', 'requires', 'open', 'openings', 'vacancy', 'vacancies', 'currently', 'right', 'now', 'available', 'good', 'nice'])
+const FILLER = new Set(['show', 'me', 'find', 'any', 'some', 'jobs', 'job', 'roles', 'role', 'openings', 'opening', 'positions', 'position', 'in', 'at', 'for', 'with', 'the', 'a', 'an', 'and', 'or', 'of', 'to', 'on', 'my', 'i', 'want', 'need', 'looking', 'look', 'please', 'can', 'you', 'get', 'list', 'that', 'which', 'are', 'is', 'posted', 'this', 'week', 'today', 'new', 'latest', 'recent', 'remote', 'hybrid', 'onsite', 'wfh', 'work', 'from', 'home', 'above', 'over', 'fit', 'match', 'matches', 'matching', 'best', 'top', 'strong', 'good', 'senior', 'lead', 'junior', 'entry', 'level', 'fresher', 'like', 'similar', 'more', 'other', 'all', 'only', 'near', 'city', 'india', 'past', 'last', 'days', 'day', 'hours', 'than', 'percent', 'hiring', 'what', 'whats', "what's", 'there', 'month', 'months', 'year', 'field', 'domain', 'area', 'need', 'needs', 'ask', 'asks', 'require', 'requires', 'open', 'openings', 'vacancy', 'vacancies', 'currently', 'right', 'now', 'available', 'good', 'nice', 'years', 'year', 'yrs', 'yr', 'experience', 'exp', 'fresher', 'freshers'])
 
 /** The job a message is about: "the first one", a company or title named in it, or the job in focus. */
 function jobFrom(text: string, c: Ctx): Ranked | undefined {
@@ -105,7 +107,7 @@ function jobFrom(text: string, c: Ctx): Ranked | undefined {
   return shown[0]
 }
 
-interface Query { city?: string; remote?: boolean; days?: number; level?: 'senior' | 'entry'; minFit?: number; company?: string; words: string[] }
+interface Query { years?: [number, number]; city?: string; remote?: boolean; days?: number; level?: 'senior' | 'entry'; minFit?: number; company?: string; words: string[] }
 
 function parseQuery(text: string, c: Ctx): Query {
   const t = text.toLowerCase()
@@ -117,13 +119,17 @@ function parseQuery(text: string, c: Ctx): Query {
   else if (/\b(this month|30 days)\b/.test(t)) q.days = 30
   if (/\b(senior|lead|principal|staff|manager)\b/.test(t)) q.level = 'senior'
   else if (/\b(entry|junior|fresher|intern|graduate)\b/.test(t)) q.level = 'entry'
-  const pct = t.match(/(\d{2})\s*(%|percent|\+)/)
+  // "0-2 years", "2 to 4 yrs", "8+ years", "fresher"
+  const yr = t.match(/(\d{1,2})\s*(?:-|–|to)\s*(\d{1,2})\s*(?:years?|yrs?)/) || t.match(/(\d{1,2})\s*\+\s*(?:years?|yrs?)/)
+  if (yr) q.years = yr[2] ? [+yr[1], +yr[2]] : [+yr[1], 40]
+  else if (/\b(fresher|freshers)\b/.test(t)) q.years = [0, 1]
+  const pct = t.replace(/(\d{1,2})\s*\+\s*(?:years?|yrs?)/, '').match(/(\d{2})\s*(%|percent|\+)/)
   if (pct) q.minFit = +pct[1]
   else if (/\b(best|strong|top|good)\b/.test(t)) q.minFit = c.profile.minFit
   const company = [...new Set(c.ranked.map((r) => r.job.company))].find((n) => n.length > 2 && new RegExp(`\\b${n.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`).test(t))
   if (company) q.company = company
   const cityWords = new Set(Object.values(CITY_LABELS).flatMap((l) => norm(l).split(' ')))
-  q.words = norm(text).split(' ').filter((w) => w.length > 1 && !FILLER.has(w) && !cityWords.has(w) && !/^\d+%?$/.test(w) && !(company && norm(company).split(' ').includes(w)))
+  q.words = norm(text).split(' ').filter((w) => w.length > 1 && !FILLER.has(w) && !cityWords.has(w) && !/^[\d+\-–.%]+$/.test(w) && !(company && norm(company).split(' ').includes(w)))
   return q
 }
 
@@ -137,6 +143,7 @@ function search(q: Query, c: Ctx): Ranked[] {
     if (q.level === 'senior' && !['Senior', 'Lead', 'Manager'].includes(job.seniority)) return false
     if (q.level === 'entry' && !(['Intern', 'Entry'].includes(job.seniority) || (job.expMin ?? 9) <= 2)) return false
     if (q.minFit && fit.overall < q.minFit) return false
+    if (q.years && !inYears(job, q.years)) return false
     if (q.company && job.company !== q.company) return false
     if (q.words.length) {
       const hay = norm(`${job.title} ${job.company} ${job.department || ''} ${job.skills.join(' ')}`)
@@ -155,6 +162,7 @@ function describe(q: Query) {
     q.city ? `in ${CITY_LABELS[q.city]}` : '',
     q.days === 1 ? 'posted today' : q.days === 7 ? 'posted this week' : q.days === 30 ? 'posted this month' : '',
     q.minFit ? `at ${q.minFit}%+ fit` : '',
+    q.years ? (q.years[1] >= 40 ? `asking ${q.years[0]}+ years` : `asking ${q.years[0]}–${q.years[1]} years`) : '',
   ]
   return bits.filter(Boolean).join(' ')
 }
@@ -362,7 +370,7 @@ export function respond(text: string, c: Ctx): Reply {
   if (/\b(who'?s hiring|who is hiring|hiring the most|companies|market|trend|where)\b/.test(t)) return market(c)
 
   const q = parseQuery(text, c)
-  const searching = q.words.length || q.city || q.remote || q.days || q.level || q.minFit || q.company || /\b(jobs?|roles?|openings?|positions?)\b/.test(t)
+  const searching = q.years || q.words.length || q.city || q.remote || q.days || q.level || q.minFit || q.company || /\b(jobs?|roles?|openings?|positions?)\b/.test(t)
   if (!searching) return help(c)
   const hits = search(q, c)
   const top = hits.slice(0, 5)

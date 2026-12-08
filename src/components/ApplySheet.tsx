@@ -9,9 +9,9 @@ import { useStore } from '../lib/store'
 import { tailorResume } from '../lib/tailor'
 import { ResumeSheet } from './ApplyKit'
 import { CopyDescription } from './CopyDescription'
-import { Check, ChevronRight, CircleCheck, Copy, ExternalLink, ResumeIcon, X } from './icons'
+import { Check, ChevronRight, CircleCheck, Copy, ExternalLink, X } from './icons'
 import { Bone } from './Skeletons'
-import { CompanyLogo } from './ui'
+import { CompanyLogo, FileTypeIcon } from './ui'
 
 async function copyText(text: string) {
   try { await navigator.clipboard.writeText(text); return true } catch {
@@ -76,7 +76,10 @@ function Kit({ job, fit, profile, onResume }: { job: Job; fit: Fit; profile: Pro
     <div>
       <Section title="Resume for this job" hint="Your resume with the points this post cares about first.">
         <button type="button" onClick={onResume} className="press flex w-full items-center gap-3 rounded-lg border border-border p-3 text-left transition-colors hover:bg-card-hover">
-          <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary-soft text-primary"><ResumeIcon className="size-5" /></span>
+          <span className="relative h-9 w-11 shrink-0" aria-hidden="true">
+            <FileTypeIcon type="pdf" size={32} className="absolute top-0 left-0" />
+            <FileTypeIcon type="docx" size={24} className="absolute right-0 bottom-0 drop-shadow-sm" />
+          </span>
           <span className="min-w-0 flex-1 text-[13px]"><span className="block font-semibold">Save as PDF to upload</span><span className="block text-muted-foreground">Or download a Word copy</span></span>
           <ChevronRight className="size-5 text-muted-foreground" />
         </button>

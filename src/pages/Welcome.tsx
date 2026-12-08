@@ -1,9 +1,9 @@
-import { ArrowRight, FileText, Lock, ShieldCheck, X } from '../components/icons'
+import { ArrowRight, Lock, ShieldCheck, X } from '../components/icons'
 import { useCallback, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { MatchLoader, PARSE_STAGES, ParseLoader, STAGE_MS } from '../components/ParseLoader'
 import { ProfileEditor } from '../components/ProfileEditor'
-import { Logo } from '../components/ui'
+import { FileTypeIcon, Logo } from '../components/ui'
 import { fileToText, parseResume, type Profile } from '../lib/parse'
 import { useStore } from '../lib/store'
 
@@ -152,7 +152,10 @@ export function Welcome() {
                   onDrop={(e) => { e.preventDefault(); setDrag(false); onFile(e.dataTransfer.files[0]) }}
                   className={`mt-5 flex flex-col items-center rounded-lg border border-dashed px-6 py-9 text-center transition-colors duration-200 ${drag ? 'border-primary bg-primary-soft' : 'border-input bg-background/40'}`}
                 >
-                  <FileText className="size-6 text-muted-foreground" />
+                  <div className="flex items-end gap-1.5" aria-hidden="true">
+                    <FileTypeIcon type="pdf" size={40} className="-rotate-6" />
+                    <FileTypeIcon type="txt" size={40} className="rotate-6" />
+                  </div>
                   <p className="mt-3 hidden text-[14px] font-medium md:block">Drag your resume here, or</p>
                   <button type="button" className="btn btn-primary mt-3 md:mt-2.5" onClick={() => input.current?.click()}>
                     Choose a file

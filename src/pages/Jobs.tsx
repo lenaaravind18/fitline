@@ -1,4 +1,4 @@
-import { ArrowLeft, Briefcase, Calendar, FitIcon, LevelIcon, Loader2, MapPin, Search, Share2, X } from '../components/icons'
+import { ArrowLeft, Briefcase, Calendar, Clock, FitIcon, LevelIcon, Loader2, MapPin, Search, Share2, X } from '../components/icons'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { JobRow } from '../components/JobCard'
@@ -14,6 +14,7 @@ import { contextFor, inRegions, onTrack, scoreJob, type Ranked } from '../lib/ma
 import { norm } from '../lib/skills'
 import { useStore } from '../lib/store'
 import { CITY_LABELS, inCity, setCity, useCity } from '../lib/city'
+import { EXP_LABELS, inYears, setExp, useExp } from '../lib/experience'
 import { useIsPhone, useMedia } from '../lib/useMedia'
 
 const POSTED = { any: 'Any time', '1': 'Past 24 hours', '7': 'Past week', '30': 'Past month' } as const
@@ -34,6 +35,7 @@ export function Jobs() {
   const [everywhere, setEverywhere] = useState(false)
   const [otherRoles, setOtherRoles] = useState(false)
   const city = useCity()
+  const exp = useExp()
   const [shown, setShown] = useState(PAGE)
   const listRef = useRef<HTMLDivElement>(null)
 
@@ -55,6 +57,7 @@ export function Jobs() {
       if (!otherRoles && !words.length && !onTrack(fit)) return false
       if (remote && !job.remote) return false
       if (!inCity(job, city)) return false
+      if (exp !== 'any' && !inYears(job, exp)) return false
       if (posted !== 'any') {
         const d = job.postedAt || job.firstSeen
         if (now - +new Date(d) > +posted * 86400000) return false
@@ -68,9 +71,9 @@ export function Jobs() {
       }
       return true
     })
-  }, [base, q, minFit, remote, posted, level, otherRoles, city])
+  }, [base, q, minFit, remote, posted, level, otherRoles, city, exp])
 
-  useEffect(() => { setShown(PAGE); listRef.current?.scrollTo({ top: 0 }) }, [q, minFit, remote, posted, level, everywhere, otherRoles, city])
+  useEffect(() => { setShown(PAGE); listRef.current?.scrollTo({ top: 0 }) }, [q, minFit, remote, posted, level, everywhere, otherRoles, city, exp])
 
   const selectedId = id ? decodeURIComponent(id) : list[0]?.job.id
   const selected = useMemo(() => {
@@ -80,11 +83,11 @@ export function Jobs() {
     return job ? { job, fit: scoreJob(job, contextFor(profile)) } : undefined
   }, [list, base, selectedId, jobs, profile])
 
-  const filtersOn = minFit > 0 || remote || posted !== 'any' || level !== 'any' || !!q || everywhere || city !== 'any'
+  const filtersOn = minFit > 0 || remote || posted !== 'any' || level !== 'any' || !!q || everywhere || city !== 'any' || exp !== 'any'
 
   const narrow = useMedia('(max-width: 899px)')
   const phone = useIsPhone()
-  const resetFilters = () => { setMinFit(0); setRemote(false); setPosted('any'); setLevel('any'); setEverywhere(false); setCity('any'); setParams({}) }
+  const resetFilters = () => { setMinFit(0); setRemote(false); setPosted('any'); setLevel('any'); setEverywhere(false); setCity('any'); setExp('any'); setParams({}) }
 
   // Narrow screens: a selected job opens as a full-screen sheet over the app, like a native detail view.
   if (id && narrow) {
@@ -116,6 +119,7 @@ export function Jobs() {
   const filters = (
     <>
       <Select label="City" value={city} onChange={setCity} options={CITY_LABELS} />
+      <Select label="Experience" value={exp} onChange={setExp} options={EXP_LABELS} />
       <Select label="Fit" value={String(minFit)} onChange={(v) => setMinFit(+v)} options={{ '0': 'Any fit', '55': '55%+ fit', '65': '65%+ fit', '75': '75%+ fit', '85': '85%+ fit' }} />
       <Select label="Level" value={level} onChange={(v) => setLevel(v as keyof typeof LEVELS)} options={LEVELS} />
       <Select label="Posted" value={posted} onChange={(v) => setPosted(v as keyof typeof POSTED)} options={POSTED} />
@@ -228,7 +232,7 @@ export function Jobs() {
 const chip = (on: boolean) =>
   `inline-flex h-[30px] shrink-0 cursor-pointer items-center gap-1.5 rounded-md px-2.5 text-[13px] leading-none font-medium transition-[background-color,color,box-shadow] duration-150 ease-power3-out ${on ? 'bg-primary-soft text-primary shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--primary)_45%,transparent)]' : 'bg-secondary text-secondary-foreground shadow-raised hover:bg-muted'}`
 
-const FILTER_ICON: Record<string, ReactNode> = { City: <MapPin />, Fit: <FitIcon />, Level: <LevelIcon />, Posted: <Calendar /> }
+const FILTER_ICON: Record<string, ReactNode> = { City: <MapPin />, Experience: <Clock />, Fit: <FitIcon />, Level: <LevelIcon />, Posted: <Calendar /> }
 
 /** KEBS filter dropdown: secondary chip trigger, select menu with the status dot on the choice. */
 function Select({ label, value, onChange, options }: { label: string; value: string; onChange: (v: string) => void; options: Record<string, string> }) {

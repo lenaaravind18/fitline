@@ -1,4 +1,4 @@
-import { Bookmark, CircleCheck, Loader2, MapPin, Plus, RefreshCw, Sparkles, Send, SlidersHorizontal, TriangleAlert, BellRing } from '../components/icons'
+import { Bookmark, CircleCheck, Loader2, Clock, MapPin, Plus, RefreshCw, Sparkles, Send, SlidersHorizontal, TriangleAlert, BellRing } from '../components/icons'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { InstallBanner } from '../components/InstallBanner'
@@ -10,6 +10,7 @@ import { onTrack, timeAgo } from '../lib/match'
 import { roleFamilies, SKILL_BY_NAME, type SkillCategory } from '../lib/skills'
 import { useStore } from '../lib/store'
 import { CITY_OPTIONS, inCity, setCity, useCity } from '../lib/city'
+import { EXP_OPTIONS, inYears, setExp, useExp } from '../lib/experience'
 import { Select } from '../components/Dropdown'
 
 const FILTERS = ['Best fit', 'New', 'Remote', 'Entry level', 'Senior'] as const
@@ -22,10 +23,11 @@ export function Home() {
   const [shown, setShown] = useState(PAGE)
   const newMatches = useNewMatches()
   const city = useCity()
+  const exp = useExp()
 
   const list = useMemo(() => {
     // Every tab shows only roles in your track; other jobs are one search away on the Jobs page.
-    const mine = ranked.filter((r) => onTrack(r.fit) && inCity(r.job, city))
+    const mine = ranked.filter((r) => onTrack(r.fit) && inCity(r.job, city) && (exp === 'any' || inYears(r.job, exp)))
     switch (filter) {
       case 'New': return mine.filter((r) => Date.now() - +new Date(r.job.firstSeen) < 7 * 86400000 || (r.job.postedAt && Date.now() - +new Date(r.job.postedAt) < 7 * 86400000))
       case 'Remote': return mine.filter((r) => r.job.remote)
@@ -33,7 +35,7 @@ export function Home() {
       case 'Senior': return mine.filter((r) => ['Senior', 'Lead', 'Manager'].includes(r.job.seniority))
       default: return mine
     }
-  }, [ranked, filter, city])
+  }, [ranked, filter, city, exp])
 
   if (!profile) return null
   const strong = ranked.filter((r) => r.fit.overall >= profile.minFit).length
@@ -87,6 +89,7 @@ export function Home() {
             ))}
             <span className="mx-0.5 w-px shrink-0 self-stretch bg-border" aria-hidden="true" />
             <Select variant="chip" size="sm" label="City" value={city} onChange={(v) => { setCity(v); setShown(PAGE) }} options={CITY_OPTIONS} active={city !== 'any'} icon={<MapPin />} align="end" />
+            <Select variant="chip" size="sm" label="Experience" value={exp} onChange={(v) => { setExp(v); setShown(PAGE) }} options={EXP_OPTIONS} active={exp !== 'any'} icon={<Clock />} align="end" />
           </div>
         </Card>
 

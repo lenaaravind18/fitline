@@ -11,7 +11,8 @@ import '@fontsource/lato/400.css'
 import '@fontsource/lato/400-italic.css'
 import '@fontsource/lato/700.css'
 import { resumeToText, rewriteResume, tailorResume, type Block, type Entry, type TailoredResume } from '../lib/tailor'
-import { Check, ChevronRight, Copy, Download, Edit, ExternalLink, Graduation, People, PersonSearch, Print, ResumeIcon, Search, UserRound, X } from './icons'
+import { Check, ChevronRight, Copy, Edit, ExternalLink, Graduation, People, PersonSearch, ResumeIcon, Search, UserRound, X } from './icons'
+import { FileTypeIcon } from './ui'
 
 /** "Get ready to apply": a resume aimed at this job, and people at the company to message. */
 export function ApplyKit({ job, fit, profile, html, variant = 'inline' }: { job: Job; fit: Fit; profile: Profile; html?: string; variant?: 'inline' | 'rail' }) {
@@ -278,8 +279,8 @@ export function ResumeSheet({ resume: tailored, job, onClose }: { resume: Tailor
             </div>
             <div className="hidden gap-2 md:flex">
               <CopyButton text={resumeToText(resume)} label="Copy text" />
-              <button type="button" className="btn btn-outline btn-sm" onClick={downloadWord}><Download className="size-4" />Word</button>
-              <button type="button" className="btn btn-primary btn-sm" onClick={print}><Print className="size-4" />Save as PDF</button>
+              <button type="button" className="btn btn-outline btn-sm" onClick={downloadWord}><FileTypeIcon type="docx" size={18} />Word</button>
+              <button type="button" className="btn btn-primary btn-sm" onClick={print}><FileTypeIcon type="pdf" size={18} />Save as PDF</button>
             </div>
           </header>
 
@@ -320,8 +321,8 @@ export function ResumeSheet({ resume: tailored, job, onClose }: { resume: Tailor
 
           <footer className="grid grid-cols-3 gap-2 border-t border-border bg-nav px-3 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] md:hidden">
             <CopyButton text={resumeToText(resume)} label="Copy" className="btn btn-outline !h-11" />
-            <button type="button" className="btn btn-outline !h-11" onClick={downloadWord}><Download className="size-4" />Word</button>
-            <button type="button" className="btn btn-primary !h-11" onClick={print}><Print className="size-4" />PDF</button>
+            <button type="button" className="btn btn-outline !h-11" onClick={downloadWord}><FileTypeIcon type="docx" size={18} />Word</button>
+            <button type="button" className="btn btn-primary !h-11" onClick={print}><FileTypeIcon type="pdf" size={18} />PDF</button>
           </footer>
         </div>
       </div>

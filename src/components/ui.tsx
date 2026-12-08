@@ -159,3 +159,27 @@ export function Empty({ icon, title, body, action }: { icon: ReactNode; title: s
     </div>
   )
 }
+
+// Microsoft's own Fluent file-type icons (the ones OneDrive and SharePoint use), served from Microsoft's CDN.
+const MS_FILE_ICONS = 'https://res-1.cdn.office.net/files/fabric-cdn-prod_20230815.002/assets/item-types'
+const MS_SIZES = [16, 20, 24, 32, 40, 48, 64, 96]
+
+/** The real PDF, Word or text file icon from Microsoft, at the nearest size the CDN has. */
+export function FileTypeIcon({ type, size = 20, className = '' }: { type: 'pdf' | 'docx' | 'txt'; size?: number; className?: string }) {
+  const [failed, setFailed] = useState(false)
+  const at = (n: number) => MS_SIZES.find((s) => s >= n) || 96
+  if (failed) return null
+  return (
+    <img
+      src={`${MS_FILE_ICONS}/${at(size)}/${type}.svg`}
+      srcSet={`${MS_FILE_ICONS}/${at(size * 2)}/${type}.svg 2x`}
+      width={size}
+      height={size}
+      alt=""
+      aria-hidden="true"
+      draggable={false}
+      onError={() => setFailed(true)}
+      className={`shrink-0 select-none ${className}`}
+    />
+  )
+}
