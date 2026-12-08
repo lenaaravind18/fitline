@@ -76,7 +76,8 @@ function worksThereNow(o, company) {
   const title = String(o.title || '').replace(/\s*[|\-–]\s*LinkedIn.*$/i, '').trim()
   const snippet = String(o.snippet || '')
   const parts = title.split(/\s+[-–|]\s+/).map((x) => x.trim()).filter(Boolean)
-  const last = parts.length >= 2 ? parts[parts.length - 1] : ''
+  const noPast = (t) => t.replace(/\b(ex|former(ly)?|previously|past)\b[\s\-:@]*(at\s+)?[^|·,]*/gi, ' ')
+  const last = parts.length >= 2 ? noPast(parts[parts.length - 1]) : ''
   const first = escapeRe(norm(company).split(' ')[0] || company)
   const past = new RegExp('\\b(ex[- ]?|former(ly)?( at)?|previously( at)?|alumni( of)?)\\s*@?\\s*' + first, 'i')
   // "Ex-HackerRank" alone doesn't count; "Ex-Google, now at HackerRank" still does (checked below).
@@ -87,7 +88,7 @@ function worksThereNow(o, company) {
   const exp = snippet.match(/Experience:\s*([^·|\n]+)/i)
   if (exp && sameCompany(exp[1], company)) return true
   // 3) "Recruiter at Company" or "Designer @ Company" in the headline.
-  const at = title.match(/(?:\bat\b|@)\s*([^,|·\-–]+)/i)
+  const at = noPast(title).match(/(?:\bat\b|@)\s*([^,|·\-–]+)/i)
   if (at && sameCompany(at[1], company)) return true
   return false
 }
