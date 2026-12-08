@@ -157,9 +157,8 @@ export function Scout() {
       <div className="sticky top-0 z-20 -mx-3 flex items-center gap-1 border-b border-border bg-background/85 px-2 pt-[calc(8px+var(--sat))] pb-2 backdrop-blur-xl sm:-mx-5 sm:px-4 md:top-[57px] md:border-b-0">
         <button type="button" className="btn btn-ghost btn-sm !px-2" onClick={() => (msgs.length ? newChat() : nav('/'))} aria-label={msgs.length ? 'Back to start' : 'Back to Home'}><ArrowLeft className="size-5" /></button>
         <button type="button" onClick={() => setHistory((h) => !h)} className="flex min-w-0 items-center gap-2 rounded-full py-1 pr-2.5 pl-1 hover:bg-muted" aria-expanded={history} aria-label="Your chats with Scout">
-          <KaisOrb size={26} still />
+          <KaisOrb size={24} still className="block leading-[0]" />
           <span className="text-[16px] font-bold tracking-tight">Scout</span>
-          <span className="rounded-full bg-primary-soft px-2 py-0.5 text-[11px] font-semibold text-primary">AI job agent</span>
         </button>
         <span className="flex-1" />
         <button type="button" className="btn btn-ghost btn-sm !px-2" onClick={() => setHistory((h) => !h)} aria-label="History"><History20Regular className="size-5" /></button>
@@ -273,23 +272,31 @@ function Thinking({ m, live, onToggle }: { m: Msg & { open?: boolean }; live: { 
 
 function Hello({ profile, ranked, onAsk }: { profile: Profile; ranked: Ranked[]; onAsk: (q: string) => void }) {
   const { loading } = useStore()
-  const name = profile.name && profile.name !== 'You' ? profile.name.split(' ')[0] : 'there'
+  const name = profile.name && profile.name !== 'You' ? profile.name.split(' ')[0] : ''
   const mine = ranked.filter((r) => onTrack(r.fit))
   const strong = mine.filter((r) => r.fit.overall >= profile.minFit).length
   const fresh = mine.filter((r) => Date.now() - +new Date(r.job.firstSeen) < DAY).length
+  const role = profile.targetRole || 'my'
+  const city = profile.location?.split(',')[0].trim()
+  // Four starters, written for this person's role and city; the rest live behind the bolt button.
+  const picks = [
+    { t: "What's new today", q: "What's new for me today?", d: 'Fresh matches since you last looked' },
+    { t: 'Remote roles', q: `Remote ${role} roles`, d: 'Work from anywhere in India' },
+    { t: city ? `In ${city}` : 'Best fits', q: city ? `${role} roles in ${city} above 80% fit` : `${role} roles above 80% fit`, d: 'Roles above 80% fit' },
+    { t: 'Skills to learn', q: 'Which skills should I learn next?', d: 'What these jobs ask for most' },
+  ]
   return (
-    <div className="flex min-h-[52vh] flex-col justify-center py-6">
-      <KaisOrb size={64} className="mb-5 self-start" />
-      <h1 className="scout-hello text-[30px] leading-[1.1] font-bold tracking-[-0.04em] sm:text-[36px]">Hi, {name}.<br />How can I help you?</h1>
-      <p className="mt-3 max-w-[560px] text-[14px] text-muted-foreground">
-        {loading && !ranked.length ? <>I'm Scout, your job agent. I'm checking company careers pages for roles like {profile.targetRole || 'yours'} right now. Ask me anything while I look.</> : <>I'm Scout, your job agent. I'm watching <b className="text-foreground">{mine.length}</b> roles like {profile.targetRole || 'yours'}: <b className="text-foreground">{strong}</b> strong matches{fresh ? <>, <b className="text-foreground">{fresh}</b> new today</> : ''}. I can find roles, apply with you step by step, and keep your search moving.</>}
+    <div className="flex min-h-[calc(100dvh-220px)] flex-col items-center justify-center py-6 text-center md:min-h-[56vh]">
+      <KaisOrb size={56} />
+      <h1 className="mt-5 text-[24px] leading-tight font-bold tracking-[-0.02em]">How can I help{name ? `, ${name}` : ''}?</h1>
+      <p className="mt-1.5 text-[14px] text-muted-foreground">
+        {loading && !ranked.length ? 'Checking careers pages for you…' : <><b className="font-semibold text-foreground">{strong}</b> strong matches{fresh ? <> · <b className="font-semibold text-foreground">{fresh}</b> new today</> : null}</>}
       </p>
-      <p className="mt-7 mb-1 text-[12px] font-semibold text-muted-foreground">Suggested</p>
-      <div className="flex flex-col items-start">
-        {STARTERS.map((q) => (
-          <button key={q} type="button" onClick={() => onAsk(q)} className="group flex items-center gap-2.5 rounded-lg py-2 pr-3 text-left text-[14.5px] font-medium text-soft hover:text-foreground">
-            <svg viewBox="0 0 24 24" className="size-4 text-muted-foreground group-hover:text-primary" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 18v-2a6 6 0 0 1 6-6h10" /><path d="m15 5 5 5-5 5" /></svg>
-            {q}
+      <div className="mt-7 grid w-full max-w-[560px] grid-cols-2 gap-2.5 text-left">
+        {picks.map((p) => (
+          <button key={p.q} type="button" onClick={() => onAsk(p.q)} className="scout-pick">
+            <span className="line-clamp-1 text-[14px] leading-snug font-semibold">{p.t}</span>
+            <span className="mt-1 line-clamp-2 text-[12px] leading-snug text-muted-foreground">{p.d}</span>
           </button>
         ))}
       </div>
