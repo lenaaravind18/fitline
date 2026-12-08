@@ -1,4 +1,4 @@
-import { ArrowRight, Check, CloudUpload, FileText, Lock, ShieldCheck, Sparkles, TriangleAlert, X } from '../components/icons'
+import { ArrowRight, Check, CloudUpload, Lock, ShieldCheck, Sparkles, TriangleAlert, X } from '../components/icons'
 import { useCallback, useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { MatchLoader, PARSE_STAGES, ParseLoader, STAGE_MS } from '../components/ParseLoader'
@@ -183,7 +183,11 @@ export function Welcome() {
       {header}
 
       <main className="px-2.5 sm:px-4">
-        <section className="arc-panel relative mx-auto max-w-[1180px] overflow-hidden rounded-[28px] px-4 pt-12 pb-6 sm:rounded-[32px] sm:px-8 sm:pt-20 sm:pb-12">
+        <section
+          onDragOver={(e) => { if (step === 'drop' && !paste) { e.preventDefault(); setDrag(true) } }}
+          onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setDrag(false) }}
+          onDrop={(e) => { e.preventDefault(); setDrag(false); if (step === 'drop' && !paste) onFile(e.dataTransfer.files[0]) }}
+          className="arc-panel relative mx-auto max-w-[1180px] overflow-clip rounded-[28px] px-4 pt-12 pb-6 sm:rounded-[32px] sm:px-8 sm:pt-20 sm:pb-12">
           <div className="arc-blob arc-blob-a" aria-hidden="true" />
           <div className="arc-blob arc-blob-b" aria-hidden="true" />
           <div className="arc-blob arc-blob-c" aria-hidden="true" />
@@ -206,52 +210,45 @@ export function Welcome() {
             </p>
           </div>
 
-          {/* Upload card */}
-          <div className="arc-word relative mx-auto mt-8 max-w-[460px] rounded-[24px] bg-white p-2 shadow-[0_1px_2px_rgb(0_0_0/.06),0_24px_60px_-12px_rgb(20_30_60/.25)] sm:mt-10" style={{ ['--i' as string]: 10 }}>
-            {step === 'reading' ? (
-              <div className="p-4">
-                <FileRow name={readingName === 'sample-resume.txt' ? 'Sample resume' : readingName || 'Pasted text'} />
-                <ParseLoader fileName={readingName === 'sample-resume.txt' ? 'Sample resume' : readingName} />
-              </div>
-            ) : paste ? (
-              <div className="p-4">
-                <div className="flex items-center justify-between">
-                  <label htmlFor="paste" className="text-[14px] font-semibold">Paste your resume text</label>
-                  <button type="button" onClick={() => setPaste(false)} className="grid size-9 place-items-center rounded-full text-muted-foreground hover:bg-muted" aria-label="Back to upload"><X className="size-4" /></button>
-                </div>
-                <textarea id="paste" rows={9} className="input mt-2 !rounded-2xl font-mono text-[12.5px]" value={pasted} onChange={(e) => setPasted(e.target.value)} placeholder="Copy everything from your resume and paste it here" />
-                <button type="button" className="arc-cta mt-3 w-full" disabled={pasted.trim().length < 80} onClick={() => read(async () => pasted)}>
-                  Read my resume <ArrowRight className="size-4" />
-                </button>
+          {/* Upload: just the button. Reading and pasting open in a white card in its place. */}
+          <div className="arc-word relative mx-auto mt-8 max-w-[420px] sm:mt-10" style={{ ['--i' as string]: 10 }}>
+            {step === 'reading' || paste ? (
+              <div className="rounded-[24px] bg-white p-4 text-left shadow-[0_1px_2px_rgb(0_0_0/.06),0_24px_60px_-12px_rgb(20_30_60/.25)]">
+                {step === 'reading' ? (
+                  <>
+                    <FileRow name={readingName === 'sample-resume.txt' ? 'Sample resume' : readingName || 'Pasted text'} />
+                    <ParseLoader fileName={readingName === 'sample-resume.txt' ? 'Sample resume' : readingName} />
+                  </>
+                ) : (
+                  <>
+                    <div className="flex items-center justify-between">
+                      <label htmlFor="paste" className="text-[14px] font-semibold">Paste your resume text</label>
+                      <button type="button" onClick={() => setPaste(false)} className="grid size-9 place-items-center rounded-full text-muted-foreground hover:bg-muted" aria-label="Back to upload"><X className="size-4" /></button>
+                    </div>
+                    <textarea id="paste" rows={9} className="input mt-2 !rounded-2xl font-mono text-[12.5px]" value={pasted} onChange={(e) => setPasted(e.target.value)} placeholder="Copy everything from your resume and paste it here" />
+                    <button type="button" className="arc-cta mt-3 w-full" disabled={pasted.trim().length < 80} onClick={() => read(async () => pasted)}>
+                      Read my resume <ArrowRight className="size-4" />
+                    </button>
+                  </>
+                )}
               </div>
             ) : (
-              <>
-                <div
-                  onDragOver={(e) => { e.preventDefault(); setDrag(true) }}
-                  onDragLeave={() => setDrag(false)}
-                  onDrop={(e) => { e.preventDefault(); setDrag(false); onFile(e.dataTransfer.files[0]) }}
-                  onClick={() => input.current?.click()}
-                  className={`group flex cursor-pointer flex-col items-center rounded-[18px] border-[1.5px] border-dashed px-5 pt-8 pb-6 text-center transition-colors duration-200 ${drag ? 'border-primary bg-primary-soft' : 'border-[#d5d8de] bg-[#fafafa] hover:border-[#b9bec8]'}`}
-                >
-                  <span className={`grid size-14 place-items-center rounded-2xl transition-transform duration-300 group-hover:-translate-y-0.5 ${drag ? 'bg-primary text-white' : 'bg-primary-soft text-primary'}`}>
-                    <CloudUpload className="size-7" />
-                  </span>
-                  <p className="mt-4 text-[16px] font-semibold tracking-tight">{drag ? 'Drop it here' : 'Upload your resume'}</p>
-                  <p className="mt-1 text-[13px] text-muted-foreground"><span className="hidden md:inline">Drag it here or choose a file. </span>PDF or .txt, up to 10 MB</p>
-                  <button type="button" className="arc-cta mt-5" onClick={(e) => { e.stopPropagation(); input.current?.click() }}>
-                    Choose a file <ArrowRight className="size-4" />
-                  </button>
-                  <input ref={input} type="file" accept=".pdf,.txt,.md,application/pdf,text/plain" className="hidden" onChange={(e) => { onFile(e.target.files?.[0]); e.target.value = '' }} />
-                </div>
-                <div className="grid grid-cols-2 gap-2 pt-2">
-                  <button type="button" className="arc-ghost" onClick={() => { setPaste(true); setError('') }}><FileText className="size-4" />Paste text</button>
-                  <button type="button" className="arc-ghost" onClick={() => read(async () => SAMPLE, 'sample-resume.txt')}><Sparkles className="size-4" />Try a sample</button>
-                </div>
-              </>
+              <div className="flex flex-col items-center">
+                <button type="button" className={`arc-cta !h-14 w-full max-w-[320px] !text-[16px] ${drag ? 'ring-4 ring-primary/40' : ''}`} onClick={() => input.current?.click()}>
+                  {drag ? 'Drop your resume' : 'Choose a file'} <ArrowRight className="size-[18px]" />
+                </button>
+                <input ref={input} type="file" accept=".pdf,.txt,.md,application/pdf,text/plain" className="hidden" onChange={(e) => { onFile(e.target.files?.[0]); e.target.value = '' }} />
+                <p className="mt-3 text-[13px] text-muted-foreground">PDF or .txt, up to 10 MB<span className="hidden md:inline"> · or drop it anywhere here</span></p>
+                <p className="mt-3 flex items-center gap-2 text-[13.5px] font-semibold">
+                  <button type="button" className="rounded-full px-2 py-1.5 text-soft underline-offset-4 hover:text-foreground hover:underline" onClick={() => { setPaste(true); setError('') }}>Paste text</button>
+                  <span className="text-[var(--faint)]" aria-hidden="true">·</span>
+                  <button type="button" className="rounded-full px-2 py-1.5 text-soft underline-offset-4 hover:text-foreground hover:underline" onClick={() => read(async () => SAMPLE, 'sample-resume.txt')}>Try a sample</button>
+                </p>
+              </div>
             )}
 
             {error && (
-              <div role="alert" className="fade-in m-2 mt-3 flex gap-3 rounded-2xl bg-[#fef2f2] p-3.5 text-left">
+              <div role="alert" className="fade-in mt-4 flex gap-3 rounded-2xl bg-[#fef2f2] p-3.5 text-left shadow-[0_0_0_1px_#fbd5d5]">
                 <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[#fde2e2] text-[#b42318]"><TriangleAlert className="size-[18px]" /></span>
                 <div className="min-w-0">
                   <p className="text-[13.5px] font-semibold text-[#912018]">Couldn't read that resume</p>
@@ -260,7 +257,7 @@ export function Welcome() {
               </div>
             )}
 
-            <p className="flex items-center justify-center gap-1.5 px-3 pt-3 pb-2 text-[12.5px] text-muted-foreground">
+            <p className="mt-4 flex items-center justify-center gap-1.5 text-[12.5px] text-muted-foreground">
               <Lock className="size-3.5" />Read on your device. Never uploaded.
             </p>
           </div>

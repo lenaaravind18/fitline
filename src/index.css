@@ -380,10 +380,6 @@ body { overscroll-behavior-y: none; }
 .arc-cta:hover:not(:disabled) { background: #000; }
 .arc-cta:active:not(:disabled) { transform: scale(.97); }
 .arc-cta:disabled { opacity: .35; cursor: not-allowed; }
-.arc-ghost { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 46px; border-radius: 16px; background: #fff; color: var(--foreground); font-weight: 600; font-size: 14px; box-shadow: inset 0 0 0 1px #e3e4e8; transition: background-color .15s, transform .12s; }
-.arc-ghost:hover { background: #f6f7f9; }
-.arc-ghost:active { transform: scale(.98); }
-.arc-ghost svg { color: var(--muted-foreground); }
 
 /* Company logos drifting past, faded at both edges. */
 .arc-marquee { overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
