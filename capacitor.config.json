@@ -5,7 +5,8 @@
   "android": {
     "backgroundColor": "#17181b",
     "allowMixedContent": false,
-    "webContentsDebuggingEnabled": false
+    "webContentsDebuggingEnabled": false,
+    "adjustMarginsForEdgeToEdge": "disable"
   },
   "plugins": {
     "StatusBar": {

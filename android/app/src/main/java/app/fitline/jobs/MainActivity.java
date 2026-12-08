@@ -37,6 +37,9 @@ public class MainActivity extends BridgeActivity {
             getWindow().setStatusBarContrastEnforced(false);
             getWindow().setNavigationBarContrastEnforced(false);
         }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            getWindow().getAttributes().layoutInDisplayCutoutMode = android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+        }
 
         WebView web = getBridge().getWebView();
         web.addJavascriptInterface(new Bars(), "FitwiseNative");
@@ -52,7 +55,7 @@ public class MainActivity extends BridgeActivity {
             top = bars.top / d;
             bottom = typing ? 0 : bars.bottom / d;
             push();
-            return WindowInsetsCompat.CONSUMED;
+            return insets;
         });
 
         // Insets can arrive before the page exists; send them again once it has loaded.
