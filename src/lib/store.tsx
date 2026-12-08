@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { BOARDS, cacheFresh, loadAllJobs, readCache, type FeedStatus, type Job } from './jobs'
+import { BOARDS, cacheFresh, loadAllJobs, readCache, roleQuery, type FeedStatus, type Job } from './jobs'
 import { rankJobs, type Ranked } from './match'
 import { setNativeTheme } from './native'
 import type { Profile } from './parse'
@@ -117,6 +117,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     })
   }, [])
 
+  const queryRef = useRef('')
+  queryRef.current = roleQuery(profile?.targetRole)
   const abort = useRef<AbortController | null>(null)
   const refresh = useCallback(() => {
     abort.current?.abort()
@@ -131,7 +133,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         lastPaint = Date.now()
         setJobs(partial)
       }
-    }, ac.signal)
+    }, ac.signal, queryRef.current)
       .then((all) => {
         if (ac.signal.aborted) return
         setJobs(all)
@@ -150,7 +152,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         setFetchedAt(c.at)
         setFeed(BOARDS.map((board) => ({ board, state: 'ok', count: c.jobs.filter((j) => j.board === board.slug).length })))
       }
-      if (!cacheFresh(c)) refresh()
+      // A new target role needs a fresh search of the big employers.
+      if (!cacheFresh(c) || (c?.query || '') !== queryRef.current) refresh()
       else setLoading(false)
     })
     return () => {
@@ -158,6 +161,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       abort.current?.abort()
     }
   }, [refresh])
+
+  // Changing the target role re-searches the big employers (after the first load has settled).
+  const q = roleQuery(profile?.targetRole)
+  const lastQ = useRef<string | null>(null)
+  useEffect(() => {
+    if (lastQ.current !== null && lastQ.current !== q) refresh()
+    lastQ.current = q
+  }, [q, refresh])
 
   const hidden = useMemo(() => new Set(hiddenArr), [hiddenArr])
   const ranked = useMemo(() => (profile ? rankJobs(jobs.filter((j) => !hidden.has(j.id)), profile) : []), [jobs, profile, hidden])

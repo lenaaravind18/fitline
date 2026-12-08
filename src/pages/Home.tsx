@@ -1,4 +1,4 @@
-import { Bookmark, CircleCheck, Loader2, Plus, RefreshCw, Send, SlidersHorizontal, TriangleAlert, BellRing } from '../components/icons'
+import { Bookmark, CircleCheck, Loader2, MapPin, Plus, RefreshCw, Send, SlidersHorizontal, TriangleAlert, BellRing } from '../components/icons'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { InstallBanner } from '../components/InstallBanner'
@@ -9,6 +9,8 @@ import { Avatar, Card, CompanyLogo, Cover, Empty, SectionTitle } from '../compon
 import { onTrack, timeAgo } from '../lib/match'
 import { roleFamilies, SKILL_BY_NAME, type SkillCategory } from '../lib/skills'
 import { useStore } from '../lib/store'
+import { CITY_OPTIONS, inCity, setCity, useCity } from '../lib/city'
+import { Select } from '../components/Dropdown'
 
 const FILTERS = ['Best fit', 'New', 'Remote', 'Entry level', 'Senior'] as const
 type Filter = (typeof FILTERS)[number]
@@ -19,10 +21,11 @@ export function Home() {
   const [filter, setFilter] = useState<Filter>('Best fit')
   const [shown, setShown] = useState(PAGE)
   const newMatches = useNewMatches()
+  const city = useCity()
 
   const list = useMemo(() => {
     // Every tab shows only roles in your track; other jobs are one search away on the Jobs page.
-    const mine = ranked.filter((r) => onTrack(r.fit))
+    const mine = ranked.filter((r) => onTrack(r.fit) && inCity(r.job, city))
     switch (filter) {
       case 'New': return mine.filter((r) => Date.now() - +new Date(r.job.firstSeen) < 7 * 86400000 || (r.job.postedAt && Date.now() - +new Date(r.job.postedAt) < 7 * 86400000))
       case 'Remote': return mine.filter((r) => r.job.remote)
@@ -30,7 +33,7 @@ export function Home() {
       case 'Senior': return mine.filter((r) => ['Senior', 'Lead', 'Manager'].includes(r.job.seniority))
       default: return mine
     }
-  }, [ranked, filter])
+  }, [ranked, filter, city])
 
   if (!profile) return null
   const strong = ranked.filter((r) => r.fit.overall >= profile.minFit).length
@@ -82,6 +85,8 @@ export function Home() {
                 {f}
               </button>
             ))}
+            <span className="mx-0.5 w-px shrink-0 self-stretch bg-border" aria-hidden="true" />
+            <Select variant="chip" size="sm" label="City" value={city} onChange={(v) => { setCity(v); setShown(PAGE) }} options={CITY_OPTIONS} active={city !== 'any'} icon={<MapPin />} align="end" />
           </div>
         </Card>
 
@@ -276,7 +281,7 @@ function FeedStatus() {
       <p className="text-[13px] text-soft"><b className="font-mono text-foreground">{jobs.length.toLocaleString('en-IN')}</b> roles from {ok} sources</p>
       <p className="mt-0.5 text-[12px] text-muted-foreground">{loading ? 'Checking careers pages…' : fetchedAt ? `Updated ${timeAgo(new Date(fetchedAt).toISOString())}` : ''}</p>
       <div className="mt-3 flex items-center gap-3 text-[12px] text-muted-foreground">
-        <span className="flex items-center gap-1"><CircleCheck className="size-3.5 text-success" />Greenhouse · Lever · Ashby</span>
+        <span className="flex items-center gap-1"><CircleCheck className="size-3.5 text-success" />Careers pages · Workday · IBM</span>
       </div>
       {failed.length > 0 && !loading && (
         <p className="mt-2 flex items-start gap-1 text-[12px] text-muted-foreground"><TriangleAlert className="mt-0.5 size-3.5 shrink-0 text-warning" />{failed.map((f) => f.board.company).join(', ')} didn't respond this time.</p>

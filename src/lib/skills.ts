@@ -2,7 +2,7 @@
 // spellings people actually use. Matching is a dictionary lookup over 1–3 word n-grams, so it is
 // fast enough to run over thousands of job posts in the browser.
 
-export type SkillCategory = 'Languages' | 'Frontend' | 'Backend' | 'Data' | 'AI/ML' | 'Cloud & DevOps' | 'Mobile' | 'Design' | 'Product & Business' | 'Security' | 'Testing' | 'Enterprise'
+export type SkillCategory = 'Languages' | 'Frontend' | 'Backend' | 'Data' | 'AI/ML' | 'Cloud & DevOps' | 'Mobile' | 'Design' | 'Product & Business' | 'AI Tools' | 'Security' | 'Testing' | 'Enterprise'
 
 const RAW: Record<SkillCategory, Record<string, string[]>> = {
   Languages: {
@@ -123,6 +123,36 @@ const RAW: Record<SkillCategory, Record<string, string[]>> = {
     'UI Design': ['ui design', 'visual design', 'design systems', 'design system'],
     'User Research': ['user research', 'usability testing', 'user interviews'],
     'Adobe Creative Suite': ['photoshop', 'illustrator', 'adobe creative suite', 'after effects', 'indesign'],
+    Framer: ['framer', 'framer motion'],
+    Webflow: ['webflow'],
+    ProtoPie: ['protopie', 'principle', 'origami studio'],
+    'Motion Design': ['motion design', 'micro-interactions', 'microinteractions', 'lottie', 'rive'],
+    '3D Design': ['3d design', 'spline', 'blender', 'cinema 4d'],
+    'Design Thinking': ['design thinking', 'design sprint', 'design sprints', 'journey mapping', 'user journey', 'personas'],
+    'Information Architecture': ['information architecture', 'card sorting', 'tree testing', 'sitemap', 'user flows'],
+    'Interaction Design': ['interaction patterns', 'interaction design patterns'],
+    'Design Tokens': ['design tokens', 'tokens studio', 'style dictionary'],
+    'Whiteboarding': ['miro', 'figjam', 'mural', 'whimsical'],
+    'Branding': ['branding', 'brand identity', 'visual identity', 'logo design'],
+    'Illustration': ['illustration', 'iconography', 'icon design'],
+    'UX Writing': ['ux writing', 'microcopy', 'content design'],
+    'Dashboard Design': ['dashboard design', 'data visualization', 'data visualisation', 'dataviz'],
+  },
+  'AI Tools': {
+    Claude: ['claude', 'claude ai', 'anthropic claude', 'claude code'],
+    ChatGPT: ['chatgpt', 'chat gpt', 'openai gpt'],
+    Gemini: ['gemini', 'google gemini'],
+    'GitHub Copilot': ['github copilot', 'copilot', 'microsoft copilot'],
+    Cursor: ['cursor', 'cursor ai', 'cursor ide'],
+    'Figma AI': ['figma ai', 'figma make'],
+    'v0 / Lovable / Bolt': ['v0', 'v0.dev', 'lovable', 'bolt.new'],
+    Midjourney: ['midjourney', 'dall-e', 'dalle', 'stable diffusion', 'firefly', 'adobe firefly'],
+    Perplexity: ['perplexity', 'perplexity ai'],
+    'Prompt Engineering': ['prompt engineering', 'prompt design', 'prompting'],
+    'AI Agents': ['ai agents', 'agentic ai', 'agentic workflows', 'mcp', 'model context protocol'],
+    'AI UX': ['ai ux', 'conversational design', 'conversational ux', 'chatbot design', 'voice ui'],
+    'Notion AI': ['notion ai', 'notion'],
+    'No-code Automation': ['zapier', 'make.com', 'n8n', 'no-code', 'low-code'],
   },
   'Product & Business': {
     'Product Management': ['product management', 'product manager', 'product strategy', 'roadmap', 'roadmapping', 'prd', 'prds'],
@@ -169,7 +199,7 @@ export interface Skill { name: string; category: SkillCategory }
 
 // Short aliases that are also common English words: only count them in the right context
 // (e.g. "go" only as part of the skill list in a resume, never inside job prose).
-const AMBIGUOUS = new Set(['go', 'r', 'c', 'rest', 'ts', 'js', 'bi', 'ml', 'ux', 'qa', 'hr', 'soc', 'iam', 'sem', 'sap', 'pci', 'node', 'spring', 'express', 'swift', 'rust', 'git', 'crm', 'rag', 'sales', 'operations', 'analytics', 'monitoring', 'containers', 'stakeholders', 'kanban', 'scrum', 'roadmap', 'ios', 'lambda', 's3', 'ec2', 'dart'])
+const AMBIGUOUS = new Set(['go', 'r', 'c', 'rest', 'ts', 'js', 'bi', 'ml', 'ux', 'qa', 'hr', 'soc', 'iam', 'sem', 'sap', 'pci', 'node', 'spring', 'express', 'swift', 'rust', 'git', 'crm', 'rag', 'sales', 'operations', 'analytics', 'monitoring', 'containers', 'stakeholders', 'kanban', 'scrum', 'roadmap', 'ios', 'lambda', 's3', 'ec2', 'dart', 'cursor', 'perplexity', 'lovable', 'notion', 'prompting', 'mcp', 'principle', 'tokens studio', 'firefly'])
 
 export const SKILLS: Skill[] = []
 const ALIAS = new Map<string, string>()
@@ -248,7 +278,10 @@ export function searchSkills(q: string, exclude: string[] = []) {
   const n = norm(q)
   if (!n) return []
   const ex = new Set(exclude)
-  return SKILLS.filter((s) => !ex.has(s.name) && s.name.toLowerCase().includes(n)).slice(0, 8)
+  // Match the name first, then other names it goes by ("claude code" finds Claude).
+  const hits = new Set(SKILLS.filter((s) => s.name.toLowerCase().includes(n)).map((s) => s.name))
+  for (const m of [ALIAS, AMBIG_ALIAS]) for (const [a, name] of m) if (a.includes(n)) hits.add(name)
+  return [...hits].filter((x) => !ex.has(x)).slice(0, 8).map((x) => SKILL_BY_NAME.get(x)!)
 }
 
 // Role families power "role alignment": a job and a resume share a family when their titles do.
@@ -298,3 +331,6 @@ export function seniorityOf(title: string): Seniority {
   if (/\b(junior|jr|associate|graduate|new grad|entry|fresher|i|l3|sde 1|sde-1|sde i)\b/.test(t)) return 'Entry'
   return 'Mid'
 }
+
+/** Every skill we know, grouped for browsing. */
+export const SKILLS_BY_CATEGORY = SKILLS.reduce((m, s) => m.set(s.category, [...(m.get(s.category) || []), s.name]), new Map<SkillCategory, string[]>())

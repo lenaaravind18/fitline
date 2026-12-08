@@ -1,12 +1,16 @@
 import { Plus, X } from './icons'
 import { useState } from 'react'
 import type { Profile } from '../lib/parse'
-import { searchSkills, SKILL_BY_NAME } from '../lib/skills'
+import { searchSkills, SKILL_BY_NAME, SKILLS_BY_CATEGORY, type SkillCategory } from '../lib/skills'
 
 const REGIONS: Profile['regions'][number][] = ['India', 'Remote', 'Anywhere']
 
 export function ProfileEditor({ value, onChange }: { value: Profile; onChange: (p: Profile) => void }) {
   const [q, setQ] = useState('')
+  const [browse, setBrowse] = useState(false)
+  const cats = [...SKILLS_BY_CATEGORY.keys()]
+  const [cat, setCat] = useState<SkillCategory>(cats.includes('Design') ? 'Design' : cats[0])
+  const toggle = (s: string) => set('skills', value.skills.includes(s) ? value.skills.filter((x) => x !== s) : [...value.skills, s])
   const set = <K extends keyof Profile>(k: K, v: Profile[K]) => onChange({ ...value, [k]: v })
   const suggestions = searchSkills(q, value.skills)
   const byCat = new Map<string, string[]>()
@@ -73,13 +77,16 @@ export function ProfileEditor({ value, onChange }: { value: Profile; onChange: (
         <div className="relative mb-3">
           <input
             className="input"
-            placeholder="Add a skill, e.g. Kubernetes"
+            placeholder="Add a skill, e.g. Figma, Claude, Cursor"
             value={q}
             onChange={(e) => setQ(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === 'Enter') {
                 e.preventDefault()
+                // A skill we don't know yet is still the user's to add.
+                const typed = q.trim().replace(/\s+/g, ' ').slice(0, 40)
                 if (suggestions[0]) add(suggestions[0].name)
+                else if (typed) add(typed)
               }
             }}
             aria-label="Add a skill"
@@ -95,6 +102,34 @@ export function ProfileEditor({ value, onChange }: { value: Profile; onChange: (
             </div>
           )}
         </div>
+        <button type="button" className="mb-3 text-[13px] font-semibold text-primary hover:underline" aria-expanded={browse} onClick={() => setBrowse((b) => !b)}>
+          {browse ? 'Hide the skill list' : 'Browse all skills, AI tools included'}
+        </button>
+        {browse && (
+          <div className="mb-4 rounded-xl border border-border bg-background/60 p-3">
+            <div className="no-scrollbar -mx-1 mb-3 flex gap-1.5 overflow-x-auto px-1" role="tablist" aria-label="Skill groups">
+              {cats.map((c) => {
+                const have = (SKILLS_BY_CATEGORY.get(c) || []).filter((s) => value.skills.includes(s)).length
+                return (
+                  <button key={c} type="button" role="tab" aria-selected={cat === c} onClick={() => setCat(c)} className={`btn btn-sm shrink-0 !h-8 ${cat === c ? 'btn-primary' : 'btn-outline'}`}>
+                    {c}{have > 0 && <span className="opacity-75"> · {have}</span>}
+                  </button>
+                )
+              })}
+            </div>
+            <div className="flex flex-wrap gap-1.5" role="group" aria-label={`${cat} skills`}>
+              {(SKILLS_BY_CATEGORY.get(cat) || []).map((s) => {
+                const on = value.skills.includes(s)
+                return (
+                  <button key={s} type="button" aria-pressed={on} onClick={() => toggle(s)} className={`tag ${on ? 'tag-green' : 'tag-neutral hover:border-primary'}`}>
+                    {on ? <X className="size-3" /> : <Plus className="size-3" />}{s}
+                  </button>
+                )
+              })}
+            </div>
+            <p className="mt-2 text-[12px] text-muted-foreground">Tap to add or remove. Your match scores update as you go.</p>
+          </div>
+        )}
         {value.skills.length === 0 && <p className="text-[13px] text-muted-foreground">No skills yet. Add a few so we can match you.</p>}
         <div className="space-y-3">
           {[...byCat.entries()].map(([cat, list]) => (

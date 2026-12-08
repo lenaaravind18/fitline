@@ -1,20 +1,35 @@
-import { useState, type ReactNode } from 'react'
+import { useId, useState, type ReactNode } from 'react'
 import { avatarUri, coverOf, useAvatar, useCover } from '../lib/avatars'
 import { logoUrl } from '../lib/jobs'
 import { fitTone } from '../lib/match'
 
+/** Fitwise mark: a white lightning bolt on a glossy blue tile, in the style of a macOS app icon. */
 export function Logo({ size = 28 }: { size?: number }) {
+  const id = useId().replace(/:/g, '')
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
       <defs>
-        <linearGradient id="fl-g" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#3b8ee8" />
-          <stop offset="1" stopColor="#0a58b0" />
+        <linearGradient id={`${id}t`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#4aa3ff" />
+          <stop offset=".55" stopColor="#1f74e8" />
+          <stop offset="1" stopColor="#0b4fb8" />
         </linearGradient>
+        <linearGradient id={`${id}h`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#fff" stopOpacity=".35" />
+          <stop offset="1" stopColor="#fff" stopOpacity="0" />
+        </linearGradient>
+        <linearGradient id={`${id}b`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#fff" />
+          <stop offset="1" stopColor="#dbe9ff" />
+        </linearGradient>
+        <filter id={`${id}s`} x="-30%" y="-30%" width="160%" height="160%">
+          <feDropShadow dx="0" dy="1.6" stdDeviation="1.6" floodColor="#062a66" floodOpacity=".45" />
+        </filter>
       </defs>
-      <rect width="64" height="64" rx="16" fill="url(#fl-g)" />
-      <path d="M20 44V20h22M20 32h16" fill="none" stroke="#fff" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx="45" cy="43" r="4" fill="#fff" />
+      <rect width="64" height="64" rx="14.5" fill={`url(#${id}t)`} />
+      <rect x=".75" y=".75" width="62.5" height="31" rx="13.8" fill={`url(#${id}h)`} />
+      <rect x=".5" y=".5" width="63" height="63" rx="14.2" fill="none" stroke="#fff" strokeOpacity=".18" />
+      <path d="M36 8L17 35H30L25 56L47 26H34L40 8Z" fill={`url(#${id}b)`} stroke={`url(#${id}b)`} strokeWidth="2.4" strokeLinejoin="round" filter={`url(#${id}s)`} />
     </svg>
   )
 }

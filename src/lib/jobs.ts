@@ -4,7 +4,7 @@
 
 import { extractSkills, roleFamilies, seniorityOf, SOFT, type Seniority } from './skills'
 
-export type Source = 'greenhouse' | 'lever' | 'ashby' | 'remotive' | 'arbeitnow'
+export type Source = 'greenhouse' | 'lever' | 'ashby' | 'remotive' | 'arbeitnow' | 'workday' | 'ibm'
 
 export interface Job {
   id: string
@@ -34,7 +34,12 @@ export interface Job {
   board: string
 }
 
-interface Board { source: Source; slug: string; company: string; domain: string }
+interface Board { source: Source; slug: string; company: string; domain: string; host?: string; tenant?: string; site?: string }
+
+// Big employers (Workday and IBM) don't allow direct browser calls, so /api/bigco fetches them on the server.
+const DEPLOYED = 'https://fitline-nu.vercel.app'
+const API = location.protocol.startsWith('http') && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? '' : DEPLOYED
+const wd = (slug: string, company: string, domain: string, host: string, tenant: string, site: string): Board => ({ source: 'workday', slug, company, domain, host, tenant, site })
 
 // Company careers boards. Add any company that hosts its jobs on Greenhouse, Lever or Ashby:
 // the slug is the part after boards.greenhouse.io/, jobs.lever.co/ or jobs.ashbyhq.com/.
@@ -65,6 +70,28 @@ export const BOARDS: Board[] = [
   { source: 'ashby', slug: 'linear', company: 'Linear', domain: 'linear.app' },
   { source: 'lever', slug: 'spotify', company: 'Spotify', domain: 'spotify.com' },
   { source: 'lever', slug: 'palantir', company: 'Palantir', domain: 'palantir.com' },
+  { source: 'lever', slug: 'mindtickle', company: 'Mindtickle', domain: 'mindtickle.com' },
+  { source: 'greenhouse', slug: 'inmobi', company: 'InMobi', domain: 'inmobi.com' },
+  { source: 'greenhouse', slug: 'hackerrank', company: 'HackerRank', domain: 'hackerrank.com' },
+  { source: 'greenhouse', slug: 'highradius', company: 'HighRadius', domain: 'highradius.com' },
+  { source: 'greenhouse', slug: 'stripe', company: 'Stripe', domain: 'stripe.com' },
+  { source: 'greenhouse', slug: 'samsara', company: 'Samsara', domain: 'samsara.com' },
+  { source: 'greenhouse', slug: 'datadog', company: 'Datadog', domain: 'datadoghq.com' },
+  { source: 'ashby', slug: 'sarvam', company: 'Sarvam AI', domain: 'sarvam.ai' },
+  { source: 'ashby', slug: 'atlan', company: 'Atlan', domain: 'atlan.com' },
+  { source: 'ashby', slug: 'composio', company: 'Composio', domain: 'composio.dev' },
+  { source: 'ashby', slug: 'elevenlabs', company: 'ElevenLabs', domain: 'elevenlabs.io' },
+  wd('accenture', 'Accenture', 'accenture.com', 'accenture.wd103.myworkdayjobs.com', 'accenture', 'AccentureCareers'),
+  wd('pwc', 'PwC', 'pwc.com', 'pwc.wd3.myworkdayjobs.com', 'pwc', 'Global_Experienced_Careers'),
+  wd('salesforce', 'Salesforce', 'salesforce.com', 'salesforce.wd12.myworkdayjobs.com', 'salesforce', 'External_Career_Site'),
+  wd('intel', 'Intel', 'intel.com', 'intel.wd1.myworkdayjobs.com', 'intel', 'External'),
+  wd('paypal', 'PayPal', 'paypal.com', 'paypal.wd1.myworkdayjobs.com', 'paypal', 'jobs'),
+  wd('philips', 'Philips', 'philips.com', 'philips.wd3.myworkdayjobs.com', 'philips', 'jobs-and-careers'),
+  wd('adobe', 'Adobe', 'adobe.com', 'adobe.wd5.myworkdayjobs.com', 'adobe', 'external_experienced'),
+  wd('nvidia', 'NVIDIA', 'nvidia.com', 'nvidia.wd5.myworkdayjobs.com', 'nvidia', 'NVIDIAExternalCareerSite'),
+  wd('walmart', 'Walmart Global Tech', 'walmart.com', 'walmart.wd5.myworkdayjobs.com', 'walmart', 'WalmartExternal'),
+  wd('mastercard', 'Mastercard', 'mastercard.com', 'mastercard.wd1.myworkdayjobs.com', 'mastercard', 'CorporateCareers'),
+  { source: 'ibm', slug: 'ibm', company: 'IBM', domain: 'ibm.com' },
   { source: 'remotive', slug: 'remotive', company: 'Remotive', domain: 'remotive.com' },
   { source: 'arbeitnow', slug: 'arbeitnow', company: 'Arbeitnow', domain: 'arbeitnow.com' },
 ]
@@ -146,7 +173,17 @@ async function getJson(url: string, signal?: AbortSignal) {
 }
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-async function loadBoard(b: Board, seen: Record<string, string>, fr: boolean, signal?: AbortSignal): Promise<Job[]> {
+async function loadBoard(b: Board, seen: Record<string, string>, fr: boolean, signal?: AbortSignal, query = ''): Promise<Job[]> {
+  if (b.source === 'workday' || b.source === 'ibm') {
+    // These are searched, not listed in full: without a target role there's nothing to ask for.
+    if (!query) return []
+    const qs = new URLSearchParams({ kind: b.source, q: query, ...(b.host ? { host: b.host, tenant: b.tenant!, site: b.site! } : {}) })
+    const d = await getJson(`${API}/api/bigco?${qs}`, signal)
+    return (d.jobs as any[]).map((x) => ({
+      ...finish({ id: `${b.source === 'ibm' ? 'ib' : 'wd'}-${b.slug}-${x.id}`, source: b.source, title: x.title, company: b.company, domain: b.domain, location: x.location || '', url: x.url, postedAt: x.postedAt, type: x.type, department: x.department, text: htmlToText(x.html || ''), board: b.slug }, seen, fr),
+      html: x.html,
+    }))
+  }
   if (b.source === 'greenhouse') {
     const d = await getJson(`https://boards-api.greenhouse.io/v1/boards/${b.slug}/jobs?content=true`, signal)
     return (d.jobs as any[]).map((x) => {
@@ -235,12 +272,13 @@ async function kvSet(key: string, value: unknown) {
 }
 
 export interface FeedStatus { board: Board; state: 'loading' | 'ok' | 'error'; count: number }
-export interface JobCache { at: number; jobs: Job[] }
+export interface JobCache { at: number; jobs: Job[]; query?: string }
 
 export async function readCache(): Promise<JobCache | null> {
   const c = await kvGet<JobCache>('jobs.v2')
   if (!c || !Array.isArray(c.jobs)) return null
   // Role rules change between versions; re-derive each job's track so saved jobs follow the current rules.
+  lastQuery = c.query || ''
   return { ...c, jobs: c.jobs.map((j) => ({ ...j, families: roleFamilies(j.title) })) }
 }
 
@@ -249,7 +287,13 @@ export function cacheFresh(c: { at: number } | null) {
 }
 
 /** Loads every board in parallel, reporting progress, and returns the merged list. */
-export async function loadAllJobs(onProgress: (s: FeedStatus[], jobs: Job[]) => void, signal?: AbortSignal): Promise<Job[]> {
+/** The words to search big employers with: the target role without seniority ("Senior Product Designer" -> "Product Designer"). */
+export function roleQuery(role?: string) {
+  return (role || '').replace(/\(.*?\)/g, ' ').replace(/\b(senior|sr\.?|junior|jr\.?|lead|principal|staff|associate|head of|intern|trainee|i{1,3}|[1-3])\b/gi, ' ').replace(/\s+/g, ' ').trim().slice(0, 50)
+}
+
+export async function loadAllJobs(onProgress: (s: FeedStatus[], jobs: Job[]) => void, signal?: AbortSignal, query = ''): Promise<Job[]> {
+  lastQuery = query
   const seen = (await kvGet<Record<string, string>>('seen')) || {}
   const firstRun = Object.keys(seen).length === 0
   const status: FeedStatus[] = BOARDS.map((board) => ({ board, state: 'loading', count: 0 }))
@@ -258,7 +302,7 @@ export async function loadAllJobs(onProgress: (s: FeedStatus[], jobs: Job[]) => 
   await Promise.all(
     BOARDS.map(async (b, i) => {
       try {
-        const jobs = await loadBoard(b, seen, firstRun, signal)
+        const jobs = await loadBoard(b, seen, firstRun, signal, query)
         status[i] = { board: b, state: 'ok', count: jobs.length }
         all = all.concat(jobs)
       } catch {
@@ -272,7 +316,7 @@ export async function loadAllJobs(onProgress: (s: FeedStatus[], jobs: Job[]) => 
   const kept: Record<string, string> = {}
   for (const j of all) kept[j.id] = seen[j.id]
   await kvSet('seen', kept)
-  await kvSet('jobs.v2', { at: Date.now(), jobs: all.map(({ html: _html, ...j }) => j) })
+  await kvSet('jobs.v2', { at: Date.now(), query, jobs: all.map(({ html: _html, ...j }) => j) })
   return all
 }
 
@@ -290,8 +334,18 @@ export async function loadDescription(job: Job): Promise<string> {
     const lists = (x.lists || []).map((l: { text: string; content: string }) => `<h3>${l.text}</h3><ul>${l.content}</ul>`).join('')
     return `${x.description || ''}${lists}${x.additional || ''}`
   }
+  if (job.source === 'workday' || job.source === 'ibm') {
+    // The server already fetched these with full text; ask again (served from the edge cache).
+    const b = BOARDS.find((x) => x.slug === job.board)
+    if (b) {
+      const all = await loadBoard(b, {}, false, undefined, lastQuery)
+      const hit = all.find((j) => j.id === job.id)
+      if (hit?.html) return hit.html
+    }
+  }
   return `<p>${job.excerpt}…</p>`
 }
+let lastQuery = ''
 
 export function logoUrl(domain?: string) {
   return domain ? `https://www.google.com/s2/favicons?domain=${domain}&sz=128` : undefined
