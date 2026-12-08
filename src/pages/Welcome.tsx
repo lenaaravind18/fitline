@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { MatchLoader, PARSE_STAGES, ParseLoader, STAGE_MS } from '../components/ParseLoader'
 import { ProfileEditor } from '../components/ProfileEditor'
 import { CompanyLogo, FileTypeIcon, Logo } from '../components/ui'
+import { KaisOrb } from '../components/Orb'
 import { BOARDS } from '../lib/jobs'
 import { fileToText, parseResume, type Profile } from '../lib/parse'
 import { useStore } from '../lib/store'
@@ -151,8 +152,13 @@ export function Welcome() {
             )}
             {step === 'matching' && draft && (
               <div className="p-5 sm:p-7">
-                <h1 className="text-[22px] font-bold tracking-[-0.02em]">Finding roles that fit you</h1>
-                <p className="mt-1 text-[13.5px] text-muted-foreground">We read every open role, keep the ones in your field, and score each against your resume.</p>
+                <div className="flex items-center gap-4">
+                  <KaisOrb size={56} busy />
+                  <div className="min-w-0">
+                    <h1 className="text-[22px] font-bold tracking-[-0.02em]">Finding roles that fit you</h1>
+                    <p className="mt-1 text-[13.5px] text-muted-foreground">We read every open role, keep the ones in your field, and score each against your resume.</p>
+                  </div>
+                </div>
                 <MatchLoader profile={draft} onDone={goHome} />
               </div>
             )}
@@ -183,6 +189,10 @@ export function Welcome() {
           <div className="arc-blob arc-blob-c" aria-hidden="true" />
 
           <div className="relative mx-auto max-w-[680px] text-center">
+            {/* The Kais sphere listens; it switches to thinking while your resume is read. */}
+            <div className="arc-word mb-6 flex justify-center sm:mb-7" style={{ ['--i' as string]: 0 }}>
+              <KaisOrb size={92} busy={step === 'reading'} />
+            </div>
             <p className="arc-word mx-auto inline-flex items-center gap-1.5 rounded-full bg-white/70 px-3 py-1 text-[12.5px] font-semibold text-soft shadow-[0_0_0_1px_rgb(0_0_0/.06)] backdrop-blur" style={{ ['--i' as string]: 0 }}>
               <Sparkles className="size-3.5 text-primary" />Free resume-to-job matching
             </p>

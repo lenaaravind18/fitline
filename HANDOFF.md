@@ -39,7 +39,8 @@ Stack: Vite, React 19, TypeScript, Tailwind 4, HashRouter, Fluent UI icons. Must
 ## Start page (done)
 - `src/pages/Welcome.tsx` in the UI Arc style (uiarc.dev): a light `.arc-panel` hero with blurred colour blobs, words that
   blur in (`.arc-word`), an upload card (dashed drop zone, `.arc-cta`, `.arc-ghost`), a red error card, an uploaded-file row,
-  a company logo marquee and step cards. Review and matching use one centred column with an Upload > Check > Matches stepper.
+  a company logo marquee and step cards. The Kais sphere from the KEBS B2B app (`src/components/Orb.tsx`, WebGL shader in
+  `orb-shader.ts`, styles `.kais-*`) floats above the headline and thinks while the resume is read. Review and matching use one centred column with an Upload > Check > Matches stepper.
 
 ## Next steps
 1. Look at it on a real phone (cards, sticky filter row, side menu, safe areas).
