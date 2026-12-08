@@ -216,10 +216,12 @@ export interface Option<T extends string> { value: T; label: string; hint?: stri
  * The chosen option carries the KEBS status dot.
  */
 export function Select<T extends string>({
-  value, onChange, options, label, variant = 'field', size = 'default', active, icon, className, align = 'start', placeholder,
+  value, onChange, options, label, variant = 'field', size = 'default', active, icon, className, align = 'start', placeholder, short,
 }: {
   value: T; onChange: (v: T) => void; options: Option<T>[]; label: string
   variant?: 'field' | 'chip'; size?: 'default' | 'sm'; active?: boolean; icon?: ReactNode; className?: string; align?: Align; placeholder?: string
+  /** Chip shows its label ("City") until a choice is made, then the choice ("Bengaluru"). */
+  short?: boolean
 }) {
   const p = usePopover(align, variant === 'field')
   const id = useId()
@@ -255,7 +257,7 @@ export function Select<T extends string>({
         className={cx(trigger, className)}
       >
         {icon && <span className={cx('grid [&_svg]:size-3.5', active ? '' : 'text-subtle')}>{icon}</span>}
-        <span className="line-clamp-1">{current?.label || placeholder}</span>
+        <span className="line-clamp-1">{short && !active ? label : current?.label || placeholder}</span>
         <ChevronDown className={cx('size-3.5 shrink-0 transition-transform duration-200 ease-power3-out', variant === 'field' ? 'ms-auto text-muted-foreground' : active ? '' : 'text-subtle', p.open && 'rotate-180')} />
       </button>
       <Panel p={p} role="listbox" label={label} className="min-w-36">

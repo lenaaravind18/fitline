@@ -176,7 +176,7 @@ function PhoneHeader() {
   const title = PHONE_TITLES.find(([re]) => re.test(loc.pathname))?.[1]
   const onJobs = loc.pathname.startsWith('/jobs')
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-nav/85 pt-[var(--sat)] backdrop-blur-xl md:hidden">
+    <header className={`sticky top-0 z-40 border-b bg-nav/85 pt-[var(--sat)] backdrop-blur-xl md:hidden ${onJobs ? 'border-transparent' : 'border-border'}`}>
       <div className="flex h-[56px] items-center gap-2 px-2.5">
         <button type="button" onClick={() => setMenu(true)} aria-label="Open menu" aria-haspopup="dialog" aria-expanded={menu} className="grid size-11 shrink-0 place-items-center rounded-full active:bg-muted">
           <Avatar name={profile?.name || 'You'} size={32} />

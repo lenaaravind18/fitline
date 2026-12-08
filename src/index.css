@@ -276,14 +276,19 @@ body { overscroll-behavior-y: none; }
 @media (max-width: 767px) {
   /* Phone feed: cards sit inset from the screen edge with rounded corners, like the KEBS app. */
   .m-flat { margin-inline: 12px; border-radius: 16px; }
-  /* The sticky filter row: no card, just a frosted strip over the page. */
-  .m-bar { border-radius: 0; box-shadow: none; background: color-mix(in srgb, var(--background) 88%, transparent); backdrop-filter: blur(18px) saturate(160%); -webkit-backdrop-filter: blur(18px) saturate(160%); }
+  /* The sticky filter row continues the top bar: same surface, one hairline under both. */
+  .m-bar { border-radius: 0; box-shadow: inset 0 -1px 0 var(--border); background: color-mix(in srgb, var(--nav) 85%, transparent); backdrop-filter: blur(18px) saturate(160%); -webkit-backdrop-filter: blur(18px) saturate(160%); }
+  /* Fade the right edge so the row reads as swipeable. */
+  .m-chips { mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); scroll-padding-inline: 16px; }
+  .m-chips::after { content: ''; flex: 0 0 8px; }
 
-  /* KEBS mobile "choice" pills for filters: soft grey, ink-filled when on, 36px tall. */
-  .m-pill { height: 36px !important; padding: 0 14px !important; border-radius: 999px !important; gap: 6px; font-size: 14px !important; font-weight: 600 !important;
-    background: var(--muted) !important; color: var(--soft) !important; box-shadow: none !important; }
-  .m-pill svg { width: 15px; height: 15px; }
-  .m-pill[aria-selected=true], .m-pill[aria-pressed=true], .m-pill[data-active=true] { background: var(--foreground) !important; color: var(--background) !important; }
+  /* Filter chips, Material/iOS style: outlined on the bar, ink-filled when set, 34px tall, no icons. */
+  .m-pill { height: 34px !important; padding: 0 12px 0 14px !important; border-radius: 999px !important; gap: 4px; font-size: 14px !important; font-weight: 500 !important;
+    background: var(--card) !important; color: var(--foreground) !important; box-shadow: inset 0 0 0 1px var(--line-strong, var(--border)) !important; }
+  .m-pill > span.grid { display: none; }
+  .m-pill svg { width: 14px; height: 14px; opacity: .6; }
+  .m-pill[aria-selected=true], .m-pill[aria-pressed=true], .m-pill[data-active=true] { background: var(--foreground) !important; color: var(--background) !important; box-shadow: none !important; }
+  .m-pill[data-active=true] svg { opacity: 1; }
 }
 
 /* KEBS segmented control: a pill track, the chosen tab lifts onto a card. */

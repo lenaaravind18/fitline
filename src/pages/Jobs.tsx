@@ -177,7 +177,7 @@ export function Jobs() {
               <button type="button" className="text-[12.5px] text-muted-foreground" onClick={() => setParams({})}>Clear search</button>
             </div>
           )}
-          <div className="no-scrollbar flex gap-2 overflow-x-auto px-4 py-2.5">{filters}</div>
+          <div className="m-chips no-scrollbar flex gap-2 overflow-x-auto px-4 pt-1 pb-3">{filters}</div>
         </div>
         <div className="px-4 pt-3 pb-2">
           <p className="text-[17px] font-bold tracking-tight">{q ? `“${q}”` : `Top matches for ${profile?.targetRole || 'you'}`}</p>
@@ -250,6 +250,7 @@ function Select({ label, value, onChange, options }: { label: string; value: str
       variant="chip"
       size="sm"
       className="m-pill"
+      short
       label={label}
       value={value}
       onChange={onChange}
