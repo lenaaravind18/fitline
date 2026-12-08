@@ -317,7 +317,10 @@ body { overscroll-behavior-y: none; }
 @media (max-width: 767px) {
   .btn { height: 40px; }
   .btn-sm { height: 34px; }
-  .input { height: 44px; font-size: 16px; } /* 16px stops iOS zooming into inputs */
+  /* KEBS mobile fields: 48px, 12px corners, white with a line border, semibold value, accent ring on focus. 16px stops iOS zooming. */
+  .input { height: 48px; padding: 0 14px; border-radius: 12px; background: var(--card); border-color: var(--input); font-size: 16px; font-weight: 600; }
+  .input::placeholder { color: var(--muted-foreground); font-weight: 500; }
+  .input:focus { border-color: var(--primary); box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 16%, transparent); }
   textarea.input { font-size: 15px; }
   select.input { font-size: 14px; }
 }
@@ -537,3 +540,7 @@ body { overscroll-behavior-y: none; }
 .li-view { display: inline-flex; align-items: center; height: 32px; padding: 0 16px; border-radius: 999px; font-size: 14px; font-weight: 600; color: #0a66c2; box-shadow: inset 0 0 0 1px #0a66c2; transition: background-color .15s, box-shadow .15s; }
 .li-view:hover { background: color-mix(in srgb, #0a66c2 10%, transparent); box-shadow: inset 0 0 0 2px #0a66c2; }
 .dark .li-view, :root:not(.light) .li-view { color: #71b7fb; box-shadow: inset 0 0 0 1px #71b7fb; }
+
+/* KEBS choice chips: 38px pills, soft grey; the chosen one turns ink. */
+.m-choice { display: inline-flex; align-items: center; height: 38px; padding: 0 16px; border-radius: 999px; background: var(--muted); color: var(--soft); font-size: 14px; font-weight: 600; transition: background .15s, color .15s; }
+.m-choice[aria-pressed="true"] { background: var(--foreground); color: var(--background); }

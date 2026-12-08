@@ -8,6 +8,7 @@ import { KaisOrb } from '../components/Orb'
 import { BOARDS } from '../lib/jobs'
 import { fileToText, parseResume, type Profile } from '../lib/parse'
 import { useStore } from '../lib/store'
+import { useIsPhone } from '../lib/useMedia'
 
 const SAMPLE = `Ananya Rao
 Data Analyst · Bengaluru
@@ -46,6 +47,7 @@ export function Welcome() {
   const { setProfile, jobs, profile } = useStore()
   const nav = useNavigate()
   const [step, setStep] = useState<Step>(profile ? 'review' : 'drop')
+  const phone = useIsPhone()
   const [draft, setDraft] = useState<Profile | null>(profile)
   const [error, setError] = useState('')
   const [drag, setDrag] = useState(false)
@@ -106,7 +108,7 @@ export function Welcome() {
   const goHome = useCallback(() => nav('/'), [nav])
 
   const header = (
-    <header className="mx-auto flex h-16 max-w-[1180px] items-center gap-2.5 px-5 pt-[var(--sat)]" style={{ boxSizing: 'content-box' }}>
+    <header className={`flex h-16 items-center gap-2.5 px-5 pt-[var(--sat)] ${phone ? 'sticky top-0 z-30 bg-card/85 backdrop-blur-xl' : 'mx-auto max-w-[1180px]'}`} style={{ boxSizing: 'content-box' }}>
       <Logo size={28} />
       <span className="text-[16px] font-bold tracking-tight">Fitwise</span>
       {profile ? (
@@ -122,24 +124,28 @@ export function Welcome() {
   // After the resume is read: one focused column with a progress bar on top.
   if (step === 'review' || step === 'matching') {
     return (
-      <div className="min-h-dvh pb-[calc(48px+var(--sab))]">
+      // Phones: a plain full-screen page like native setup flows (no card, slim progress bar). Larger screens: a card.
+      <div className={`min-h-dvh pb-[calc(48px+var(--sab))] ${phone ? 'bg-card' : ''}`}>
         {header}
-        <main className="mx-auto max-w-[620px] px-3 pt-2 sm:px-5 sm:pt-6">
-          <Stepper at={step === 'review' ? 1 : 2} />
-          <section className="card fade-in mt-4 overflow-hidden !rounded-[24px]">
+        <main className={`mx-auto max-w-[620px] ${phone ? 'px-5' : 'px-5 pt-6'}`}>
+          {phone ? <Progress at={step === 'review' ? 1 : 2} /> : <Stepper at={step === 'review' ? 1 : 2} />}
+          <section className={phone ? 'fade-in mt-5' : 'card fade-in mt-4 overflow-hidden !rounded-[24px]'}>
             {step === 'review' && draft && (
-              <div className="p-5 sm:p-7">
-                <h1 className="text-[22px] font-bold tracking-[-0.02em]">Check what we found</h1>
-                <p className="mt-1 mb-5 flex items-start gap-1.5 text-[13.5px] text-muted-foreground">
-                  <ShieldCheck className="mt-px size-4 shrink-0 text-success" />
-                  <span>{draft.fileName ? `From ${draft.fileName === 'sample-resume.txt' ? 'the sample resume' : draft.fileName}. ` : ''}Fix anything we got wrong. You can change it later.</span>
+              <div className={phone ? '' : 'p-7'}>
+                <h1 className={`font-bold tracking-[-0.025em] ${phone ? 'text-[28px] leading-tight' : 'text-[22px]'}`}>Check what we found</h1>
+                <p className="mt-1.5 mb-5 flex items-start gap-1.5 text-[14px] text-muted-foreground">
+                  <ShieldCheck className="mt-0.5 size-4 shrink-0 text-success" />
+                  <span>
+                    {draft.fileName ? `From ${draft.fileName === 'sample-resume.txt' ? 'the sample resume' : draft.fileName}. ` : ''}Fix anything we got wrong.{' '}
+                    {phone && <button type="button" className="font-semibold text-primary" onClick={() => { setStep('drop'); setDraft(null) }}>Use another resume</button>}
+                  </span>
                 </p>
                 {draft.experience.length > 0 && (
-                  <div className="mb-5 rounded-2xl bg-muted/60 p-4">
-                    <p className="mb-2 text-[11px] font-semibold tracking-[.09em] text-muted-foreground uppercase">Roles we found</p>
-                    <ul className="space-y-1.5 text-[13.5px]">
+                  <div className={phone ? 'mb-6' : 'mb-5 rounded-2xl bg-muted/60 p-4'}>
+                    <p className="mb-2 text-[12px] font-semibold tracking-[.06em] text-muted-foreground uppercase">Roles we found</p>
+                    <ul className={phone ? 'divide-y divide-border border-y border-border text-[15px]' : 'space-y-1.5 text-[13.5px]'}>
                       {draft.experience.slice(0, 4).map((e, i) => (
-                        <li key={i} className="flex justify-between gap-3">
+                        <li key={i} className={`flex justify-between gap-3 ${phone ? 'py-3' : ''}`}>
                           <span className="truncate"><span className="font-semibold">{e.title}</span>{e.company ? <span className="text-muted-foreground"> · {e.company}</span> : null}</span>
                           {(e.from || e.to) && <span className="shrink-0 font-mono text-[12px] text-muted-foreground">{e.from}–{e.to}</span>}
                         </li>
@@ -151,7 +157,7 @@ export function Welcome() {
               </div>
             )}
             {step === 'matching' && draft && (
-              <div className="p-5 sm:p-7">
+              <div className={phone ? 'pt-2' : 'p-7'}>
                 <div className="flex items-center gap-4">
                   <KaisOrb size={56} busy />
                   <div className="min-w-0">
@@ -165,9 +171,9 @@ export function Welcome() {
           </section>
           {step === 'review' && draft && (
             // Sticky on phones so the main action is always under the thumb.
-            <div className="sticky bottom-0 z-10 -mx-3 mt-4 flex gap-2 bg-background/90 px-3 pt-3 pb-[calc(12px+var(--sab))] backdrop-blur-xl sm:static sm:mx-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
-              <button type="button" className="btn btn-outline !h-12" onClick={() => { setStep('drop'); setDraft(null) }}>Use another resume</button>
-              <button type="button" className="btn btn-primary !h-12 flex-1" onClick={finish} disabled={!draft.skills.length && !draft.targetRole}>
+            <div className={phone ? 'sticky bottom-0 z-10 -mx-5 mt-6 border-t border-border bg-card/90 px-5 pt-3 pb-[calc(12px+var(--sab))] backdrop-blur-xl' : 'mt-4 flex gap-2'}>
+              {!phone && <button type="button" className="btn btn-outline !h-12" onClick={() => { setStep('drop'); setDraft(null) }}>Use another resume</button>}
+              <button type="button" className={`btn btn-primary !h-12 ${phone ? "w-full !rounded-xl !text-[16px]" : "flex-1"}`} onClick={finish} disabled={!draft.skills.length && !draft.targetRole}>
                 Show my matches <ArrowRight className="size-4" />
               </button>
             </div>
@@ -182,12 +188,12 @@ export function Welcome() {
     <div className="min-h-dvh overflow-x-clip pb-[calc(40px+var(--sab))]">
       {header}
 
-      <main className="px-2.5 sm:px-4">
+      <main className="sm:px-4">
         <section
           onDragOver={(e) => { if (step === 'drop' && !paste) { e.preventDefault(); setDrag(true) } }}
           onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setDrag(false) }}
           onDrop={(e) => { e.preventDefault(); setDrag(false); if (step === 'drop' && !paste) onFile(e.dataTransfer.files[0]) }}
-          className="arc-panel relative mx-auto max-w-[1180px] overflow-clip rounded-[28px] px-4 pt-12 pb-6 sm:rounded-[32px] sm:px-8 sm:pt-20 sm:pb-12">
+          className="arc-panel relative mx-auto max-w-[1180px] overflow-clip px-5 pt-12 pb-8 max-sm:min-h-[calc(100dvh-4rem-var(--sat))] sm:rounded-[32px] sm:px-8 sm:pt-20 sm:pb-12">
           <div className="arc-blob arc-blob-a" aria-hidden="true" />
           <div className="arc-blob arc-blob-b" aria-hidden="true" />
           <div className="arc-blob arc-blob-c" aria-hidden="true" />
@@ -312,6 +318,15 @@ function FileRow({ name }: { name: string }) {
 }
 
 /** Upload → Check → Matches. */
+/** Phones: three slim segments, like native setup flows. */
+function Progress({ at }: { at: number }) {
+  return (
+    <div className="flex gap-1.5 pt-1" role="progressbar" aria-label="Setup progress" aria-valuemin={1} aria-valuemax={3} aria-valuenow={at + 1} aria-valuetext={`Step ${at + 1} of 3: ${['Upload', 'Check', 'Matches'][at]}`}>
+      {[0, 1, 2].map((i) => <span key={i} className={`h-1 flex-1 rounded-full transition-colors duration-300 ${i <= at ? 'bg-primary' : 'bg-muted'}`} />)}
+    </div>
+  )
+}
+
 function Stepper({ at }: { at: number }) {
   const steps: [string, ReactNode][] = [['Upload', <CloudUpload key="u" className="size-4" />], ['Check', <ShieldCheck key="c" className="size-4" />], ['Matches', <Sparkles key="m" className="size-4" />]]
   return (

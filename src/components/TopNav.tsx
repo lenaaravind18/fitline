@@ -178,8 +178,8 @@ function PhoneHeader() {
         <button type="button" onClick={() => setMenu(true)} aria-label="Open menu" aria-haspopup="dialog" aria-expanded={menu} className="grid size-11 shrink-0 place-items-center rounded-full active:bg-muted">
           {/* Your photo with a small menu badge, so it reads as both "you" and "menu". */}
           <span className="relative">
-            <Avatar name={profile?.name || 'You'} size={32} />
-            <span className="absolute -right-1 -bottom-1 grid size-[18px] place-items-center rounded-full bg-background text-foreground shadow-[0_0_0_1px_var(--border)]" aria-hidden="true">
+            <Avatar name={profile?.name || 'You'} size={36} />
+            <span className="absolute -right-1.5 -bottom-1 grid size-[17px] place-items-center rounded-full bg-card text-foreground shadow-[0_0_0_1.5px_var(--card),0_1px_3px_rgb(0_0_0/.18)]" aria-hidden="true">
               <Hamburger className="size-3" />
             </span>
           </span>

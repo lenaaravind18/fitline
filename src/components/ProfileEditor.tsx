@@ -1,7 +1,7 @@
 import { Plus, X } from './icons'
 import { useState } from 'react'
 import type { Profile } from '../lib/parse'
-import { suggestRoles } from '../lib/roles'
+import { canonicalRole, searchRoles, suggestRoles } from '../lib/roles'
 import { searchSkills, SKILL_BY_NAME, SKILLS_BY_CATEGORY, type SkillCategory } from '../lib/skills'
 
 const REGIONS: Profile['regions'][number][] = ['India', 'Remote', 'Anywhere']
@@ -31,7 +31,7 @@ export function ProfileEditor({ value, onChange }: { value: Profile; onChange: (
           <input id="pf-name" className="input" value={value.name} onChange={(e) => set('name', e.target.value)} />
         </Field>
         <Field label="Main role you want" id="pf-role" hint="Your best fit, e.g. UI/UX Designer">
-          <input id="pf-role" className="input" value={value.targetRole} onChange={(e) => set('targetRole', e.target.value)} placeholder="e.g. Backend Engineer" />
+          <RoleInput id="pf-role" value={value.targetRole} onChange={(v) => set('targetRole', v)} taken={value.roles || []} placeholder="e.g. Product Designer" />
         </Field>
         <Field label="Years of experience" id="pf-years" hint="Full-time work, internships count as part">
           <input id="pf-years" type="number" min={0} max={45} step={0.5} className="input" value={value.years} onChange={(e) => set('years', Math.max(0, +e.target.value || 0))} />
@@ -58,7 +58,7 @@ export function ProfileEditor({ value, onChange }: { value: Profile; onChange: (
                   const next = on ? value.regions.filter((x) => x !== r) : [...value.regions.filter((x) => x !== 'Anywhere'), r]
                   set('regions', next.length ? next : ['Anywhere'])
                 }}
-                className={`btn btn-sm ${on ? 'btn-primary' : 'btn-outline'}`}
+                className="m-choice"
               >
                 {r === 'India' ? 'In India' : r === 'Remote' ? 'Remote' : 'Anywhere in the world'}
               </button>
@@ -166,40 +166,96 @@ function Field({ label, id, hint, children }: { label: string; id: string; hint?
   )
 }
 
-/** Extra roles the user would take. Jobs for any of them rank as their kind of role across the app. */
-function RolesField({ value, onChange }: { value: Profile; onChange: (roles: string[]) => void }) {
-  const [text, setText] = useState('')
-  const roles = value.roles || []
-  const taken = [value.targetRole, ...roles]
-  const add = (r: string) => {
-    const role = r.trim().replace(/\s+/g, ' ')
-    if (role && !taken.some((t) => t.toLowerCase() === role.toLowerCase())) onChange([...roles, role])
-    setText('')
-  }
-  const remove = (r: string) => onChange(roles.filter((x) => x !== r))
-  const ideas = suggestRoles(value.targetRole, taken, 8)
+/** A title field that suggests real job titles as you type. Picking one fills in the proper name ("ux designer" → "UX Designer"). */
+function RoleInput({ id, value, onChange, taken, placeholder }: { id: string; value: string; onChange: (v: string) => void; taken: string[]; placeholder: string }) {
+  const [open, setOpen] = useState(false)
+  const hits = open ? searchRoles(value, taken, 5).filter((r) => r !== value) : []
   return (
-    <div>
-      <p className="text-[13px] font-semibold">Also show me jobs for</p>
-      <p className="mb-2 text-[12.5px] text-muted-foreground">Add every kind of role you'd take. Jobs for any of them count as your matches.</p>
-      {roles.length > 0 && (
-        <ul className="mb-2.5 flex flex-wrap gap-2" aria-label="Your extra roles">
-          {roles.map((r) => (
-            <li key={r} className="inline-flex h-9 items-center gap-1 rounded-full bg-primary-soft ps-3.5 pe-1 text-[14px] font-medium text-primary">
-              {r}
-              <button type="button" onClick={() => remove(r)} aria-label={`Remove ${r}`} className="grid size-7 place-items-center rounded-full hover:bg-primary/10"><X className="size-3.5" /></button>
+    <div className="relative">
+      <input
+        id={id}
+        className="input"
+        value={value}
+        onChange={(e) => { onChange(e.target.value); setOpen(true) }}
+        onFocus={() => setOpen(true)}
+        onBlur={() => { setTimeout(() => setOpen(false), 120); const c = canonicalRole(value); if (c && c !== value) onChange(c) }}
+        placeholder={placeholder}
+        autoComplete="off"
+        role="combobox"
+        aria-expanded={hits.length > 0}
+        aria-controls={`${id}-list`}
+      />
+      {hits.length > 0 && (
+        <ul id={`${id}-list`} role="listbox" className="absolute inset-x-0 top-full z-20 mt-1 overflow-hidden rounded-xl bg-popover p-1 shadow-overlay">
+          {hits.map((r) => (
+            <li key={r} role="option" aria-selected={false}>
+              <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => { onChange(r); setOpen(false) }} className="flex h-11 w-full items-center rounded-lg px-3 text-left text-[15px] font-medium hover:bg-muted">{r}</button>
             </li>
           ))}
         </ul>
       )}
-      <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); add(text) }}>
-        <input className="input flex-1" value={text} onChange={(e) => setText(e.target.value)} placeholder="Type a role, e.g. Product Designer" aria-label="Add a role" enterKeyHint="done" />
-        <button type="submit" className="btn btn-outline" disabled={!text.trim()}><Plus className="size-4" />Add</button>
-      </form>
+    </div>
+  )
+}
+
+/** Extra roles the user would take, picked from real job titles. Jobs for any of them rank as their kind of role across the app. */
+function RolesField({ value, onChange }: { value: Profile; onChange: (roles: string[]) => void }) {
+  const [text, setText] = useState('')
+  const roles = value.roles || []
+  const taken = [value.targetRole, ...roles]
+  const add = (role: string) => {
+    if (!taken.some((t) => t.toLowerCase() === role.toLowerCase())) onChange([...roles, role])
+    setText('')
+  }
+  const remove = (r: string) => onChange(roles.filter((x) => x !== r))
+  const hits = searchRoles(text, taken, 6)
+  const ideas = suggestRoles(value.targetRole, taken, 8)
+  return (
+    <div>
+      <label htmlFor="pf-more-roles" className="block text-[13px] font-semibold">Also show me jobs for</label>
+      <p className="mb-2 text-[12.5px] text-muted-foreground">Add every kind of role you'd take. Jobs for any of them count as your matches.</p>
+      {roles.length > 0 && (
+        <ul className="mb-2.5 flex flex-wrap gap-2" aria-label="Your extra roles">
+          {roles.map((r) => {
+            // Saved before titles were checked: flag anything that isn't a real job title.
+            const known = !!canonicalRole(r)
+            return (
+              <li key={r} title={known ? undefined : 'Not a job title we know. Remove it and pick one from the list.'} className={`inline-flex h-9 items-center gap-1 rounded-full ps-3.5 pe-1 text-[14px] font-semibold ${known ? 'bg-primary-soft text-primary' : 'bg-[#fef2f2] text-[#b42318] shadow-[inset_0_0_0_1px_#fbd5d5]'}`}>
+                {known ? canonicalRole(r) : `${r} ?`}
+                <button type="button" onClick={() => remove(r)} aria-label={`Remove ${r}`} className="grid size-7 place-items-center rounded-full hover:bg-black/5"><X className="size-3.5" /></button>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+      <div className="relative">
+        <input
+          id="pf-more-roles"
+          className="input"
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); if (hits[0]) add(hits[0]) } }}
+          placeholder="Search job titles, e.g. Product Designer"
+          autoComplete="off"
+          enterKeyHint="done"
+          role="combobox"
+          aria-expanded={!!text.trim()}
+          aria-controls="pf-more-roles-list"
+        />
+        {text.trim() && (
+          <ul id="pf-more-roles-list" role="listbox" className="absolute inset-x-0 top-full z-20 mt-1 overflow-hidden rounded-xl bg-popover p-1 shadow-overlay">
+            {hits.length ? hits.map((r) => (
+              <li key={r} role="option" aria-selected={false}>
+                <button type="button" onClick={() => add(r)} className="flex h-11 w-full items-center gap-2 rounded-lg px-3 text-left text-[15px] font-medium hover:bg-muted"><Plus className="size-4 text-muted-foreground" />{r}</button>
+              </li>
+            )) : <li className="px-3 py-3 text-[14px] text-muted-foreground">No job title matches “{text.trim()}”. Try a shorter word, like “design” or “analyst”.</li>}
+          </ul>
+        )}
+      </div>
       {ideas.length > 0 && (
-        <div className="mt-2.5 flex flex-wrap gap-2" aria-label="Suggested roles">
+        <div className="mt-3 flex flex-wrap gap-2" aria-label="Suggested roles">
           {ideas.map((r) => (
-            <button key={r} type="button" onClick={() => add(r)} className="inline-flex h-9 items-center gap-1 rounded-full px-3.5 text-[14px] font-medium text-soft shadow-[inset_0_0_0_1px_var(--line-strong)] hover:bg-muted">
+            <button key={r} type="button" onClick={() => add(r)} className="m-choice gap-1.5">
               <Plus className="size-3.5" />{r}
             </button>
           ))}

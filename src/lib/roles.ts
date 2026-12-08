@@ -19,6 +19,54 @@ export const ROLE_SUGGESTIONS: Record<string, string[]> = {
   'Customer Success': ['Customer Success Manager'],
 }
 
+// More real titles people search for, beyond the suggestions above. Only titles from these lists can be added as extra roles.
+const MORE_TITLES = [
+  'Graphic Designer', 'Motion Designer', 'Brand Designer', 'Service Designer', 'Design Manager', 'UX Writer', 'Product Design Lead',
+  'Senior Product Manager', 'Group Product Manager', 'Program Manager', 'Project Manager', 'Scrum Master',
+  'Software Developer', 'Web Developer', 'React Developer', 'Angular Developer', 'Java Developer', 'Python Developer', '.NET Developer', 'Node.js Developer',
+  'React Native Developer', 'Mobile Developer', 'Game Developer', 'Embedded Engineer', 'Solutions Architect', 'Software Architect', 'Engineering Manager', 'Tech Lead',
+  'Platform Engineer', 'Security Engineer', 'Cybersecurity Analyst', 'Network Engineer', 'Database Administrator', 'Systems Administrator', 'Support Engineer',
+  'Automation Tester', 'Manual Tester', 'Test Engineer',
+  'Product Analyst', 'Financial Analyst', 'Marketing Analyst', 'Operations Analyst', 'Research Analyst', 'MIS Executive', 'Data Architect', 'Big Data Engineer',
+  'Machine Learning Engineer', 'NLP Engineer', 'Computer Vision Engineer', 'Prompt Engineer', 'Research Scientist',
+  'SAP Consultant', 'Salesforce Developer', 'Functional Consultant', 'Technical Writer',
+  'Digital Marketing Manager', 'SEO Specialist', 'Social Media Manager', 'Content Writer', 'Marketing Manager', 'Brand Manager',
+  'Sales Manager', 'Inside Sales Executive', 'Business Development Manager', 'Account Manager', 'Customer Support Executive',
+  'HR Executive', 'Talent Acquisition Specialist', 'Recruiter', 'HR Business Partner', 'Operations Manager', 'Chartered Accountant', 'Accountant',
+]
+
+/** Every role title the app knows, suggestions first. */
+export const ROLE_TITLES: string[] = [...new Set([...Object.values(ROLE_SUGGESTIONS).flat(), ...MORE_TITLES])]
+
+// Short forms people type, and what they mean.
+const ALIASES: Record<string, string[]> = {
+  pm: ['Product Manager', 'Project Manager', 'Program Manager'], apm: ['Associate Product Manager'], tpm: ['Technical Program Manager'],
+  ux: ['UX Designer', 'UI/UX Designer', 'UX Researcher'], ui: ['UI Designer', 'UI/UX Designer', 'UI/UX Developer'],
+  sde: ['Software Engineer', 'Software Developer'], swe: ['Software Engineer'], fe: ['Frontend Developer'], be: ['Backend Developer'],
+  qa: ['QA Engineer', 'Test Engineer'], ml: ['ML Engineer', 'Machine Learning Engineer'], ai: ['AI Engineer'], bi: ['BI Analyst'],
+  ba: ['Business Analyst'], da: ['Data Analyst'], ds: ['Data Scientist'], hr: ['HR Executive', 'HR Business Partner'], ca: ['Chartered Accountant'],
+}
+
+/** The known title for what was typed, if there is one ("ux designer" → "UX Designer"). */
+export function canonicalRole(text: string): string | undefined {
+  const t = text.trim().toLowerCase().replace(/\s+/g, ' ')
+  return ROLE_TITLES.find((r) => r.toLowerCase() === t)
+}
+
+/** Known titles matching what's typed: short forms, then titles starting with it, then any word starting with it. */
+export function searchRoles(text: string, taken: string[], limit = 6): string[] {
+  const t = text.trim().toLowerCase().replace(/\s+/g, ' ')
+  if (!t) return []
+  const have = new Set(taken.map((r) => r.toLowerCase()))
+  const words = (r: string) => r.toLowerCase().split(/[\s/.-]+/)
+  const hits = [
+    ...(ALIASES[t] || []),
+    ...ROLE_TITLES.filter((r) => r.toLowerCase().startsWith(t)),
+    ...ROLE_TITLES.filter((r) => words(r).some((w) => w.startsWith(t)) || (t.length > 2 && r.toLowerCase().includes(t))),
+  ]
+  return [...new Set(hits)].filter((r) => !have.has(r.toLowerCase())).slice(0, limit)
+}
+
 // Tracks that sit next to each other, so a designer also sees product and UI-engineering roles first.
 const NEIGHBOURS: Record<string, string[]> = {
   Design: ['Product', 'Software Engineering'],
