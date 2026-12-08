@@ -270,13 +270,35 @@ function ArtSkills() {
   )
 }
 
+// Sample people for the intro, with free Unsplash portraits (Unsplash License: free to use, no attribution needed).
+const PEOPLE: [string, string, string, string][] = [
+  ['Priya Sharma', 'Recruiter', 'teal', '1609371497456-3a55a205d5eb'],
+  ['Arjun Mehta', 'Design Lead · Chennai', 'blue', '1649433658557-54cf58577c68'],
+  ['Meera Iyer', 'Product Designer', 'green', '1577878317861-2a54eb46ed42'],
+]
+
+function Portrait({ name, tint, photo }: { name: string; tint: string; photo: string }) {
+  const [failed, setFailed] = useState(false)
+  if (failed) return <Monogram name={name} size={40} tint={tint} />
+  return (
+    <img
+      src={`https://images.unsplash.com/photo-${photo}?w=120&h=120&fit=crop&crop=faces&auto=format&q=75`}
+      alt=""
+      width={40}
+      height={40}
+      loading="lazy"
+      onError={() => setFailed(true)}
+      className="size-10 shrink-0 rounded-full bg-muted object-cover"
+    />
+  )
+}
+
 function ArtPeople() {
-  const people: [string, string, string][] = [['Priya Sharma', 'Recruiter · Chennai', 'teal'], ['Arjun Mehta', 'Design Lead · Chennai', 'blue'], ['Meera Iyer', 'Product Designer', 'green']]
   return (
     <div className="auth-float w-[82%] max-w-[300px] rounded-2xl bg-card p-2 shadow-[0_18px_40px_-14px_rgb(20_40_90/.35)]">
-      {people.map(([n, r, t], i) => (
+      {PEOPLE.map(([n, r, t, photo], i) => (
         <div key={n} className={`flex items-center gap-3 px-2 py-2.5 ${i ? 'border-t border-border' : ''}`}>
-          <Monogram name={n} size={40} tint={t} />
+          <Portrait name={n} tint={t} photo={photo} />
           <div className="min-w-0 flex-1">
             <p className="truncate text-[14px] font-semibold">{n}</p>
             <p className="truncate text-[12px] text-muted-foreground">{r}</p>
