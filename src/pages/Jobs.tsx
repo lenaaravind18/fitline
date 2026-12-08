@@ -10,7 +10,7 @@ import type { Job } from '../lib/jobs'
 import type { Fit } from '../lib/match'
 import { Bone } from '../components/Skeletons'
 import { Empty } from '../components/ui'
-import { contextFor, inRegions, scoreJob, type Ranked } from '../lib/match'
+import { contextFor, inRegions, onTrack, scoreJob, type Ranked } from '../lib/match'
 import { norm } from '../lib/skills'
 import { useStore } from '../lib/store'
 import { useIsPhone, useMedia } from '../lib/useMedia'
@@ -31,6 +31,7 @@ export function Jobs() {
   const [posted, setPosted] = useState<keyof typeof POSTED>('any')
   const [level, setLevel] = useState<keyof typeof LEVELS>('any')
   const [everywhere, setEverywhere] = useState(false)
+  const [otherRoles, setOtherRoles] = useState(false)
   const [shown, setShown] = useState(PAGE)
   const listRef = useRef<HTMLDivElement>(null)
 
@@ -48,6 +49,8 @@ export function Jobs() {
     const now = Date.now()
     return base.filter(({ job, fit }) => {
       if (fit.overall < minFit) return false
+      // Only your kind of role, unless you ask for others or search for something specific.
+      if (!otherRoles && !words.length && !onTrack(fit)) return false
       if (remote && !job.remote) return false
       if (posted !== 'any') {
         const d = job.postedAt || job.firstSeen
@@ -62,9 +65,9 @@ export function Jobs() {
       }
       return true
     })
-  }, [base, q, minFit, remote, posted, level])
+  }, [base, q, minFit, remote, posted, level, otherRoles])
 
-  useEffect(() => { setShown(PAGE); listRef.current?.scrollTo({ top: 0 }) }, [q, minFit, remote, posted, level, everywhere])
+  useEffect(() => { setShown(PAGE); listRef.current?.scrollTo({ top: 0 }) }, [q, minFit, remote, posted, level, everywhere, otherRoles])
 
   const selectedId = id ? decodeURIComponent(id) : list[0]?.job.id
   const selected = useMemo(() => {
@@ -113,6 +116,7 @@ export function Jobs() {
       <Select label="Level" value={level} onChange={(v) => setLevel(v as keyof typeof LEVELS)} options={LEVELS} />
       <Select label="Posted" value={posted} onChange={(v) => setPosted(v as keyof typeof POSTED)} options={POSTED} />
       <button type="button" aria-pressed={remote} onClick={() => setRemote((r) => !r)} className={chip(remote)}>Remote</button>
+      <button type="button" aria-pressed={otherRoles} onClick={() => setOtherRoles((r) => !r)} className={chip(otherRoles)} title="Also show jobs outside your role">Other roles</button>
       {profile && !profile.regions.includes('Anywhere') && (
         <button type="button" aria-pressed={everywhere} onClick={() => setEverywhere((r) => !r)} className={chip(everywhere)} title="Include roles outside your preferred regions">Worldwide</button>
       )}

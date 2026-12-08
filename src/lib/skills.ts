@@ -261,7 +261,8 @@ export const ROLE_FAMILIES: Record<string, string[]> = {
   Mobile: ['android', 'ios', 'mobile', 'flutter', 'react native'],
   'QA & Testing': ['qa', 'quality', 'test', 'sdet', 'automation engineer'],
   Security: ['security', 'appsec', 'soc analyst', 'penetration', 'threat', 'grc'],
-  Design: ['designer', 'ux', 'ui', 'product design', 'visual design', 'researcher'],
+  // Bare 'ui' and 'researcher' pulled in UI engineers and threat researchers, so only design-specific words count.
+  Design: ['designer', 'ux', 'ui/ux', 'ui ux', 'product design', 'visual design', 'interaction design', 'ux researcher', 'user researcher', 'design researcher', 'design lead', 'head of design', 'design manager'],
   Product: ['product manager', 'product owner', 'pm', 'product lead', 'group product', 'program manager', 'technical program'],
   Marketing: ['marketing', 'growth', 'seo', 'content', 'brand', 'social media', 'demand generation', 'communications'],
   Sales: ['sales', 'account executive', 'business development', 'bdr', 'sdr', 'account manager', 'partnerships', 'solutions consultant', 'pre-sales', 'presales'],

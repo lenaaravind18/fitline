@@ -84,20 +84,23 @@ function college(profile: Profile) {
 const CITY = /\s*[,·-]?\s*(chennai|bangalore|bengaluru|hyderabad|mumbai|pune|delhi|new delhi|noida|gurgaon|gurugram|kolkata|kochi|coimbatore|ahmedabad|remote|india)\s*$/i
 
 /** "Kebs.ai (AI-First B2B SaaS Startup) Chennai" → "Kebs.ai" */
-function cleanCompany(c = '') {
+export function cleanCompany(c = '') {
   let s = c.replace(/\(.*?\)/g, ' ').replace(/\s+/g, ' ').trim()
   for (let i = 0; i < 2; i++) s = s.replace(CITY, '').trim()
   return s
 }
 
 /** Email, phone and links from the top of the resume, for the sign-off. */
-function contactsFrom(text = '') {
+export function contactsFrom(text = '') {
   const top = text.slice(0, 1500)
   const email = top.match(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/)?.[0]
   const phone = top.match(/\+?\d[\d\s-]{8,14}\d/)?.[0]?.replace(/\s+/g, ' ')
   const linkedin = top.match(/(?:https?:\/\/)?(?:[a-z]{2,3}\.)?linkedin\.com\/in\/[\w-]+\/?/i)?.[0]
-  const site = top.match(/(?:https?:\/\/)?(?:www\.)?(?!linkedin)[\w-]+\.(?:com|in|io|me|design|co|dev|net|site|xyz|framer\.website|behance\.net)(?:\/[\w-]+)*/i)?.[0]
-  const portfolio = site && !site.includes('@') && !email?.endsWith(site) ? site : undefined
+  // A labelled link wins ("Portfolio: lenaaravind.tech"); otherwise the first web address that isn't LinkedIn or the email's domain.
+  const labelled = top.match(/(?:portfolio|website|web|site)\s*[:\-–]?\s*((?:https?:\/\/)?[\w-]+(?:\.[\w-]+)+(?:\/[\w./-]*)?)/i)?.[1]
+  const sites = [...top.matchAll(/(?:https?:\/\/)?(?:www\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|in|io|me|design|co|dev|net|site|xyz|tech|app|art|studio|page|work|portfolio|framer\.website|framer\.ai|behance\.net|dribbble\.com|notion\.site|github\.io|vercel\.app)(?:\/[\w./-]*)?/gi)].map((m) => m[0])
+  const emailDomain = email?.split('@')[1]?.toLowerCase()
+  const portfolio = labelled || sites.find((u) => !/linkedin\.com/i.test(u) && u.toLowerCase() !== emailDomain && !email?.toLowerCase().includes(u.toLowerCase()))
   return { email, phone, linkedin, portfolio }
 }
 

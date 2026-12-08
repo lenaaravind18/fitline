@@ -239,7 +239,9 @@ export interface JobCache { at: number; jobs: Job[] }
 
 export async function readCache(): Promise<JobCache | null> {
   const c = await kvGet<JobCache>('jobs.v2')
-  return c && Array.isArray(c.jobs) ? c : null
+  if (!c || !Array.isArray(c.jobs)) return null
+  // Role rules change between versions; re-derive each job's track so saved jobs follow the current rules.
+  return { ...c, jobs: c.jobs.map((j) => ({ ...j, families: roleFamilies(j.title) })) }
 }
 
 export function cacheFresh(c: { at: number } | null) {

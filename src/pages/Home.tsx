@@ -6,7 +6,7 @@ import { JobPost } from '../components/JobCard'
 import { FeedSkeleton, NumberBone, SideListSkeleton } from '../components/Skeletons'
 import { useNewMatches } from '../components/TopNav'
 import { Avatar, Card, CompanyLogo, Cover, Empty, SectionTitle } from '../components/ui'
-import { timeAgo } from '../lib/match'
+import { onTrack, timeAgo } from '../lib/match'
 import { roleFamilies, SKILL_BY_NAME, type SkillCategory } from '../lib/skills'
 import { useStore } from '../lib/store'
 
@@ -21,12 +21,14 @@ export function Home() {
   const newMatches = useNewMatches()
 
   const list = useMemo(() => {
+    // Every tab shows only roles in your track; other jobs are one search away on the Jobs page.
+    const mine = ranked.filter((r) => onTrack(r.fit))
     switch (filter) {
-      case 'New': return ranked.filter((r) => Date.now() - +new Date(r.job.firstSeen) < 7 * 86400000 || (r.job.postedAt && Date.now() - +new Date(r.job.postedAt) < 7 * 86400000))
-      case 'Remote': return ranked.filter((r) => r.job.remote)
-      case 'Entry level': return ranked.filter((r) => ['Intern', 'Entry'].includes(r.job.seniority) || (r.job.expMin ?? 9) <= 2)
-      case 'Senior': return ranked.filter((r) => ['Senior', 'Lead', 'Manager'].includes(r.job.seniority))
-      default: return ranked
+      case 'New': return mine.filter((r) => Date.now() - +new Date(r.job.firstSeen) < 7 * 86400000 || (r.job.postedAt && Date.now() - +new Date(r.job.postedAt) < 7 * 86400000))
+      case 'Remote': return mine.filter((r) => r.job.remote)
+      case 'Entry level': return mine.filter((r) => ['Intern', 'Entry'].includes(r.job.seniority) || (r.job.expMin ?? 9) <= 2)
+      case 'Senior': return mine.filter((r) => ['Senior', 'Lead', 'Manager'].includes(r.job.seniority))
+      default: return mine
     }
   }, [ranked, filter])
 

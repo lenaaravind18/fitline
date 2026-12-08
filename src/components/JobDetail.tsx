@@ -1,10 +1,11 @@
-import { Bookmark, BookmarkCheck, Briefcase, Building2, Check, Clock, Copy, ExternalLink, MapPin, Plus } from './icons'
+import { Bookmark, BookmarkCheck, Briefcase, Building2, Check, Clock, Copy, MapPin, Plus } from './icons'
 import { useEffect, useMemo, useState } from 'react'
 import { loadDescription, type Job } from '../lib/jobs'
 import type { Fit } from '../lib/match'
 import { timeAgo } from '../lib/match'
 import { STAGES, useStore } from '../lib/store'
 import { ApplyKit } from './ApplyKit'
+import { ApplySheet } from './ApplySheet'
 import { Select } from './Dropdown'
 import { DescriptionSkeleton } from './Skeletons'
 import { Bar, CompanyLogo, FitRing } from './ui'
@@ -61,6 +62,7 @@ export function JobDetail({ job, fit, phone = false, rail = false }: { job: Job;
   const { tracked, track, profile, setProfile } = useStore()
   const { html, descState } = useDescription(job)
   const t = tracked[job.id]
+  const [applying, setApplying] = useState(false)
 
   const safe = useMemo(() => (html ? sanitize(html) : ''), [html])
 
@@ -73,6 +75,7 @@ export function JobDetail({ job, fit, phone = false, rail = false }: { job: Job;
 
   return (
     <div className="fade-in">
+      {applying && <ApplySheet job={job} fit={fit} html={html} onClose={() => setApplying(false)} />}
       <div className="p-4 pb-4 sm:p-5">
         <div className="flex items-start gap-3">
           <CompanyLogo name={job.company} domain={job.domain} size={56} />
@@ -94,9 +97,9 @@ export function JobDetail({ job, fit, phone = false, rail = false }: { job: Job;
         </ul>
 
         <div className={`mt-4 flex flex-wrap items-center gap-2 ${phone ? 'hidden' : ''}`}>
-          <a href={job.url} target="_blank" rel="noopener noreferrer" className="btn btn-primary" onClick={() => !t && track(job, 'Applied', fit.overall)}>
-            Apply on company site <ExternalLink className="size-4" />
-          </a>
+          <button type="button" className="btn btn-primary" onClick={() => setApplying(true)}>
+            {t && t.stage !== 'Saved' ? 'Applied · open again' : 'Apply'}
+          </button>
           <button type="button" className="btn btn-outline" onClick={() => track(job, t ? null : 'Saved', fit.overall)} aria-pressed={!!t}>
             {t ? <BookmarkCheck className="size-4 text-primary" /> : <Bookmark className="size-4" />}
             {t ? 'Saved' : 'Save'}
@@ -169,9 +172,9 @@ export function JobDetail({ job, fit, phone = false, rail = false }: { job: Job;
             <button type="button" className="btn btn-outline !h-12 !px-4" onClick={() => track(job, t ? null : 'Saved', fit.overall)} aria-pressed={!!t} aria-label={t ? 'Remove from tracker' : 'Save'}>
               {t ? <BookmarkCheck className="size-5 text-primary" /> : <Bookmark className="size-5" />}
             </button>
-            <a href={job.url} target="_blank" rel="noopener noreferrer" className="btn btn-primary !h-12 flex-1 text-[15px]" onClick={() => !t && track(job, 'Applied', fit.overall)}>
-              Apply on company site <ExternalLink className="size-4" />
-            </a>
+            <button type="button" className="btn btn-primary !h-12 flex-1 text-[15px]" onClick={() => setApplying(true)}>
+              {t && t.stage !== 'Saved' ? 'Applied · open again' : 'Apply'}
+            </button>
           </div>
         </div>
       )}

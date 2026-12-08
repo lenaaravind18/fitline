@@ -199,7 +199,7 @@ function PeopleList({ result, picked, onPick }: { result?: PeopleResult; picked?
   )
 }
 
-function CopyButton({ text, label, className = 'btn btn-outline btn-sm' }: { text: string; label: string; className?: string }) {
+export function CopyButton({ text, label, className = 'btn btn-outline btn-sm' }: { text: string; label: string; className?: string }) {
   const [done, setDone] = useState(false)
   return (
     <button
@@ -219,7 +219,7 @@ function CopyButton({ text, label, className = 'btn btn-outline btn-sm' }: { tex
 
 /* ---------- Tailored resume ---------- */
 
-function ResumeSheet({ resume: tailored, job, onClose }: { resume: TailoredResume; job: Job; onClose: () => void }) {
+export function ResumeSheet({ resume: tailored, job, onClose }: { resume: TailoredResume; job: Job; onClose: () => void }) {
   const [version, setVersion] = useState<'tailored' | 'rewritten'>('tailored')
   const [busy, setBusy] = useState(false)
   const rewritten = useMemo(() => rewriteResume(tailored), [tailored])

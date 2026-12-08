@@ -3,6 +3,9 @@ import type { Job } from './jobs'
 import { profileFamilies, type Profile } from './parse'
 import { norm, type Seniority } from './skills'
 
+/** The job is the kind of role you do or want (same track, or your core job title). */
+export const onTrack = (fit: Fit) => fit.role >= 60
+
 export interface Fit {
   overall: number
   skills: number
@@ -86,7 +89,9 @@ export function scoreJob(job: Job, ctx: MatchContext): Fit {
   if (otherTrack && role > 0.7) role = 0.7
   if (famHit) reasons.push(`Same track as your work: ${job.families.find((f) => ctx.families.has(f))}`)
 
-  const overall = Math.round((skills * 0.45 + experience * 0.25 + role * 0.3) * 100)
+  // A different job (Marketing Ops for a designer) can share a few skills; it should never look like a strong match.
+  let overall = Math.round((skills * 0.45 + experience * 0.25 + role * 0.3) * 100)
+  if (role < 0.5) overall = Math.min(overall, 55)
   return {
     overall,
     skills: Math.round(skills * 100),

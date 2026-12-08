@@ -113,6 +113,7 @@ function TrackCard({ id, t, onDrag, prev, next, onMove, onRemove }: { id: string
         {t.fit !== undefined && <span className="font-mono text-[12px] font-semibold text-success">{t.fit}%</span>}
       </div>
       {t.note && !noteOpen && <p className="mt-2 rounded-md bg-muted px-2 py-1.5 text-[12px] text-soft">{t.note}</p>}
+      <Nudge t={t} />
       {noteOpen && (
         <textarea autoFocus rows={2} className="input mt-2 text-[12.5px]" defaultValue={t.note} placeholder="Recruiter name, next step, salary…" onBlur={(e) => { setNote(id, e.target.value.trim()); setNoteOpen(false) }} aria-label="Note" />
       )}
@@ -127,3 +128,46 @@ function TrackCard({ id, t, onDrag, prev, next, onMove, onRemove }: { id: string
     </article>
   )
 }
+
+const DAY = 86400000
+
+/** The next thing to send: a follow-up a week after applying, a thank-you after an interview. */
+function Nudge({ t }: { t: Tracked }) {
+  const { profile } = useStore()
+  const [copied, setCopied] = useState(false)
+  const days = Math.floor((Date.now() - +new Date(t.updatedAt)) / DAY)
+  const me = profile?.name && profile.name !== 'You' ? profile.name : '[Your name]'
+  let label = '', text = ''
+  if (t.stage === 'Applied' && days >= 7) {
+    label = `No reply in ${days} days. Send a short follow-up.`
+    text = `Hi [Name],
+
+I applied for the ${t.job.title} role at ${t.job.company} about ${days < 14 ? 'a week' : `${Math.round(days / 7)} weeks`} ago and wanted to check in. I'm still very interested and happy to share anything that helps, including work samples or references.
+
+Job post: ${t.job.url}
+
+Thanks,
+${me}`
+  } else if (t.stage === 'Interview' && days <= 3) {
+    label = 'Send a thank-you within a day of the interview.'
+    text = `Hi [Name],
+
+Thank you for taking the time to talk about the ${t.job.title} role today. I enjoyed hearing about the team's work and I'm even more excited about the chance to contribute at ${t.job.company}.
+
+Please let me know if there's anything else I can share.
+
+Best,
+${me}`
+  } else return null
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(text) } catch { return }
+    setCopied(true); setTimeout(() => setCopied(false), 1500)
+  }
+  return (
+    <div className="mt-2 rounded-md border border-[var(--tag-amber-border)] bg-[var(--tag-amber-bg)] px-2.5 py-2 text-[12px] text-[var(--tag-amber-text)]">
+      <p>{label}</p>
+      <button type="button" onClick={copy} className="mt-1 font-semibold underline underline-offset-2">{copied ? 'Copied' : t.stage === 'Applied' ? 'Copy follow-up message' : 'Copy thank-you note'}</button>
+    </div>
+  )
+}
+
