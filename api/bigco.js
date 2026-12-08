@@ -7,7 +7,7 @@
 const ALLOWED = [/^https:\/\/fitline-nu\.vercel\.app$/, /^https:\/\/fitline-[\w-]+-lena-aravinds-projects\.vercel\.app$/, /^https?:\/\/localhost(:\d+)?$/, /^capacitor:\/\/localhost$/]
 const WD_HOST = /^[a-z0-9-]+\.wd\d{1,3}\.myworkdayjobs\.com$/
 const clean = (s, n = 80) => String(s || '').replace(/[\n\r"]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n)
-const UA = { 'User-Agent': 'Mozilla/5.0 (compatible; Fitwise job search)', Accept: 'application/json' }
+const UA = { 'User-Agent': 'Mozilla/5.0 (compatible; nxtrole job search)', Accept: 'application/json' }
 
 async function pool(items, n, fn) {
   const out = []

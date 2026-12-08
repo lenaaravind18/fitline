@@ -1,7 +1,7 @@
-// Fitwise service worker: makes the app open offline and load instantly once installed.
+// nxtrole service worker: makes the app open offline and load instantly once installed.
 // Job data is cached by the app itself (IndexedDB); this only caches the app's own files
 // and company logos.
-const VERSION = 'fitwise-v3'
+const VERSION = 'nxtrole-v4'
 const SHELL = ['./', './index.html', './manifest.webmanifest', './favicon.svg', './icons/icon-192.png']
 
 self.addEventListener('install', (e) => {

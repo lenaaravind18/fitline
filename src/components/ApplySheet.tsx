@@ -1,4 +1,4 @@
-// Apply without leaving Fitwise: the company's real form on one side, everything needed to fill it on the other.
+// Apply without leaving nxtrole: the company's real form on one side, everything needed to fill it on the other.
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { coverLetter, detailsFrom, embedUrl, saveAnswer, useAnswers, type Answers } from '../lib/apply'
@@ -168,7 +168,7 @@ export function ApplySheet({ job, fit, html, descHtml, onClose }: { job: Job; fi
       <div className="max-w-[360px]">
         <CompanyLogo name={job.company} domain={job.domain} size={48} />
         <p className="mt-3 text-[15px] font-semibold">{job.company} takes applications on its own site</p>
-        <p className="mt-1 text-[13px] text-muted-foreground">Their form can't be shown inside Fitwise. It opens in a new tab; keep this window open, everything you need to fill it in is here.</p>
+        <p className="mt-1 text-[13px] text-muted-foreground">Their form can't be shown inside nxtrole. It opens in a new tab; keep this window open, everything you need to fill it in is here.</p>
         <a href={job.url} target="_blank" rel="noopener noreferrer" className="btn btn-primary mt-4">Open the form <ExternalLink className="size-4" /></a>
       </div>
     </div>

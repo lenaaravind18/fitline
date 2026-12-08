@@ -20,7 +20,7 @@ if (typeof window !== 'undefined') {
 
 const KEY = 'fitline.installDismissed'
 
-/** "Add Fitwise to your home screen": one tap on Android/Chrome, Share-sheet steps on iPhone. */
+/** "Add nxtrole to your home screen": one tap on Android/Chrome, Share-sheet steps on iPhone. */
 export function InstallBanner() {
   const [canPrompt, setCanPrompt] = useState(!!deferred)
   const [hidden, setHidden] = useState(() => {
@@ -45,7 +45,7 @@ export function InstallBanner() {
     <div className="card m-flat fade-in flex items-center gap-3 p-3 md:hidden">
       <Logo size={40} />
       <div className="min-w-0 flex-1">
-        <p className="text-[14px] font-semibold">Get the Fitwise app</p>
+        <p className="text-[14px] font-semibold">Get the nxtrole app</p>
         {ios ? (
           <p className="text-[12.5px] text-muted-foreground">
             Tap <Share className="inline size-3.5 align-[-2px]" /> Share, then “Add to Home Screen”. Free.

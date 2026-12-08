@@ -21,7 +21,7 @@ export function Alerts() {
         <p className="mt-1 text-[13.5px] text-soft">
           {pending ? <NumberBone className="h-3.5 w-5" /> : <b>{fresh.length}</b>} new since your last visit · {pending ? <NumberBone className="h-3.5 w-5" /> : <b>{thisWeek.length}</b>} posted this week
         </p>
-        <p className="mt-3 text-[12.5px] text-muted-foreground">New matches show up here and as a badge on Alerts each time you open Fitwise. <Link to="/profile" className="text-primary hover:underline">Change the search</Link></p>
+        <p className="mt-3 text-[12.5px] text-muted-foreground">New matches show up here and as a badge on Alerts each time you open nxtrole. <Link to="/profile" className="text-primary hover:underline">Change the search</Link></p>
       </Card>
 
       {fresh.length > 0 && <h2 className="px-4 pt-2 text-[13px] font-semibold text-muted-foreground md:px-1">New since your last visit</h2>}

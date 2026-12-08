@@ -9,7 +9,7 @@ import { useStore } from '../lib/store'
 export const GUEST = 'fitline.guest'
 
 const SLIDES: { title: string; body: string; art: ReactNode }[] = [
-  { title: 'Every job, scored for you', body: 'Upload your resume once. Fitwise ranks open roles by how well they fit your skills and experience.', art: <ArtScore /> },
+  { title: 'Every job, scored for you', body: 'Upload your resume once. nxtrole ranks open roles by how well they fit your skills and experience.', art: <ArtScore /> },
   { title: 'See what you match', body: 'Each role shows the skills you already have and the ones worth learning next.', art: <ArtSkills /> },
   { title: 'Reach the right people', body: 'Find recruiters and peers at the company, nearest to you first, with a message ready to send.', art: <ArtPeople /> },
 ]
@@ -28,7 +28,7 @@ export function Start() {
     <AuthShell>
       <div className="hidden lg:block">
         <h1 className="text-[40px] leading-[1.08] font-bold tracking-[-0.035em] text-balance">Find the jobs that fit you</h1>
-        <p className="mt-3 max-w-[38ch] text-[16px] leading-relaxed text-muted-foreground">Upload your resume once. Fitwise scores every open role for you, shows the skills you match, and finds the people to talk to.</p>
+        <p className="mt-3 max-w-[38ch] text-[16px] leading-relaxed text-muted-foreground">Upload your resume once. nxtrole scores every open role for you, shows the skills you match, and finds the people to talk to.</p>
         <ul className="mt-7 space-y-3">
           {SLIDES.map((s) => (
             <li key={s.title} className="flex items-center gap-3 text-[15px] font-medium">
@@ -184,7 +184,7 @@ export function LogIn() {
           <button type="submit" className="btn btn-primary !h-[52px] w-full !rounded-2xl !text-[16px]" disabled={busy}>Log in</button>
           <div className="mt-4 flex items-center justify-between text-[14px]">
             {account ? <button type="button" onClick={startOver} className="font-medium text-muted-foreground">Forgot password? Start over</button> : <span />}
-            {!account && <p className="text-muted-foreground">New to Fitwise? <Link to="/signup" replace className="font-semibold text-primary">Sign up</Link></p>}
+            {!account && <p className="text-muted-foreground">New to nxtrole? <Link to="/signup" replace className="font-semibold text-primary">Sign up</Link></p>}
           </div>
         </div>
       </form>
@@ -226,7 +226,7 @@ const Showcase = memo(function Showcase() {
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       aria-roledescription="carousel"
-      aria-label="What Fitwise does"
+      aria-label="What nxtrole does"
     >
       <Brand size={30} />
       <div className="relative flex-1">

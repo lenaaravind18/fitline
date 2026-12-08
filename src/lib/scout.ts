@@ -1,4 +1,4 @@
-// Scout: the Fitwise job agent. Everything here runs on the device, with no AI service and no cost.
+// Scout: the nxtrole job agent. Everything here runs on the device, with no AI service and no cost.
 // It reads what you type, works out what you want, and answers from your resume, the live job feed
 // and your tracker. Applying is a guided chat, like Naukri's: one question at a time, answers kept.
 import { useSyncExternalStore } from 'react'

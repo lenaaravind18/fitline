@@ -470,7 +470,7 @@ body { overscroll-behavior-y: none; }
 .arc-marquee:hover .arc-track { animation-play-state: paused; }
 @keyframes arcScroll { to { transform: translateX(-50%); } }
 
-/* ---------- Kais sphere (from the KEBS B2B app's Kais orb), in Fitwise blue ---------- */
+/* ---------- Kais sphere (from the KEBS B2B app's Kais orb), in nxtrole blue ---------- */
 .kais-float { position: relative; display: inline-block; animation: kaisFloat 6s ease-in-out infinite; }
 .kais-orb {
   position: relative; width: var(--orb); aspect-ratio: 1; border-radius: 50%; overflow: hidden; isolation: isolate;

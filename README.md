@@ -1,4 +1,4 @@
-# Fitwise — jobs ranked by fit
+# nxtrole — jobs ranked by fit
 
 Upload a resume once and see live roles ranked by how well they fit, with the reasons:
 **Skills 45% · Experience 25% · Role alignment 30%**, plus the skills each post asks for that your resume is missing.
@@ -42,7 +42,7 @@ It then opens full screen with its own icon and starts offline (service worker i
 ships the app's files inside the APK, so it needs no hosting.
 1. Push this folder to a GitHub repository.
 2. Actions tab → *Android app* → *Run workflow* (it also runs on every push to `main`).
-3. Open the repository's **Releases** page on your phone, download `Fitwise.apk`, and allow installing from your browser.
+3. Open the repository's **Releases** page on your phone, download `nxtrole.apk`, and allow installing from your browser.
 
 The workflow builds a debug-signed APK, which is fine for installing yourself. For the Play Store you
 would add a signing key (see the KEBS app's workflow). With Android Studio installed you can also run

@@ -3,7 +3,7 @@ import { coverOf, tintOf, useAvatar, useCover, usePhoto } from '../lib/avatars'
 import { logoUrl } from '../lib/jobs'
 import { fitTone } from '../lib/match'
 
-/** Fitwise mark: a white lightning bolt on a glossy blue tile, in the style of a macOS app icon. */
+/** nxtrole mark: a white lightning bolt on a glossy blue tile, in the style of a macOS app icon. */
 export function Logo({ size = 28 }: { size?: number }) {
   const id = useId().replace(/:/g, '')
   return (
@@ -39,7 +39,7 @@ export function Brand({ size = 28, className = '' }: { size?: number; className?
   return (
     <span className={`inline-flex items-center gap-2 ${className}`}>
       <Logo size={size} />
-      <span className="font-extrabold tracking-[-0.035em]" style={{ fontSize: Math.round(size * 0.68) }}>Fitwise</span>
+      <span className="font-extrabold tracking-[-0.035em]" style={{ fontSize: Math.round(size * 0.68) }}>nxtrole</span>
     </span>
   )
 }

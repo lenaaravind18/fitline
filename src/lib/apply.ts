@@ -6,7 +6,7 @@ import { cleanCompany, contactsFrom } from './outreach'
 import type { Profile } from './parse'
 
 /**
- * The company's own application form, in a version that can sit inside Fitwise.
+ * The company's own application form, in a version that can sit inside nxtrole.
  * Greenhouse publishes an embeddable form and Lever's apply page allows framing.
  * Ashby and the remote job boards refuse to be framed, so those open in a new tab.
  */

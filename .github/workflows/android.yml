@@ -1,6 +1,6 @@
 name: Android app
 
-# Builds an installable Fitwise APK on GitHub's free runners: no Android Studio needed locally.
+# Builds an installable nxtrole APK on GitHub's free runners: no Android Studio needed locally.
 # Run it from the Actions tab ("Run workflow") or by pushing to master.
 on:
   workflow_dispatch:
@@ -41,17 +41,17 @@ jobs:
       - name: Collect
         run: |
           mkdir -p out
-          cp android/app/build/outputs/apk/release/app-release.apk out/Fitwise.apk
+          cp android/app/build/outputs/apk/release/app-release.apk out/nxtrole.apk
       - uses: actions/upload-artifact@v5
         with:
-          name: Fitwise-android
-          path: out/Fitwise.apk
+          name: nxtrole-android
+          path: out/nxtrole.apk
       - name: Publish a release (download the APK on your phone from the Releases page)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "android-${{ github.run_number }}" out/Fitwise.apk \
+          gh release create "android-${{ github.run_number }}" out/nxtrole.apk \
             --repo "${{ github.repository }}" \
-            --title "Fitwise for Android (build ${{ github.run_number }})" \
-            --notes "Install: open this page on your Android phone, download Fitwise.apk and allow installing from your browser." \
+            --title "nxtrole for Android (build ${{ github.run_number }})" \
+            --notes "Install: open this page on your Android phone, download nxtrole.apk and allow installing from your browser." \
             --latest

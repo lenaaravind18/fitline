@@ -1,4 +1,4 @@
-// Fitwise account, kept on this device: name, email and a salted SHA-256 hash of the password.
+// nxtrole account, kept on this device: name, email and a salted SHA-256 hash of the password.
 // No server sees it. Logging out locks the app behind the log-in screen; your data stays on the device.
 import { useSyncExternalStore } from 'react'
 

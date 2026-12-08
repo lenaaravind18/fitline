@@ -64,7 +64,7 @@ function DesktopHeader() {
   return (
     <header className="sticky top-0 z-40 hidden border-b border-border bg-nav/95 backdrop-blur-md md:block">
       <div className={`mx-auto flex h-[60px] max-w-[1180px] items-center gap-3 px-4 ${wide ? 'xl:max-w-[1440px]' : ''}`}>
-        <NavLink to="/" className="flex items-center gap-2" aria-label="Fitwise home">
+        <NavLink to="/" className="flex items-center gap-2" aria-label="nxtrole home">
           <Brand size={32} />
         </NavLink>
 
@@ -207,7 +207,7 @@ function PhoneHeader() {
           <>
             {title ? <p className="flex-1 truncate text-[20px] font-bold tracking-[-0.02em]">{title}</p> : (
               // Home: one title per screen, and it does something: which of your roles the feed shows.
-              profile ? <RoleTitle size={18} className="min-w-0 flex-1" /> : <p className="flex-1 truncate text-[20px] font-bold tracking-[-0.02em]">Fitwise</p>
+              profile ? <RoleTitle size={18} className="min-w-0 flex-1" /> : <p className="flex-1 truncate text-[20px] font-bold tracking-[-0.02em]">nxtrole</p>
             )}
             {onJobs && <button type="button" onClick={() => setSearching(true)} className="grid size-11 place-items-center rounded-full active:bg-muted" aria-label="Search jobs"><Search className="size-[22px]" /></button>}
           </>

@@ -1,6 +1,6 @@
 {
-  "name": "Fitwise: jobs ranked by fit",
-  "short_name": "Fitwise",
+  "name": "nxtrole: jobs ranked by fit",
+  "short_name": "nxtrole",
   "description": "Upload your resume once and see live roles ranked by how well they fit you. Free.",
   "id": "./",
   "start_url": "./#/",

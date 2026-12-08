@@ -8,7 +8,7 @@ import { FRAG, UNIFORMS, VERT } from './orb-shader'
 type Rgb = [number, number, number]
 const hex = (h: string): Rgb => [parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255]
 
-/** Space UI's blue palette, close to the Fitwise brand blue. */
+/** Space UI's blue palette, close to the nxtrole brand blue. */
 const PALETTE = { main: hex('#DCF7FF'), low: hex('#0a66c2'), mid: hex('#7fd0ff'), high: hex('#FFFDEF') }
 
 type State = 'listen' | 'think'

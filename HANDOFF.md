@@ -1,9 +1,10 @@
-# Fitwise: handoff notes
+# nxtrole: handoff notes
 
 Job-matching app (web + Android via Capacitor). Live at https://fitline-nu.vercel.app (Vercel project "fitline").
 Stack: Vite, React 19, TypeScript, Tailwind 4, HashRouter, Fluent UI icons. Must stay free to run.
 
 ## Rules
+- The app is called **nxtrole** (always lowercase; renamed from Fitwise). Internal names stay as they were so installs keep updating: package ID, `fitline.*` storage keys, `FitwiseNative` bridge, signing alias `fitwise`.
 - Never commit `.env.local`, `.vercel`, keystores (`*.jks`, `*.keystore`, `keystore.properties`).
 - Resume stays on the device; only company and role words, plus the city from the profile (for nearest-first contacts), go to `/api/people`.
 - Keep the `fitline.*` localStorage keys.
