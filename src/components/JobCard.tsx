@@ -1,4 +1,4 @@
-import { Bookmark, BookmarkCheck, EyeOff, MapPin, X } from './icons'
+import { Bookmark, BookmarkCheck, CircleCheck, EyeOff, MapPin, X } from './icons'
 import { Link } from 'react-router-dom'
 import type { Ranked } from '../lib/match'
 import { fitTone, isFresh, timeAgo } from '../lib/match'
@@ -75,7 +75,7 @@ export function PhoneJobCard({ r, rank, isNew }: { r: Ranked; rank?: number; isN
   const { job, fit } = r
   const saved = tracked[job.id]
   const to = `/jobs/${encodeURIComponent(job.id)}`
-  const extra = fit.matched.length - 3
+  const total = fit.matched.length + fit.missing.length
 
   return (
     <article className="card m-flat fade-in relative">
@@ -88,11 +88,12 @@ export function PhoneJobCard({ r, rank, isNew }: { r: Ranked; rank?: number; isN
             <p className="truncate text-[14px] text-muted-foreground">{job.location}{job.remote && !/remote/i.test(job.location) ? ' · Remote' : ''}</p>
           </div>
         </div>
+        {/* One line, like LinkedIn's "3 of 7 skills match", instead of a wrapping row of chips. */}
         {fit.matched.length > 0 && (
-          <div className="mt-3 flex flex-wrap gap-1.5">
-            {fit.matched.slice(0, 3).map((s) => <span key={s} className="m-chip ok">{s}</span>)}
-            {extra > 0 && <span className="m-chip">+{extra}</span>}
-          </div>
+          <p className="mt-2.5 flex items-center gap-1.5 text-[13px] text-soft">
+            <CircleCheck className="size-4 shrink-0 text-[var(--tag-green-text)]" />
+            <span className="min-w-0 truncate"><b className="font-semibold text-foreground">{fit.matched.length} of {total} skills</b> match · {fit.matched.slice(0, 3).join(', ')}</span>
+          </p>
         )}
       </Link>
 
