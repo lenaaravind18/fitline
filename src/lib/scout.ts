@@ -5,7 +5,7 @@ import { useSyncExternalStore } from 'react'
 import type { Answers } from './apply'
 import { CITIES, CITY_LABELS, inCity } from './city'
 import { inYears } from './experience'
-import { onTrack, type Ranked } from './match'
+import { isFresh, onTrack, type Ranked } from './match'
 import type { Profile } from './parse'
 import { norm } from './skills'
 import type { Tracked } from './store'
@@ -76,7 +76,7 @@ export interface Reply extends Omit<Msg, 'role'> {
 const first = (p: Profile) => (p.name && p.name !== 'You' ? p.name.split(' ')[0] : 'there')
 const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`
 const DAY = 86400000
-const isNew = (r: Ranked, since: number) => +new Date(r.job.firstSeen) > since
+const isNew = (r: Ranked, since: number) => isFresh(r.job, since)
 const mine = (c: Ctx) => c.ranked.filter((r) => onTrack(r.fit))
 
 export const STARTERS = [

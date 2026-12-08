@@ -10,7 +10,7 @@ import type { Job } from '../lib/jobs'
 import type { Fit } from '../lib/match'
 import { Bone } from '../components/Skeletons'
 import { Empty } from '../components/ui'
-import { contextFor, inRegions, onTrack, scoreJob, type Ranked } from '../lib/match'
+import { ageDays, contextFor, inRegions, isFresh, MAX_AGE_DAYS, onTrack, scoreJob, type Ranked } from '../lib/match'
 import { norm } from '../lib/skills'
 import { useStore } from '../lib/store'
 import { CITY_LABELS, inCity, setCity, useCity } from '../lib/city'
@@ -45,7 +45,7 @@ export function Jobs() {
   const base: Ranked[] = useMemo(() => {
     if (!everywhere || !profile) return ranked
     const ctx = contextFor(profile)
-    return jobs.filter((j) => !inRegions(j, profile.regions)).map((job) => ({ job, fit: scoreJob(job, ctx) })).concat(ranked).sort((a, b) => b.fit.overall - a.fit.overall)
+    return jobs.filter((j) => !inRegions(j, profile.regions) && ageDays(j) <= MAX_AGE_DAYS).map((job) => ({ job, fit: scoreJob(job, ctx) })).concat(ranked).sort((a, b) => b.fit.overall - a.fit.overall)
   }, [everywhere, ranked, jobs, profile])
 
   const list = useMemo(() => {
@@ -189,7 +189,7 @@ export function Jobs() {
         <div className="space-y-3">
           {!jobs.length && loading && <FeedSkeleton />}
           {jobs.length > 0 && !list.length && <div className="card m-flat"><Empty icon={<Search className="size-5" />} title="No roles match these filters" body="Loosen a filter or try a broader search." action={<button type="button" className="btn btn-outline btn-sm" onClick={resetFilters}>Clear filters</button>} /></div>}
-          {list.slice(0, shown).map((r) => <PhoneJobCard key={r.job.id} r={r} isNew={+new Date(r.job.firstSeen) > lastVisit} />)}
+          {list.slice(0, shown).map((r) => <PhoneJobCard key={r.job.id} r={r} isNew={isFresh(r.job, lastVisit)} />)}
           {shown < list.length && <button type="button" className="btn btn-outline mx-3 w-[calc(100%-1.5rem)]" onClick={() => setShown((n) => n + PAGE)}>Show more ({(list.length - shown).toLocaleString('en-IN')} left)</button>}
         </div>
       </div>

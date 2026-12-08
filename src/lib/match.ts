@@ -117,12 +117,34 @@ export function inRegions(job: Job, regions: Profile['regions']) {
   return (regions.includes('India') && job.india) || (regions.includes('Remote') && job.remoteIndia)
 }
 
+const DAY = 86400000
+/** Roles posted longer ago than this are left out: careers pages keep filled and evergreen listings for months. */
+export const MAX_AGE_DAYS = 180
+/** How long a role counts as new. */
+export const NEW_DAYS = 14
+
+/** Days since the role was posted (or since we first saw it, when the board gives no date). */
+export function ageDays(job: Job) {
+  return (Date.now() - +new Date(job.postedAt || job.firstSeen)) / DAY
+}
+
+/** New to you: posted recently, and you haven't seen it before (since = your last visit, ms). */
+export function isFresh(job: Job, since: number) {
+  return ageDays(job) <= NEW_DAYS && +new Date(job.firstSeen) > since
+}
+
+/** Older posts sink below recent ones of similar fit; the fit shown is unchanged. */
+function agePenalty(job: Job) {
+  const d = ageDays(job)
+  return d <= 30 ? 0 : d <= 60 ? 3 : d <= 90 ? 6 : 10
+}
+
 export function rankJobs(jobs: Job[], p: Profile): Ranked[] {
   const ctx = contextFor(p)
   return jobs
-    .filter((j) => inRegions(j, p.regions))
+    .filter((j) => inRegions(j, p.regions) && ageDays(j) <= MAX_AGE_DAYS)
     .map((job) => ({ job, fit: scoreJob(job, ctx) }))
-    .sort((a, b) => b.fit.overall - a.fit.overall || +new Date(b.job.firstSeen) - +new Date(a.job.firstSeen))
+    .sort((a, b) => b.fit.overall - agePenalty(b.job) - (a.fit.overall - agePenalty(a.job)) || ageDays(a.job) - ageDays(b.job))
 }
 
 export function fitTone(n: number): 'green' | 'amber' | 'neutral' {

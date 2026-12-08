@@ -3,6 +3,7 @@ import { ChevronDown, ChevronRight, Edit, LogOut, Moon, ResumeIcon, Search, Sun,
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
+import { isFresh } from '../lib/match'
 import { useStore } from '../lib/store'
 import { BellIcon, BriefcaseIcon, HomeIcon, ScoutIcon, TrackerIcon } from './TabIcons'
 import { Avatar, Cover, Logo } from './ui'
@@ -11,7 +12,7 @@ import { AvatarPicker } from './AvatarPicker'
 export function useNewMatches() {
   const { ranked, profile, lastVisit } = useStore()
   if (!profile) return []
-  return ranked.filter((r) => r.fit.overall >= profile.minFit && +new Date(r.job.firstSeen) > lastVisit)
+  return ranked.filter((r) => r.fit.overall >= profile.minFit && isFresh(r.job, lastVisit))
 }
 
 const NAV = [

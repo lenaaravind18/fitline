@@ -11,7 +11,7 @@ import { CopyButton } from '../components/ApplyKit'
 import { useDescription } from '../components/JobDetail'
 import { CompanyLogo, FitRing } from '../components/ui'
 import { coverLetter, detailsFrom, saveAnswer, useAnswers, type Answers } from '../lib/apply'
-import { onTrack, timeAgo, type Ranked } from '../lib/match'
+import { ageDays, isFresh, onTrack, timeAgo, type Ranked } from '../lib/match'
 import { outreachFor } from '../lib/outreach'
 import type { Profile } from '../lib/parse'
 import { askFor, respond, saveScout, STARTERS, uid, useScout, type ApplyStage, type Card, type Chat, type Msg } from '../lib/scout'
@@ -275,7 +275,7 @@ function Hello({ profile, ranked, onAsk }: { profile: Profile; ranked: Ranked[];
   const name = profile.name && profile.name !== 'You' ? profile.name.split(' ')[0] : ''
   const mine = ranked.filter((r) => onTrack(r.fit))
   const strong = mine.filter((r) => r.fit.overall >= profile.minFit).length
-  const fresh = mine.filter((r) => Date.now() - +new Date(r.job.firstSeen) < DAY).length
+  const fresh = mine.filter((r) => ageDays(r.job) <= 1).length
   const role = profile.targetRole || 'my'
   const city = profile.location?.split(',')[0].trim()
   // Four starters, written for this person's role and city; the rest live behind the bolt button.
@@ -476,7 +476,7 @@ function JobsCard({ card, byId, onAsk, onSay, tracked, track, isLast }: CardProp
         const t = tracked[r.job.id]
         const on = picked.includes(r.job.id)
         const exp = expText(r.job.expMin, r.job.expMax)
-        const fresh = !!lastVisit && +new Date(r.job.firstSeen) > +new Date(lastVisit)
+        const fresh = isFresh(r.job, +new Date(lastVisit || 0))
         return (
           <div key={r.job.id} className={`neo-job ${on ? 'on' : ''}`}>
             <button type="button" className="absolute inset-0 rounded-[inherit]" onClick={() => nav(`/jobs/${encodeURIComponent(r.job.id)}`)} aria-label={`Open ${r.job.title} at ${r.job.company}`} />

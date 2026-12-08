@@ -1,7 +1,7 @@
 import { Bookmark, BookmarkCheck, EyeOff, MapPin, X } from './icons'
 import { Link } from 'react-router-dom'
 import type { Ranked } from '../lib/match'
-import { fitTone, timeAgo } from '../lib/match'
+import { fitTone, isFresh, timeAgo } from '../lib/match'
 import { useIsPhone } from '../lib/useMedia'
 import { useStore } from '../lib/store'
 import { CompanyLogo, FitRing } from './ui'
@@ -12,7 +12,7 @@ export function JobPost({ r, rank }: { r: Ranked; rank?: number }) {
   const phone = useIsPhone()
   const { job, fit } = r
   const saved = tracked[job.id]
-  const isNew = +new Date(job.firstSeen) > lastVisit
+  const isNew = isFresh(job, lastVisit)
 
   if (phone) return <PhoneJobCard r={r} rank={rank} isNew={isNew} />
 

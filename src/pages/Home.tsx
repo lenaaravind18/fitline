@@ -6,7 +6,7 @@ import { JobPost } from '../components/JobCard'
 import { FeedSkeleton, NumberBone, SideListSkeleton } from '../components/Skeletons'
 import { useNewMatches } from '../components/TopNav'
 import { Avatar, Card, CompanyLogo, Cover, Empty, SectionTitle } from '../components/ui'
-import { onTrack, timeAgo } from '../lib/match'
+import { ageDays, onTrack, timeAgo } from '../lib/match'
 import { roleFamilies, SKILL_BY_NAME, type SkillCategory } from '../lib/skills'
 import { useStore } from '../lib/store'
 import { CITY_OPTIONS, inCity, setCity, useCity } from '../lib/city'
@@ -29,7 +29,7 @@ export function Home() {
     // Every tab shows only roles in your track; other jobs are one search away on the Jobs page.
     const mine = ranked.filter((r) => onTrack(r.fit) && inCity(r.job, city) && (exp === 'any' || inYears(r.job, exp)))
     switch (filter) {
-      case 'New': return mine.filter((r) => Date.now() - +new Date(r.job.firstSeen) < 7 * 86400000 || (r.job.postedAt && Date.now() - +new Date(r.job.postedAt) < 7 * 86400000))
+      case 'New': return mine.filter((r) => ageDays(r.job) <= 7)
       case 'Remote': return mine.filter((r) => r.job.remote)
       case 'Entry level': return mine.filter((r) => ['Intern', 'Entry'].includes(r.job.seniority) || (r.job.expMin ?? 9) <= 2)
       case 'Senior': return mine.filter((r) => ['Senior', 'Lead', 'Manager'].includes(r.job.seniority))
