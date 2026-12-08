@@ -12,7 +12,7 @@ Stack: Vite, React 19, TypeScript, Tailwind 4, HashRouter, Fluent UI icons. Must
 - Follow phone-app norms without being asked: tab bar only on top-level tabs (not Scout, Profile, job detail, sheets, or while typing); sub-screens get a back bar; sticky primary action at the bottom; safe-area insets; 44px tap targets; 16px inputs.
 - Phone header: avatar (menu) + page title; search only on Jobs (icon opens the field). Scout and Profile have no app header, only their own back bar. Phone type scale (end of index.css): 12 caption, 13 meta, 14 secondary, 15 body, 17 title, 20/22 headings; text fields always 16px. Font: Apple system font (SF Pro) on Apple devices, Inter Variable elsewhere (self-hosted via @fontsource; numbers use tabular figures, Lato only for the printed resume). Keep source files UTF-8 (jobs.ts once had mis-encoded "·" and dashes).
 - Android edge to edge (Android 15): MainActivity makes the status and navigation bars transparent and passes their heights to the page as --native-top / --native-bottom; CSS uses --sat / --sab (max of env() and those). Bar icon colour follows the theme via window.FitwiseNative.setTheme. Native changes need a new APK.
-- GitHub: https://github.com/lenaaravind18/fitline (public). Every push to master builds the APK (.github/workflows/android.yml) and publishes it under Releases. Builds use a throwaway debug key, so a new APK may need the old one uninstalled first until a fixed signing key is stored as a repo secret.
+- GitHub: https://github.com/lenaaravind18/fitline (public). Every push to master builds the APK (.github/workflows/android.yml) and publishes it under Releases. Release APKs are signed with one fixed key (PKCS12, alias `fitwise`) from repo secrets ANDROID_KEYSTORE_B64, ANDROID_KEYSTORE_PASSWORD and ANDROID_KEY_ALIAS; the only other copy is in C:\Users\LenaAravindS\fitwise-signing. Never commit it. versionCode is the CI run number, so each APK installs over the last.
 
 ## Where things are
 - `src/lib/jobs.ts`: job sources (Greenhouse, Lever, Ashby boards, Workday and IBM through `api/bigco.js`, Remotive, Arbeitnow).
@@ -47,7 +47,6 @@ Stack: Vite, React 19, TypeScript, Tailwind 4, HashRouter, Fluent UI icons. Must
   `orb-shader.ts`, styles `.kais-*`) floats above the headline and thinks while the resume is read. Review and matching use one centred column with an Upload > Check > Matches stepper.
 
 ## Next steps
-1. Fixed APK signing key, stored as a GitHub secret (never committed), so new APKs install over old ones without uninstalling.
-2. Keys above (none are set in Vercel yet): SERPER for real contacts, GEMINI for free-form Scout answers, Adzuna/Jooble for big IT firms.
-3. Check dark mode on a real Android phone (bars and icons); light mode is confirmed.
-4. Move CI to actions/checkout@v5, setup-node@v5, setup-java@v5 (v4 runs on deprecated Node 20).
+1. Keys above (none are set in Vercel yet): SERPER for real contacts, GEMINI for free-form Scout answers, Adzuna/Jooble for big IT firms.
+2. Check dark mode on a real Android phone (bars and icons); light mode is confirmed.
+3. Back up C:\Users\LenaAravindS\fitwise-signing somewhere safe: without it, users must uninstall to update.
