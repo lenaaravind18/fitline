@@ -147,18 +147,26 @@ export function Home() {
   )
 }
 
-/** Phone only: your numbers in one line, under the role title in the header. */
+/** Phone only: a small summary bar under the role title: matches, saved, applied, each tappable. */
 function PhoneSummary({ strong, saved, applied }: { strong: number; saved: number; applied: number }) {
   const { profile, jobs, loading } = useStore()
   if (!profile) return null
+  const cells: [string, number | string, string][] = [
+    ['Matches', !jobs.length && loading ? '…' : strong, '/jobs'],
+    ['Saved', saved, '/tracker'],
+    ['Applied', applied, '/tracker'],
+  ]
   return (
-    <div className="px-4 pt-3 md:hidden">
+    <div className="pt-3 md:hidden">
       <h1 className="sr-only">Your matches</h1>
-      <p className="text-[13px] text-muted-foreground">
-        <Link to="/jobs" className="active:opacity-60"><b className="font-semibold text-foreground tabular-nums">{!jobs.length && loading ? '…' : strong}</b> matches</Link>
-        {' · '}<Link to="/tracker" className="active:opacity-60"><b className="font-semibold text-foreground tabular-nums">{saved}</b> saved</Link>
-        {' · '}<Link to="/tracker" className="active:opacity-60"><b className="font-semibold text-foreground tabular-nums">{applied}</b> applied</Link>
-      </p>
+      <nav aria-label="Your numbers" className="card m-flat grid grid-cols-3 divide-x divide-border overflow-hidden">
+        {cells.map(([label, n, to]) => (
+          <Link key={label} to={to} className="flex flex-col items-center justify-center py-2 active:bg-muted">
+            <b className="text-[17px] leading-tight font-bold tabular-nums">{n}</b>
+            <span className="text-[12px] text-muted-foreground">{label}</span>
+          </Link>
+        ))}
+      </nav>
     </div>
   )
 }
