@@ -4,6 +4,8 @@ import { ArrowLeft, Check, CheckBold, Eye, EyeOff, Lock, X } from '../components
 import { Avatar, Brand, CompanyLogo, FitRing, Monogram } from '../components/ui'
 import { deleteAccount, logIn, normEmail, signUp, useAccount, validEmail } from '../lib/account'
 import { useStore } from '../lib/store'
+import { takeLinkedInMe, useLinkedInEnabled, useLinkedInMessage } from '../lib/linkedin'
+import { LinkedInButton } from '../components/LinkedInButton'
 
 /** Lets someone use the app without an account, for this browser session. */
 export const GUEST = 'fitline.guest'
@@ -86,8 +88,11 @@ export function SignUp() {
   const nav = useNavigate()
   const { profile, setProfile } = useStore()
   const { account } = useAccount()
-  const [name, setName] = useState(profile?.name && profile.name !== 'You' ? profile.name : '')
-  const [email, setEmail] = useState('')
+  const li = takeLinkedInMe()
+  const liOn = useLinkedInEnabled()
+  const liMsg = useLinkedInMessage()
+  const [name, setName] = useState(li?.name || (profile?.name && profile.name !== 'You' ? profile.name : ''))
+  const [email, setEmail] = useState(li?.email || '')
   const [pw, setPw] = useState('')
   const [tried, setTried] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -117,7 +122,14 @@ export function SignUp() {
       <form onSubmit={submit} noValidate className="flex flex-1 flex-col lg:flex-none">
         <h1 className="mt-2 text-[28px] leading-tight font-bold tracking-[-0.03em]">Create your account</h1>
         <p className="mt-1.5 text-[15px] text-muted-foreground">Next, add your resume and we'll find roles that fit.</p>
-        <div className="mt-7 space-y-4">
+        {liMsg && <p className="mt-4 rounded-xl bg-muted/70 px-3.5 py-2.5 text-[13px] font-medium" role="status">{li ? `${liMsg} Your name and email are filled in; pick a password to finish.` : liMsg}</p>}
+        {liOn && !li && (
+          <>
+            <LinkedInButton className="mt-6 h-[52px] w-full !rounded-2xl text-[16px]">Continue with LinkedIn</LinkedInButton>
+            <div className="mt-5 flex items-center gap-3 text-[13px] text-muted-foreground" aria-hidden="true"><span className="h-px flex-1 bg-border" />or with email<span className="h-px flex-1 bg-border" /></div>
+          </>
+        )}
+        <div className={liOn && !li ? 'mt-5 space-y-4' : 'mt-7 space-y-4'}>
           <AuthField label="Full name" id="su-name" error={tried ? errs.name : ''}>
             <input id="su-name" className="input" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Ananya Rao" />
           </AuthField>
