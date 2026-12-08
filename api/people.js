@@ -1,4 +1,5 @@
-// GET /api/people?company=Okta&role=recruiter
+// GET /api/people?company=Okta&role=recruiter&city=Chennai
+// With a city, people there come first, then the rest of that state, then the rest of India.
 // Finds public LinkedIn profiles through Serper (Google results), so the app can list real people to contact.
 // The key lives in the Vercel env var SERPER_API_KEY and never reaches the browser.
 // The query is built here from two short fields, so the key can't be used for other searches.
@@ -39,6 +40,47 @@ async function findPhotos(key, people, company) {
   }
 }
 
+// Indian cities the app knows: the state around each, and the name Google's location setting expects.
+const REGIONS = [
+  { re: /^(chennai|madras)$/i, city: 'Chennai', state: 'Tamil Nadu', near: ['Chennai', 'Tamil Nadu', 'Coimbatore', 'Madurai'] },
+  { re: /^(coimbatore)$/i, city: 'Coimbatore', state: 'Tamil Nadu', near: ['Coimbatore', 'Tamil Nadu', 'Chennai'] },
+  { re: /^(bengaluru|bangalore)$/i, city: 'Bengaluru', state: 'Karnataka', near: ['Bengaluru', 'Bangalore', 'Karnataka', 'Mysuru'] },
+  { re: /^(hyderabad|secunderabad)$/i, city: 'Hyderabad', state: 'Telangana', near: ['Hyderabad', 'Telangana', 'Secunderabad'] },
+  { re: /^(mumbai|bombay|navi mumbai|thane)$/i, city: 'Mumbai', state: 'Maharashtra', near: ['Mumbai', 'Maharashtra', 'Navi Mumbai', 'Thane', 'Pune'] },
+  { re: /^(pune)$/i, city: 'Pune', state: 'Maharashtra', near: ['Pune', 'Maharashtra', 'Mumbai'] },
+  { re: /^(delhi|new delhi|gurgaon|gurugram|noida|ghaziabad|faridabad|delhi ncr|ncr)$/i, city: 'Delhi', state: 'Delhi', near: ['Delhi', 'New Delhi', 'Gurugram', 'Gurgaon', 'Noida', 'NCR'] },
+  { re: /^(kolkata|calcutta)$/i, city: 'Kolkata', state: 'West Bengal', near: ['Kolkata', 'West Bengal'] },
+  { re: /^(kochi|cochin|trivandrum|thiruvananthapuram)$/i, city: 'Kochi', state: 'Kerala', near: ['Kochi', 'Kerala', 'Thiruvananthapuram', 'Trivandrum'] },
+  { re: /^(ahmedabad)$/i, city: 'Ahmedabad', state: 'Gujarat', near: ['Ahmedabad', 'Gujarat', 'Gandhinagar'] },
+  { re: /^(jaipur)$/i, city: 'Jaipur', state: 'Rajasthan', near: ['Jaipur', 'Rajasthan'] },
+  { re: /^(india)$/i, city: '', state: '', near: [] },
+]
+
+async function serper(key, q) {
+  const r = await fetch('https://google.serper.dev/search', {
+    method: 'POST',
+    headers: { 'X-API-KEY': key, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ q, num: 10 }),
+  })
+  if (!r.ok) { const e = new Error('search'); e.status = r.status; throw e }
+  return (await r.json()).organic || []
+}
+
+/** Where a result says the person is, from LinkedIn's "Chennai, Tamil Nadu, India · 500+ connections" style text. */
+function placeOf(text, region) {
+  const t = String(text || '')
+  const has = (word) => new RegExp('\\b' + word + '\\b', 'i').test(t)
+  if (region?.city) {
+    const home = [region.city, 'Bangalore', 'Madras'].filter((n) => region.near.includes(n) || n === region.city)
+    if (home.some(has)) return { place: `${region.city}, ${region.state}`, near: 'city' }
+    const close = region.near.find((n) => n !== region.state && has(n))
+    if (close) return { place: `${close}, ${region.state}`, near: 'state' }
+    if (has(region.state)) return { place: region.state, near: 'state' }
+  }
+  const m = t.match(/\b(Chennai|Bengaluru|Bangalore|Hyderabad|Mumbai|Pune|Delhi|New Delhi|Gurugram|Gurgaon|Noida|Kolkata|Kochi|Coimbatore|Ahmedabad|Jaipur|Thiruvananthapuram)\b/i)
+  return m ? { place: m[1] } : {}
+}
+
 export default async function handler(req, res) {
   const origin = req.headers.origin || ''
   if (ALLOWED.some((r) => r.test(origin))) {
@@ -54,25 +96,31 @@ export default async function handler(req, res) {
   const role = clean(req.query.role)
   if (!company || !role) return res.status(400).json({ error: 'company and role are required' })
 
+  const cityIn = clean(req.query.city).slice(0, 40)
+  const region = cityIn ? REGIONS.find((g) => g.re.test(cityIn)) : undefined
+  // The city and state terms do the narrowing. (Google's location settings turn results into opaque redirect links.)
+  const base = `site:linkedin.com/in "${company}" "${role}"`
+
   try {
-    const r = await fetch('https://google.serper.dev/search', {
-      method: 'POST',
-      headers: { 'X-API-KEY': key, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ q: `site:linkedin.com/in "${company}" "${role}"`, num: 10 }),
-    })
-    if (!r.ok) return res.status(r.status === 429 || r.status === 403 ? 429 : 502).json({ error: 'search-failed' })
-    const data = await r.json()
+    // 1) Your city and the area around it. 2) Anyone in India, to fill the list.
+    const batches = []
+    if (region?.city) batches.push(await serper(key, `${base} (${region.near.map((n) => `"${n}"`).join(' OR ')})`))
+    if (!batches.length || batches[0].length < 6) batches.push(await serper(key, base))
     const seen = new Set()
     const people = []
-    for (const o of data.organic || []) {
+    for (const o of batches.flat()) {
       const m = String(o.link || '').match(/^https?:\/\/(?:[a-z]{2,3}\.)?linkedin\.com\/in\/([^/?#]+)/i)
       if (!m || seen.has(m[1].toLowerCase())) continue
       const { name, headline } = parseTitle(o.title)
       if (!name || /linkedin/i.test(name) || name.length > 60) continue
       seen.add(m[1].toLowerCase())
-      people.push({ name, headline, url: `https://www.linkedin.com/in/${m[1]}`, snippet: String(o.snippet || '').slice(0, 160) })
-      if (people.length >= 6) break
+      const where = placeOf(`${o.title} ${o.snippet} ${(o.attributes && JSON.stringify(o.attributes)) || ''}`, region)
+      people.push({ name, headline, url: `https://www.linkedin.com/in/${m[1]}`, snippet: String(o.snippet || '').slice(0, 160), ...where })
     }
+    // Nearest first: your city, then your state, then everyone else; keep Google's order within each.
+    const rank = (p) => (p.near === 'city' ? 0 : p.near === 'state' ? 1 : 2)
+    people.sort((x, y) => rank(x) - rank(y))
+    people.splice(6)
     if (people.length) {
       const photos = await findPhotos(key, people, company)
       photos.forEach((u, i) => { if (u) people[i].photo = u })
@@ -80,7 +128,8 @@ export default async function handler(req, res) {
     // Same search from anyone is served from Vercel's edge cache for a day, which saves free searches.
     res.setHeader('Cache-Control', 'public, s-maxage=86400, stale-while-revalidate=604800')
     return res.status(200).json({ people })
-  } catch {
+  } catch (e) {
+    if (e?.status === 429 || e?.status === 403) return res.status(429).json({ error: 'search-failed' })
     return res.status(502).json({ error: 'search-failed' })
   }
 }

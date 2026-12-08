@@ -5,7 +5,7 @@ import { htmlToText, type Job } from '../lib/jobs'
 import type { Fit } from '../lib/match'
 import { NOTE_LIMIT, outreachFor, type ContactKind, type ContactTarget } from '../lib/outreach'
 import type { Profile } from '../lib/parse'
-import { findPeople, firstNameOf, type PeopleResult, type Person } from '../lib/people'
+import { cityOf, findPeople, firstNameOf, type PeopleResult, type Person } from '../lib/people'
 import { Bone } from './Skeletons'
 import '@fontsource/lato/400.css'
 import '@fontsource/lato/400-italic.css'
@@ -43,7 +43,7 @@ export function ApplyKit({ job, fit, profile, html, variant = 'inline' }: { job:
         <span className="text-[12px] text-muted-foreground">Real profiles from LinkedIn</span>
       </div>
       <ul className="mt-2 divide-y divide-border rounded-xl border border-border">
-        {contacts.map((c) => <ContactRow key={c.kind} c={c} />)}
+        {contacts.map((c) => <ContactRow key={c.kind} c={c} city={cityOf(profile.location)} />)}
       </ul>
       <p className="mt-2 text-[12px] leading-relaxed text-muted-foreground">
         Pick a person and the note is addressed to them. Copy it, open their profile, tap Connect, then Add a note. Free LinkedIn notes are capped at {NOTE_LIMIT} characters.
@@ -64,7 +64,7 @@ const KIND_ICON: Record<ContactKind, ReactNode> = {
 type Tab = 'note' | 'message' | 'referral'
 const TAB_LABEL: Record<Tab, string> = { note: 'Connection note', message: 'Message', referral: 'Ask for referral' }
 
-function ContactRow({ c }: { c: ContactTarget }) {
+function ContactRow({ c, city }: { c: ContactTarget; city: string }) {
   const [open, setOpen] = useState(false)
   const [tab, setTab] = useState<Tab>('note')
   const [note, setNote] = useState(c.note)
@@ -80,14 +80,14 @@ function ContactRow({ c }: { c: ContactTarget }) {
   useEffect(() => {
     if (!open || found) return
     let live = true
-    findPeople(c.search.company, c.search.role).then((r) => {
+    findPeople(c.search.company, c.search.role, city).then((r) => {
       if (!live) return
       setFound(r)
       // Address the drafts to the first person straight away; tap another to switch.
       if ('people' in r && r.people[0]) pick(r.people[0])
     })
     return () => { live = false }
-  }, [open, found, c.search.company, c.search.role])
+  }, [open, found, c.search.company, c.search.role, city])
   const pick = (p: Person) => {
     const next = picked?.url === p.url ? undefined : p
     setPicked(next)
@@ -107,7 +107,7 @@ function ContactRow({ c }: { c: ContactTarget }) {
       </button>
       {open && (
         <div className="fade-in px-3.5 pb-4">
-          <PeopleList result={found} picked={picked} onPick={pick} />
+          <PeopleList result={found} picked={picked} onPick={pick} city={city} />
           <div className="mb-2 inline-flex rounded-lg bg-muted p-0.5 text-[12.5px]" role="tablist">
             {tabs.map((t) => (
               <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={`rounded-md px-3 py-1 transition-colors ${tab === t ? 'bg-card font-semibold shadow-sm' : 'text-muted-foreground'}`}>
@@ -150,7 +150,7 @@ function ContactRow({ c }: { c: ContactTarget }) {
 const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase()
 
 /** Up to six real people for this contact type. Tap one to address the note to them; the arrow opens their LinkedIn. */
-function PeopleList({ result, picked, onPick }: { result?: PeopleResult; picked?: Person; onPick: (p: Person) => void }) {
+function PeopleList({ result, picked, onPick, city }: { result?: PeopleResult; picked?: Person; onPick: (p: Person) => void; city: string }) {
   if (result && 'error' in result && result.error === 'not-configured') return null
   return (
     <div className="mb-4">
@@ -173,7 +173,8 @@ function PeopleList({ result, picked, onPick }: { result?: PeopleResult; picked?
       {result && 'people' in result && result.people.length === 0 && (
         <p className="rounded-lg bg-muted px-3 py-2.5 text-[12.5px] text-muted-foreground">No public profiles matched. Search on LinkedIn below shows everyone, including private profiles.</p>
       )}
-      {result && 'people' in result && result.people.length > 0 && (
+      {result && 'people' in result && result.people.length > 0 && (<>
+        {city && result.people.some((p) => p.near) && <p className="mb-1 text-[12px] text-muted-foreground">Closest to {city} first</p>}
         <ul className="divide-y divide-border" aria-label="People on LinkedIn">
           {result.people.map((p) => {
             const on = picked?.url === p.url
@@ -190,6 +191,12 @@ function PeopleList({ result, picked, onPick }: { result?: PeopleResult; picked?
                       <LinkedInMark className="size-3.5 shrink-0" />
                     </span>
                     {p.headline && <span className="line-clamp-2 block text-[13px] leading-snug text-muted-foreground">{p.headline}</span>}
+                    {p.place && (
+                      <span className="mt-0.5 flex items-center gap-1.5 text-[12px] text-muted-foreground">
+                        <span className="truncate">{p.place}</span>
+                        {p.near === 'city' && <span className="shrink-0 rounded-full bg-success/15 px-1.5 py-px text-[11px] font-semibold text-success">Near you</span>}
+                      </span>
+                    )}
                   </span>
                 </button>
                 <a href={p.url} target="_blank" rel="noopener noreferrer" aria-label={`View ${p.name} on LinkedIn`} className="li-view shrink-0">
@@ -199,7 +206,7 @@ function PeopleList({ result, picked, onPick }: { result?: PeopleResult; picked?
             )
           })}
         </ul>
-      )}
+      </>)}
     </div>
   )
 }

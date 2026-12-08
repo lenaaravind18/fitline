@@ -1,5 +1,5 @@
 // Real LinkedIn profiles for a contact type, found through /api/people (Serper → public Google results).
-// Only the company name and a role word are sent; nothing from the resume leaves the device.
+// Only the company name, a role word and the user's city are sent; nothing from the resume leaves the device.
 
 export interface Person {
   name: string
@@ -8,6 +8,10 @@ export interface Person {
   snippet: string
   /** LinkedIn profile picture, when Google has one. */
   photo?: string
+  /** Where LinkedIn says they are, e.g. "Chennai, Tamil Nadu". */
+  place?: string
+  /** In the user's city, or elsewhere in their state. */
+  near?: 'city' | 'state'
 }
 
 export type PeopleResult = { people: Person[] } | { error: 'not-configured' | 'limit' | 'failed' }
@@ -16,9 +20,9 @@ const DEPLOYED = 'https://fitline-nu.vercel.app'
 // The web app calls its own /api. The Android app and the local dev server have no /api, so they use the live one.
 const API = location.protocol.startsWith('http') && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? '' : DEPLOYED
 
-// v2: results now carry profile photos.
-try { localStorage.removeItem('fitline.people.v1') } catch { /* private mode */ }
-const CACHE_KEY = 'fitline.people.v2'
+// v3: results carry photos and are ordered nearest to the user first.
+try { localStorage.removeItem('fitline.people.v1'); localStorage.removeItem('fitline.people.v2') } catch { /* private mode */ }
+const CACHE_KEY = 'fitline.people.v3'
 const WEEK = 7 * 24 * 3600 * 1000
 
 type Cache = Record<string, { at: number; people: Person[] }>
@@ -26,13 +30,13 @@ const readCache = (): Cache => {
   try { return JSON.parse(localStorage.getItem(CACHE_KEY) || '{}') } catch { return {} }
 }
 
-export async function findPeople(company: string, role: string): Promise<PeopleResult> {
-  const id = `${company}|${role}`.toLowerCase()
+export async function findPeople(company: string, role: string, city = ''): Promise<PeopleResult> {
+  const id = `${company}|${role}|${city}`.toLowerCase()
   const cache = readCache()
   const hit = cache[id]
   if (hit && Date.now() - hit.at < WEEK) return { people: hit.people }
   try {
-    const r = await fetch(`${API}/api/people?company=${encodeURIComponent(company)}&role=${encodeURIComponent(role)}`)
+    const r = await fetch(`${API}/api/people?company=${encodeURIComponent(company)}&role=${encodeURIComponent(role)}${city ? `&city=${encodeURIComponent(city)}` : ''}`)
     if (r.status === 503) return { error: 'not-configured' }
     if (r.status === 429) return { error: 'limit' }
     if (!r.ok) return { error: 'failed' }
@@ -48,3 +52,6 @@ export async function findPeople(company: string, role: string): Promise<PeopleR
 }
 
 export const firstNameOf = (name: string) => name.replace(/^(dr|mr|mrs|ms)\.?\s+/i, '').split(/\s+/)[0] || name
+
+/** Just the city from a profile location: "Chennai, Tamil Nadu" -> "Chennai". */
+export const cityOf = (location?: string) => (location || '').split(/[,·]/)[0].trim().slice(0, 40)

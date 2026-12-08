@@ -5,7 +5,7 @@ Stack: Vite, React 19, TypeScript, Tailwind 4, HashRouter, Fluent UI icons. Must
 
 ## Rules
 - Never commit `.env.local`, `.vercel`, keystores (`*.jks`, `*.keystore`, `keystore.properties`).
-- Resume stays on the device; only company and role words go to `/api/people`.
+- Resume stays on the device; only company and role words, plus the city from the profile (for nearest-first contacts), go to `/api/people`.
 - Keep the `fitline.*` localStorage keys.
 - Deploy: `npx vercel deploy --prod -y` (the folder is linked to the Vercel project through `.vercel/`; if that folder is missing, run `npx vercel link` and pick "fitline").
 - Commit and deploy after each round of changes.
