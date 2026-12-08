@@ -22,9 +22,24 @@ export function Start() {
   const [at, setAt] = useState(0)
   const go = (i: number) => track.current?.scrollTo({ left: i * track.current.clientWidth, behavior: 'smooth' })
   const last = at === SLIDES.length - 1
+  // On wide screens the slides run beside the buttons, so there's nothing to step through.
+  const wide = () => window.matchMedia('(min-width: 1024px)').matches
   return (
     <AuthShell>
-      <div className="flex h-14 items-center justify-between">
+      <div className="hidden lg:block">
+        <h1 className="text-[40px] leading-[1.08] font-bold tracking-[-0.035em] text-balance">Find the jobs that fit you</h1>
+        <p className="mt-3 max-w-[38ch] text-[16px] leading-relaxed text-muted-foreground">Upload your resume once. Fitwise scores every open role for you, shows the skills you match, and finds the people to talk to.</p>
+        <ul className="mt-7 space-y-3">
+          {SLIDES.map((s) => (
+            <li key={s.title} className="flex items-center gap-3 text-[15px] font-medium">
+              <span className="grid size-6 shrink-0 place-items-center rounded-full bg-primary-soft text-primary"><Check className="size-3.5" /></span>
+              {s.title}
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div className="flex h-14 items-center justify-between lg:hidden">
         <Brand size={30} />
         {!last && <button type="button" onClick={() => go(SLIDES.length - 1)} className="h-11 rounded-full px-3 text-[15px] font-semibold text-muted-foreground active:bg-muted">Skip</button>}
       </div>
@@ -32,7 +47,7 @@ export function Start() {
       <div
         ref={track}
         onScroll={(e) => setAt(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}
-        className="no-scrollbar -mx-5 flex flex-1 snap-x snap-mandatory overflow-x-auto"
+        className="no-scrollbar -mx-5 flex flex-1 snap-x lg:hidden snap-mandatory overflow-x-auto"
         aria-roledescription="carousel"
       >
         {SLIDES.map((s, i) => (
@@ -44,15 +59,16 @@ export function Start() {
         ))}
       </div>
 
-      <div className="mt-5 flex justify-center gap-1.5" role="tablist" aria-label="Intro slides">
+      <div className="mt-5 flex justify-center gap-1.5 lg:hidden" role="tablist" aria-label="Intro slides">
         {SLIDES.map((s, i) => (
           <button key={s.title} type="button" role="tab" aria-selected={at === i} aria-label={s.title} onClick={() => go(i)} className={`h-2 rounded-full transition-all duration-300 ${at === i ? 'w-6 bg-primary' : 'w-2 bg-line-strong'}`} />
         ))}
       </div>
 
-      <div className="mt-6 space-y-2.5">
-        <button type="button" className="btn btn-primary !h-[52px] w-full !rounded-2xl !text-[16px]" onClick={() => (last ? nav('/signup') : go(at + 1))}>
-          {last ? 'Get started' : 'Next'}
+      <div className="mt-6 space-y-2.5 lg:mt-9">
+        <button type="button" className="btn btn-primary !h-[52px] w-full !rounded-2xl !text-[16px]" onClick={() => (last || wide() ? nav('/signup') : go(at + 1))}>
+          <span className="lg:hidden">{last ? 'Get started' : 'Next'}</span>
+          <span className="hidden lg:inline">Get started</span>
         </button>
         <button type="button" className="btn btn-outline !h-[52px] w-full !rounded-2xl !text-[16px]" onClick={() => nav('/login')}>
           {account ? `Log in as ${account.name.split(' ')[0]}` : 'Log in'}
@@ -98,7 +114,7 @@ export function SignUp() {
   }
   return (
     <AuthShell back>
-      <form onSubmit={submit} noValidate className="flex flex-1 flex-col">
+      <form onSubmit={submit} noValidate className="flex flex-1 flex-col lg:flex-none">
         <h1 className="mt-2 text-[28px] leading-tight font-bold tracking-[-0.03em]">Create your account</h1>
         <p className="mt-1.5 text-[15px] text-muted-foreground">Next, add your resume and we'll find roles that fit.</p>
         <div className="mt-7 space-y-4">
@@ -113,7 +129,7 @@ export function SignUp() {
           </AuthField>
         </div>
         <DeviceNote />
-        <div className="mt-auto pt-6">
+        <div className="mt-auto pt-6 lg:mt-2">
           <button type="submit" className="btn btn-primary !h-[52px] w-full !rounded-2xl !text-[16px]" disabled={busy}>Create account</button>
           <p className="mt-4 text-center text-[14px] text-muted-foreground">Already have an account? <Link to="/login" replace className="font-semibold text-primary">Log in</Link></p>
         </div>
@@ -149,7 +165,7 @@ export function LogIn() {
   }
   return (
     <AuthShell back={!account}>
-      <form onSubmit={submit} noValidate className="flex flex-1 flex-col">
+      <form onSubmit={submit} noValidate className="flex flex-1 flex-col lg:flex-none">
         {account && <Avatar name={account.name} size={64} className="mt-4" />}
         <h1 className="mt-4 text-[28px] leading-tight font-bold tracking-[-0.03em]">{account ? `Welcome back, ${account.name.split(' ')[0]}` : 'Log in'}</h1>
         <p className="mt-1.5 text-[15px] text-muted-foreground">{account ? 'Enter your password to see your matches.' : 'Use the email and password you signed up with.'}</p>
@@ -164,7 +180,7 @@ export function LogIn() {
         {error === 'no-account' && (
           <p className="mt-3 text-[14px] text-muted-foreground">New here? <Link to="/signup" replace className="font-semibold text-primary">Create an account</Link></p>
         )}
-        <div className="mt-auto pt-6">
+        <div className="mt-auto pt-6 lg:mt-2">
           <button type="submit" className="btn btn-primary !h-[52px] w-full !rounded-2xl !text-[16px]" disabled={busy}>Log in</button>
           <div className="mt-4 flex items-center justify-between text-[14px]">
             {account ? <button type="button" onClick={startOver} className="font-medium text-muted-foreground">Forgot password? Start over</button> : <span />}
@@ -181,8 +197,9 @@ export function LogIn() {
 function AuthShell({ children, back = false }: { children: ReactNode; back?: boolean }) {
   const nav = useNavigate()
   return (
-    <div className="min-h-dvh bg-card">
-      <main className="mx-auto flex min-h-dvh max-w-[440px] flex-col px-5 pt-[calc(8px+var(--sat))] pb-[calc(20px+var(--sab))] md:pt-12">
+    <div className="min-h-dvh bg-card lg:grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-4 lg:p-4">
+      <Showcase />
+      <main className="mx-auto flex min-h-dvh w-full max-w-[440px] flex-col px-5 pt-[calc(8px+var(--sat))] pb-[calc(20px+var(--sab))] md:pt-12 lg:min-h-[calc(100dvh-2rem)] lg:justify-center lg:py-10">
         {back && (
           <div className="-ml-2 flex h-12 items-center">
             <button type="button" onClick={() => nav(-1)} aria-label="Back" className="grid size-11 place-items-center rounded-full active:bg-muted"><ArrowLeft className="size-[22px]" /></button>
@@ -191,6 +208,48 @@ function AuthShell({ children, back = false }: { children: ReactNode; back?: boo
         {children}
       </main>
     </div>
+  )
+}
+
+/** Wide screens only: the intro slides on a panel beside the form, turning every few seconds. */
+function Showcase() {
+  const [at, setAt] = useState(0)
+  const [paused, setPaused] = useState(false)
+  useEffect(() => {
+    if (paused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const t = setInterval(() => setAt((n) => (n + 1) % SLIDES.length), 5000)
+    return () => clearInterval(t)
+  }, [paused])
+  return (
+    <aside
+      className="auth-art sticky top-4 hidden h-[calc(100dvh-2rem)] min-h-[560px] flex-col overflow-hidden rounded-[32px] p-10 lg:flex"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      aria-roledescription="carousel"
+      aria-label="What Fitwise does"
+    >
+      <Brand size={30} />
+      <div className="relative flex-1">
+        {SLIDES.map((s, i) => (
+          <div key={s.title} className={`absolute inset-0 grid place-items-center transition-[opacity,transform] duration-700 ease-out motion-reduce:transition-none ${i === at ? 'opacity-100' : 'pointer-events-none translate-y-3 opacity-0'}`} aria-hidden={i !== at}>
+            <div className="grid w-full max-w-[420px] scale-[1.3] place-items-center">{s.art}</div>
+          </div>
+        ))}
+      </div>
+      <div className="relative min-h-[118px]">
+        {SLIDES.map((s, i) => (
+          <div key={s.title} className={`absolute inset-x-0 top-0 transition-opacity duration-500 motion-reduce:transition-none ${i === at ? 'opacity-100' : 'opacity-0'}`} aria-hidden={i !== at}>
+            <h2 className="text-[28px] leading-[1.12] font-bold tracking-[-0.03em]">{s.title}</h2>
+            <p className="mt-2 max-w-[46ch] text-[16px] leading-relaxed text-muted-foreground">{s.body}</p>
+          </div>
+        ))}
+      </div>
+      <div className="mt-4 flex gap-1.5" role="tablist" aria-label="Intro slides">
+        {SLIDES.map((s, i) => (
+          <button key={s.title} type="button" role="tab" aria-selected={at === i} aria-label={s.title} onClick={() => setAt(i)} className={`h-2 rounded-full transition-all duration-300 ${at === i ? 'w-6 bg-primary' : 'w-2 bg-line-strong hover:bg-muted-foreground'}`} />
+        ))}
+      </div>
+    </aside>
   )
 }
 
