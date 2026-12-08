@@ -1,11 +1,11 @@
 name: Android app
 
 # Builds an installable Fitwise APK on GitHub's free runners: no Android Studio needed locally.
-# Run it from the Actions tab ("Run workflow") or by pushing to main.
+# Run it from the Actions tab ("Run workflow") or by pushing to master.
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, master]
 
 permissions:
   contents: write
