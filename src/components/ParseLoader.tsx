@@ -1,4 +1,4 @@
-import { Check } from './icons'
+import { CircleCheckFilled } from './icons'
 import { useEffect, useRef, useState } from 'react'
 import { onTrack } from '../lib/match'
 import type { Profile } from '../lib/parse'
@@ -53,7 +53,7 @@ function Progress({ title, sub, pct, stages, stage, details, left }: { title: st
             <li key={label} className={`flex items-start gap-2.5 text-[13px] transition-colors duration-300 ${done ? 'text-soft' : active ? 'font-medium text-foreground' : 'text-faint'}`}>
               <span className="mt-px grid size-4 shrink-0 place-items-center" aria-hidden="true">
                 {done ? (
-                  <Check className="size-3.5 text-success" />
+                  <CircleCheckFilled className="size-4 text-success" />
                 ) : active ? (
                   <span className="size-3.5 animate-spin rounded-full border-[1.5px] border-[var(--faint)] border-t-primary" />
                 ) : (

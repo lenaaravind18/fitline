@@ -19,6 +19,7 @@ export {
   Checkmark20Regular as Check,
   Checkmark20Filled as CheckBold,
   CheckmarkCircle20Regular as CircleCheck,
+  CheckmarkCircle20Filled as CircleCheckFilled,
   ChevronDown20Regular as ChevronDown,
   ChevronLeft20Regular as ChevronLeft,
   ChevronRight20Regular as ChevronRight,
