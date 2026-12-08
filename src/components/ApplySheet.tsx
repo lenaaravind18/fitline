@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { coverLetter, detailsFrom, embedUrl, saveAnswer, useAnswers, type Answers } from '../lib/apply'
+import { QUICK_QUESTIONS, draftAnswer } from '../lib/answers'
 import { htmlToText, type Job } from '../lib/jobs'
 import type { Fit } from '../lib/match'
 import type { Profile } from '../lib/parse'
@@ -68,6 +69,71 @@ function Section({ title, hint, children }: { title: string; hint?: string; chil
   )
 }
 
+/** Paste a question from the form (or tap a common one) and get a drafted answer to edit and copy. */
+function AskQuestion({ job, fit, profile, answers }: { job: Job; fit: Fit; profile: Profile; answers: Answers }) {
+  const [q, setQ] = useState('')
+  const [draft, setDraft] = useState('')
+  const ask = (question: string) => {
+    setQ(question)
+    setDraft(question.trim() ? draftAnswer(question, { profile, job, fit, answers }) : '')
+  }
+  const words = draft.split(/\s+/).filter(Boolean).length
+  return (
+    <Section title="Answer a question" hint="Paste a question from their form. We draft an answer from your resume and this job. Fill in the [brackets] with your real details.">
+      <textarea className="input text-[13px]" rows={2} value={q} onChange={(e) => setQ(e.target.value)} placeholder="e.g. In 100 words or less, describe a design decision where you had to align stakeholders" aria-label="Question from the form" />
+      <button type="button" className="btn btn-primary mt-2 !h-10 w-full" disabled={!q.trim()} onClick={() => ask(q)}>Draft an answer</button>
+      <div className="no-scrollbar -mx-4 mt-3 flex gap-1.5 overflow-x-auto px-4">
+        {QUICK_QUESTIONS.map((x) => (
+          <button key={x} type="button" onClick={() => ask(x)} className="shrink-0 rounded-full bg-muted px-3 py-1.5 text-[12px] font-medium text-soft hover:bg-muted-hover">{x.replace(/\?$/, '').replace(/^(Describe a time you|What is a|What are your|When are you|Are you)\s*/i, '').replace(/\. What was the outcome$/, '')}</button>
+        ))}
+      </div>
+      {draft && (
+        <div className="fade-in mt-3">
+          <textarea className="input text-[13px] leading-relaxed" rows={7} value={draft} onChange={(e) => setDraft(e.target.value)} aria-label="Drafted answer" />
+          <div className="mt-1.5 flex items-center justify-between">
+            <span className="text-[11.5px] text-muted-foreground">{words} words{/\[/.test(draft) ? ' · fill in the [brackets]' : ''}</span>
+            <span className="flex items-center gap-1"><span className="text-[12px] text-muted-foreground">Copy</span><CopyIcon text={draft} label="answer" /></span>
+          </div>
+        </div>
+      )}
+    </Section>
+  )
+}
+
+const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
+const letterName = (profile: Profile, job: Job) => `${profile.name || 'Cover letter'} - Cover letter - ${job.company}`.replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').slice(0, 90)
+/** The letter as a simple page: your name on top, the date, then the letter. Same markup for Word and PDF. */
+function letterHtml(letter: string, profile: Profile) {
+  const d = detailsFrom(profile)
+  const contact = [d.email, d.phone, d.location].filter(Boolean).map(esc).join(' &nbsp;·&nbsp; ')
+  const date = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })
+  const paras = letter.split(/\n\s*\n/).map((p) => `<p style="margin:0 0 12pt;line-height:1.5">${esc(p).replace(/\n/g, '<br>')}</p>`).join('')
+  return `<article style="font-family:Lato,Calibri,Arial,sans-serif;font-size:11pt;color:#1a1a1a;max-width:170mm">
+<p style="margin:0;font-size:20pt;font-weight:700;letter-spacing:-.3pt">${esc(profile.name || '')}</p>
+<p style="margin:2pt 0 0;color:#555;font-size:10pt">${contact}</p>
+<hr style="border:0;border-top:1px solid #ddd;margin:14pt 0">
+<p style="margin:0 0 16pt;color:#555">${date}</p>${paras}</article>`
+}
+function downloadLetterWord(letter: string, profile: Profile, job: Job) {
+  const name = letterName(profile, job)
+  const doc = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>${esc(name)}</title><style>@page Section1{size:595.3pt 841.9pt;margin:56pt 60pt} div.Section1{page:Section1}</style></head><body><div class="Section1">${letterHtml(letter, profile)}</div></body></html>`
+  const url = URL.createObjectURL(new Blob(['﻿', doc], { type: 'application/msword' }))
+  const a = document.createElement('a')
+  a.href = url; a.download = `${name}.doc`; document.body.appendChild(a); a.click(); a.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 2000)
+}
+/** Prints just the letter (the print styles show only #print-resume); "Save as PDF" in the print dialog. */
+function printLetter(letter: string, profile: Profile, job: Job) {
+  const box = document.createElement('div')
+  box.id = 'print-resume'
+  box.innerHTML = `<div style="padding-top:18mm">${letterHtml(letter, profile)}</div>`
+  document.body.appendChild(box)
+  const prev = document.title
+  document.title = letterName(profile, job) // browsers use the title as the PDF file name
+  window.print()
+  setTimeout(() => { document.title = prev; box.remove() }, 500)
+}
+
 function Kit({ job, fit, profile, onResume }: { job: Job; fit: Fit; profile: Profile; onResume: () => void }) {
   const d = useMemo(() => detailsFrom(profile), [profile])
   const answers = useAnswers()
@@ -99,6 +165,7 @@ function Kit({ job, fit, profile, onResume }: { job: Job; fit: Fit; profile: Pro
           <Field label="Education" value={d.college} />
         </ul>
       </Section>
+      <AskQuestion job={job} fit={fit} profile={profile} answers={answers} />
       <Section title="Common questions" hint="Type these once. They're saved on this device for every application.">
         <div className="space-y-2.5">
           {ANSWER_FIELDS.map(([k, label, ph]) => (
@@ -116,7 +183,11 @@ function Kit({ job, fit, profile, onResume }: { job: Job; fit: Fit; profile: Pro
         <textarea className="input text-[13px] leading-relaxed" rows={12} value={letter} onChange={(e) => setLetter(e.target.value)} aria-label="Cover letter" />
         <div className="mt-2 flex justify-between gap-2">
           <span className="text-[11.5px] text-muted-foreground">{letter.split(/\s+/).filter(Boolean).length} words</span>
-          <button type="button" className="btn btn-outline btn-sm" onClick={() => copyText(letter)}><Copy className="size-4" />Copy letter</button>
+          <button type="button" className="btn btn-outline btn-sm" onClick={() => copyText(letter)}><Copy className="size-4" />Copy</button>
+        </div>
+        <div className="mt-2 grid grid-cols-2 gap-2">
+          <button type="button" className="btn btn-outline !h-10" onClick={() => downloadLetterWord(letter, profile, job)}><FileTypeIcon type="docx" size={18} />Word</button>
+          <button type="button" className="btn btn-primary !h-10" onClick={() => printLetter(letter, profile, job)}><FileTypeIcon type="pdf" size={18} />Save as PDF</button>
         </div>
       </Section>
     </div>
