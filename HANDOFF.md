@@ -47,5 +47,7 @@ Stack: Vite, React 19, TypeScript, Tailwind 4, HashRouter, Fluent UI icons. Must
   `orb-shader.ts`, styles `.kais-*`) floats above the headline and thinks while the resume is read. Review and matching use one centred column with an Upload > Check > Matches stepper.
 
 ## Next steps
-1. Look at it on a real phone (cards, sticky filter row, side menu, safe areas).
-2. There is no git remote yet, so the GitHub APK workflow has never run: push to GitHub, then Actions > Android app.
+1. Fixed APK signing key, stored as a GitHub secret (never committed), so new APKs install over old ones without uninstalling.
+2. Keys above (none are set in Vercel yet): SERPER for real contacts, GEMINI for free-form Scout answers, Adzuna/Jooble for big IT firms.
+3. Check dark mode on a real Android phone (bars and icons); light mode is confirmed.
+4. Move CI to actions/checkout@v5, setup-node@v5, setup-java@v5 (v4 runs on deprecated Node 20).
