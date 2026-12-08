@@ -1,7 +1,9 @@
 import { useRef, useState } from 'react'
 import { COVERS, TINTS, photoFromFile, setAvatar, setCover, setPhoto, useAvatar, useCover, usePhoto } from '../lib/avatars'
 import { Check } from './icons'
+import { LinkedInButton, LinkedInLogo } from './LinkedInButton'
 import { Sheet } from './Sheet'
+import { useLinkedInEnabled, useLinkedInMessage } from '../lib/linkedin'
 import { Avatar, Monogram } from './ui'
 
 /** Photo, monogram colour and cover, in one bottom sheet. Everything saves on tap and stays on this device. */
@@ -11,6 +13,8 @@ export function AvatarPicker({ name, onClose }: { name: string; onClose: () => v
   const photo = usePhoto()
   const file = useRef<HTMLInputElement>(null)
   const [error, setError] = useState('')
+  const liOn = useLinkedInEnabled()
+  const liMsg = useLinkedInMessage()
 
   const onFile = async (f?: File) => {
     if (!f) return
@@ -32,14 +36,24 @@ export function AvatarPicker({ name, onClose }: { name: string; onClose: () => v
           </div>
           {error && <p className="mt-2 text-[13px] text-destructive" role="alert">{error}</p>}
           <p className="mt-2 text-[12px] text-muted-foreground">Your photo stays on this device.</p>
-          {/* LinkedIn doesn't hand photos to other sites, so: open your profile, save the photo, choose it here. */}
+          {liMsg && <p className="mt-3 text-[13px] font-medium text-success" role="status">{liMsg}</p>}
           <div className="mt-4 w-full rounded-2xl bg-muted/70 p-3.5 text-[13px] leading-snug">
             <p className="font-semibold">Use your LinkedIn photo</p>
-            <p className="mt-0.5 text-muted-foreground">Open your profile, click your photo and save it, then choose it with {photo ? 'Change photo' : 'Add photo'}.</p>
-            <a href="https://www.linkedin.com/in/me/" target="_blank" rel="noopener noreferrer" className="mt-2.5 inline-flex h-9 items-center gap-2 rounded-full bg-[#0a66c2] px-3.5 text-[13px] font-semibold text-white hover:bg-[#004182]">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>
-              Open my LinkedIn profile
-            </a>
+            {liOn ? (
+              <>
+                <p className="mt-0.5 text-muted-foreground">Sign in with LinkedIn and we’ll bring in your photo. It stays on this device.</p>
+                <LinkedInButton intent="photo" className="mt-2.5 h-9 px-3.5 text-[13px]">Get my LinkedIn photo</LinkedInButton>
+              </>
+            ) : (
+              <>
+                {/* Until LinkedIn sign-in is set up: open your profile, save the photo, choose it here. */}
+                <p className="mt-0.5 text-muted-foreground">Open your profile, click your photo and save it, then choose it with {photo ? 'Change photo' : 'Add photo'}.</p>
+                <a href="https://www.linkedin.com/in/me/" target="_blank" rel="noopener noreferrer" className="mt-2.5 inline-flex h-9 items-center gap-2 rounded-full bg-[#0a66c2] px-3.5 text-[13px] font-semibold text-white hover:bg-[#004182]">
+                  <LinkedInLogo size={16} />
+                  Open my LinkedIn profile
+                </a>
+              </>
+            )}
           </div>
         </div>
 

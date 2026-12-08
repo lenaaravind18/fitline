@@ -2,7 +2,7 @@
 // No server sees it. Logging out locks the app behind the log-in screen; your data stays on the device.
 import { useSyncExternalStore } from 'react'
 
-export interface Account { name: string; email: string; salt: string; hash: string; createdAt: string }
+export interface Account { name: string; email: string; salt: string; hash: string; createdAt: string; via?: 'linkedin' }
 
 const ACCOUNT = 'fitline.account'
 const SESSION = 'fitline.session'
@@ -50,6 +50,28 @@ export async function logIn(email: string, password: string): Promise<'ok' | 'no
   localStorage.setItem(SESSION, '1')
   emit()
   return 'ok'
+}
+
+/**
+ * Log in with the name and email LinkedIn confirmed.
+ * Same email as this device's account: signed in. No account yet: one is made (LinkedIn is its way in,
+ * with a random password nobody knows). A different account on this device is never replaced.
+ */
+export async function logInWithLinkedIn(name: string, email: string): Promise<'ok' | 'new' | 'other-account' | 'no-email'> {
+  if (!validEmail(email)) return 'no-email'
+  const { account } = getAccount()
+  if (account && account.email !== normEmail(email)) return 'other-account'
+  if (account) {
+    localStorage.setItem(ACCOUNT, JSON.stringify({ ...account, via: 'linkedin' }))
+    localStorage.setItem(SESSION, '1')
+    emit()
+    return 'ok'
+  }
+  await signUp(name || email.split('@')[0], email, hex(crypto.getRandomValues(new Uint8Array(24)).buffer))
+  const made = getAccount().account
+  if (made) localStorage.setItem(ACCOUNT, JSON.stringify({ ...made, via: 'linkedin' }))
+  emit()
+  return 'new'
 }
 
 export function logOut() {

@@ -4,6 +4,8 @@ import { ArrowLeft, Check, CheckBold, Eye, EyeOff, Lock, X } from '../components
 import { Avatar, Brand, CompanyLogo, FitRing, Monogram } from '../components/ui'
 import { deleteAccount, logIn, normEmail, signUp, useAccount, validEmail } from '../lib/account'
 import { useStore } from '../lib/store'
+import { useLinkedInEnabled, useLinkedInMessage } from '../lib/linkedin'
+import { LinkedInButton } from '../components/LinkedInButton'
 
 /** Lets someone use the app without an account, for this browser session. */
 export const GUEST = 'fitline.guest'
@@ -24,6 +26,8 @@ export function Start() {
   const last = at === SLIDES.length - 1
   // On wide screens the slides run beside the buttons, so there's nothing to step through.
   const wide = () => window.matchMedia('(min-width: 1024px)').matches
+  const liOn = useLinkedInEnabled()
+  const liMsg = useLinkedInMessage()
   return (
     <AuthShell>
       <div className="hidden lg:block">
@@ -73,6 +77,8 @@ export function Start() {
         <button type="button" className="btn btn-outline !h-[52px] w-full !rounded-2xl !text-[16px]" onClick={() => nav('/login')}>
           {account ? `Log in as ${account.name.split(' ')[0]}` : 'Log in'}
         </button>
+        {liOn && <LinkedInButton className="!h-[52px] w-full !rounded-2xl !text-[16px]">Continue with LinkedIn</LinkedInButton>}
+        {liMsg && <LinkedInNote text={liMsg} />}
         <button type="button" className="h-11 w-full text-[14px] font-medium text-muted-foreground" onClick={() => { sessionStorage.setItem(GUEST, '1'); nav('/welcome') }}>
           Try it without an account
         </button>
@@ -117,7 +123,8 @@ export function SignUp() {
       <form onSubmit={submit} noValidate className="flex flex-1 flex-col lg:flex-none">
         <h1 className="mt-2 text-[28px] leading-tight font-bold tracking-[-0.03em]">Create your account</h1>
         <p className="mt-1.5 text-[15px] text-muted-foreground">Next, add your resume and we'll find roles that fit.</p>
-        <div className="mt-7 space-y-4">
+        <LinkedInFirst label="Sign up with LinkedIn" />
+        <div className="mt-6 space-y-4">
           <AuthField label="Full name" id="su-name" error={tried ? errs.name : ''}>
             <input id="su-name" className="input" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Ananya Rao" />
           </AuthField>
@@ -169,7 +176,8 @@ export function LogIn() {
         {account && <Avatar name={account.name} size={64} className="mt-4" />}
         <h1 className="mt-4 text-[28px] leading-tight font-bold tracking-[-0.03em]">{account ? `Welcome back, ${account.name.split(' ')[0]}` : 'Log in'}</h1>
         <p className="mt-1.5 text-[15px] text-muted-foreground">{account ? 'Enter your password to see your matches.' : 'Use the email and password you signed up with.'}</p>
-        <div className="mt-7 space-y-4">
+        <LinkedInFirst label="Log in with LinkedIn" />
+        <div className="mt-6 space-y-4">
           <AuthField label="Email" id="li-email" error={error === 'no-account' ? 'No account with this email on this device' : error === 'empty' && !validEmail(email) ? 'Enter your email' : ''}>
             <input id="li-email" className="input" type="email" inputMode="email" autoComplete="username" autoCapitalize="none" value={email} onChange={(e) => { setEmail(e.target.value); setError('') }} placeholder="you@example.com" />
           </AuthField>
@@ -252,6 +260,27 @@ const Showcase = memo(function Showcase() {
     </aside>
   )
 })
+
+/** LinkedIn's one-tap way in, above the email form, once LinkedIn keys are set up. */
+function LinkedInFirst({ label }: { label: string }) {
+  const on = useLinkedInEnabled()
+  const msg = useLinkedInMessage()
+  return (
+    <>
+      {msg && <LinkedInNote text={msg} />}
+      {on && (
+        <>
+          <LinkedInButton className="mt-6 h-[52px] w-full !rounded-2xl text-[16px]">{label}</LinkedInButton>
+          <div className="mt-5 flex items-center gap-3 text-[13px] text-muted-foreground" aria-hidden="true"><span className="h-px flex-1 bg-border" />or with email<span className="h-px flex-1 bg-border" /></div>
+        </>
+      )}
+    </>
+  )
+}
+
+function LinkedInNote({ text }: { text: string }) {
+  return <p className="mt-4 rounded-xl bg-muted/70 px-3.5 py-2.5 text-[13px] leading-snug font-medium" role="status">{text}</p>
+}
 
 function AuthField({ label, id, error, hint, children }: { label: string; id: string; error?: string; hint?: string; children: ReactNode }) {
   return (
