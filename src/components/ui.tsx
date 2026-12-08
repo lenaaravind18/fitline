@@ -214,8 +214,8 @@ function EmptyScene({ art }: { art: EmptyArt }) {
       {art === 'saved' && (
         <>
           <MiniCard tint="#635bff" className="absolute top-3 -rotate-6 opacity-60" />
-          <MiniCard tint="#2f6fe4" fit={88} className="auth-float absolute top-[46px] rotate-3" />
-          <span className="auth-float absolute top-[30px] right-6 grid size-10 place-items-center rounded-full bg-primary text-primary-foreground shadow-[0_10px_24px_-8px_var(--primary)]" style={{ animationDelay: '.4s' }}>
+          <MiniCard tint="#2f6fe4" fit={88} className="absolute top-[46px] rotate-3" />
+          <span className="absolute top-[30px] right-6 grid size-10 place-items-center rounded-full bg-primary text-primary-foreground shadow-[0_10px_24px_-8px_var(--primary)]" style={{ animationDelay: '.4s' }}>
             <svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor"><path d="M5 3.5A1.5 1.5 0 0 1 6.5 2h7A1.5 1.5 0 0 1 15 3.5v13.1a.5.5 0 0 1-.8.4L10 14l-4.2 3a.5.5 0 0 1-.8-.4z" /></svg>
           </span>
         </>
@@ -224,17 +224,17 @@ function EmptyScene({ art }: { art: EmptyArt }) {
         <>
           <span className="absolute size-[104px] rounded-full border border-primary/25" />
           <span className="absolute size-[136px] rounded-full border border-primary/12" />
-          <span className="auth-float relative grid size-16 place-items-center rounded-[22px] bg-primary text-primary-foreground shadow-[0_14px_30px_-10px_var(--primary)]">
+          <span className="relative grid size-16 place-items-center rounded-[22px] bg-primary text-primary-foreground shadow-[0_14px_30px_-10px_var(--primary)]">
             <svg viewBox="0 0 20 20" width="30" height="30" fill="currentColor"><path d="M10 2a5 5 0 0 0-5 5v2.8L3.6 13a.6.6 0 0 0 .55.85h11.7a.6.6 0 0 0 .55-.85L15 9.8V7a5 5 0 0 0-5-5m-2 13a2 2 0 1 0 4 0z" /></svg>
           </span>
-          <span className="auth-float absolute top-4 right-7 rounded-full bg-card px-2.5 py-1 text-[11px] font-bold text-success shadow-[0_8px_20px_-8px_rgb(0_0_0/.5)]" style={{ animationDelay: '.5s' }}>92% fit</span>
+          <span className="absolute top-4 right-7 rounded-full bg-card px-2.5 py-1 text-[11px] font-bold text-success shadow-[0_8px_20px_-8px_rgb(0_0_0/.5)]" style={{ animationDelay: '.5s' }}>92% fit</span>
         </>
       )}
       {art === 'search' && (
         <>
           <MiniCard tint="var(--muted)" className="absolute top-4 opacity-50" />
           <MiniCard tint="var(--muted)" className="absolute top-[58px] opacity-30" />
-          <span className="auth-float absolute right-8 bottom-4 grid size-14 place-items-center rounded-full bg-card text-primary shadow-[0_14px_30px_-10px_rgb(0_0_0/.55)] ring-1 ring-border">
+          <span className="absolute right-8 bottom-4 grid size-14 place-items-center rounded-full bg-card text-primary shadow-[0_14px_30px_-10px_rgb(0_0_0/.55)] ring-1 ring-border">
             <svg viewBox="0 0 20 20" width="26" height="26" fill="currentColor"><path d="M8.5 3a5.5 5.5 0 0 1 4.38 8.83l4.15 4.15a.75.75 0 0 1-1.06 1.06l-4.15-4.15A5.5 5.5 0 1 1 8.5 3m0 1.5a4 4 0 1 0 0 8 4 4 0 0 0 0-8" /></svg>
           </span>
         </>
@@ -243,7 +243,7 @@ function EmptyScene({ art }: { art: EmptyArt }) {
         <>
           <MiniCard tint="#16c89e" fit={91} className="absolute top-5 -rotate-2" />
           <MiniCard tint="#f0b429" fit={78} className="absolute top-[66px] rotate-2 opacity-70" />
-          <svg className="auth-float absolute right-10 bottom-3 drop-shadow-[0_6px_10px_rgb(0_0_0/.4)]" viewBox="0 0 24 24" width="30" height="30"><path d="M5 3l14 7-6 1.6L10.5 18z" fill="var(--foreground)" stroke="var(--card)" strokeWidth="1.5" strokeLinejoin="round" /></svg>
+          <svg className="absolute right-10 bottom-3 drop-shadow-[0_6px_10px_rgb(0_0_0/.4)]" viewBox="0 0 24 24" width="30" height="30"><path d="M5 3l14 7-6 1.6L10.5 18z" fill="var(--foreground)" stroke="var(--card)" strokeWidth="1.5" strokeLinejoin="round" /></svg>
         </>
       )}
     </div>
