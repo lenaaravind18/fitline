@@ -12,12 +12,12 @@
 import { randomBytes } from 'node:crypto'
 
 // LinkedIn only returns to addresses listed in the LinkedIn app, so the way back is picked from these.
-const SITES = ['nxtrole.vercel.app', 'fitline-nu.vercel.app']
+const SITES = ['nxtrole-app.vercel.app', 'fitline-nu.vercel.app']
 const redirectFor = (req) => {
   const host = String(req.headers['x-forwarded-host'] || req.headers.host || '')
   return `https://${SITES.includes(host) ? host : SITES[1]}/api/linkedin`
 }
-const ALLOWED = [/^https:\/\/(nxtrole|fitline-nu)\.vercel\.app$/, /^https:\/\/fitline-[\w-]+-lena-aravinds-projects\.vercel\.app$/, /^https?:\/\/localhost(:\d+)?$/, /^capacitor:\/\/localhost$/]
+const ALLOWED = [/^https:\/\/(nxtrole-app|fitline-nu)\.vercel\.app$/, /^https:\/\/fitline-[\w-]+-lena-aravinds-projects\.vercel\.app$/, /^https?:\/\/localhost(:\d+)?$/, /^capacitor:\/\/localhost$/]
 
 const cookie = (name, value, maxAge) => `${name}=${value}; Path=/api/linkedin; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`
 const readCookie = (req, name) => (String(req.headers.cookie || '').split(/;\s*/).find((c) => c.startsWith(name + '=')) || '').slice(name.length + 1)

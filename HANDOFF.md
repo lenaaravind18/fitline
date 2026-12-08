@@ -28,7 +28,7 @@ Stack: Vite, React 19, TypeScript, Tailwind 4, HashRouter, Fluent UI icons. Must
 - `SERPER_API_KEY` in Vercel (Settings > Environment Variables) for real LinkedIn contacts.
 - Optional `GEMINI_API_KEY` (free, aistudio.google.com) so Scout can answer free-form questions.
 - Optional Adzuna or Jooble key for TCS, Wipro, Virtusa, Deloitte, EY, KPMG.
-- `LINKEDIN_CLIENT_ID` + `LINKEDIN_CLIENT_SECRET` in Vercel for Log in with LinkedIn (`api/linkedin.js`, `src/lib/linkedin.ts`, `logInWithLinkedIn` in `src/lib/account.ts`). LinkedIn app "nxtrole" needs the product "Sign In with LinkedIn using OpenID Connect" and both redirect URLs: https://nxtrole.vercel.app/api/linkedin and https://fitline-nu.vercel.app/api/linkedin. Until the keys are set the LinkedIn buttons stay hidden.
+- `LINKEDIN_CLIENT_ID` + `LINKEDIN_CLIENT_SECRET` in Vercel for Log in with LinkedIn (`api/linkedin.js`, `src/lib/linkedin.ts`, `logInWithLinkedIn` in `src/lib/account.ts`). LinkedIn app "nxtrole" needs the product "Sign In with LinkedIn using OpenID Connect" and both redirect URLs: https://nxtrole-app.vercel.app/api/linkedin and https://fitline-nu.vercel.app/api/linkedin. Until the keys are set the LinkedIn buttons stay hidden.
 
 ## Auto-update
 - Every build writes `dist/version.json` (`vite.config.ts`); `src/lib/update.ts` checks it every 5 min and on return to the screen,
