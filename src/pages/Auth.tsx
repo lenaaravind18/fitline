@@ -190,8 +190,8 @@ export function LogIn() {
         )}
         <div className="mt-auto pt-6 lg:mt-2">
           <button type="submit" className="btn btn-primary !h-[52px] w-full !rounded-2xl !text-[16px]" disabled={busy}>Log in</button>
-          <div className="mt-4 flex items-center justify-between text-[14px]">
-            {account ? <button type="button" onClick={startOver} className="font-medium text-muted-foreground">Forgot password? Start over</button> : <span />}
+          <div className="mt-4 flex flex-col items-center gap-2 text-center text-[14px]">
+            {account && <button type="button" onClick={startOver} className="font-medium text-muted-foreground">Forgot password? Start over</button>}
             {!account && <p className="text-muted-foreground">New to nxtrole? <Link to="/signup" replace className="font-semibold text-primary">Sign up</Link></p>}
           </div>
         </div>
