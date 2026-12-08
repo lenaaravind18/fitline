@@ -1,7 +1,7 @@
 import { ArrowRight, FileText, Lock, ShieldCheck, X } from '../components/icons'
-import { useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { PARSE_STAGES, ParseLoader, STAGE_MS } from '../components/ParseLoader'
+import { MatchLoader, PARSE_STAGES, ParseLoader, STAGE_MS } from '../components/ParseLoader'
 import { ProfileEditor } from '../components/ProfileEditor'
 import { Logo } from '../components/ui'
 import { fileToText, parseResume, type Profile } from '../lib/parse'
@@ -36,7 +36,7 @@ const STEPS: [string, string][] = [
 export function Welcome() {
   const { setProfile, jobs, profile } = useStore()
   const nav = useNavigate()
-  const [step, setStep] = useState<'drop' | 'reading' | 'review'>(profile ? 'review' : 'drop')
+  const [step, setStep] = useState<'drop' | 'reading' | 'review' | 'matching'>(profile ? 'review' : 'drop')
   const [draft, setDraft] = useState<Profile | null>(profile)
   const [error, setError] = useState('')
   const [drag, setDrag] = useState(false)
@@ -90,8 +90,10 @@ export function Welcome() {
   const finish = () => {
     if (!draft) return
     setProfile({ ...draft, updatedAt: new Date().toISOString() })
-    nav('/')
+    setStep('matching')
+    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
+  const goHome = useCallback(() => nav('/'), [nav])
 
   return (
     <div className="min-h-dvh">
@@ -108,7 +110,7 @@ export function Welcome() {
       </header>
 
       <main className="mx-auto grid max-w-[1120px] items-start gap-x-20 gap-y-8 px-5 pt-3 pb-[calc(56px+env(safe-area-inset-bottom))] [grid-template-areas:'intro'_'card'_'steps'] lg:grid-cols-[minmax(0,1fr)_440px] lg:grid-rows-[auto_1fr] lg:pt-20 lg:[grid-template-areas:'intro_card'_'steps_card']">
-        <div className={`[grid-area:intro] ${step === 'review' ? 'hidden lg:block' : ''}`}>
+        <div className={`[grid-area:intro] ${step === 'review' || step === 'matching' ? 'hidden lg:block' : ''}`}>
           <h1 className="max-w-[14ch] text-[34px] leading-[1.08] font-bold tracking-[-0.03em] text-balance sm:text-[46px] lg:text-[54px]">
             Find the jobs that fit your resume.
           </h1>
@@ -117,7 +119,7 @@ export function Welcome() {
           </p>
         </div>
 
-        <div className={`[grid-area:steps] max-w-[520px] ${step === 'review' ? 'hidden lg:block' : ''}`}>
+        <div className={`[grid-area:steps] max-w-[520px] ${step === 'review' || step === 'matching' ? 'hidden lg:block' : ''}`}>
           <ol className="border-t border-border">
             {STEPS.map(([title, body], i) => (
               <li key={title} className="grid grid-cols-[32px_1fr] border-b border-border py-4">
@@ -133,7 +135,7 @@ export function Welcome() {
         </div>
 
         <section className="card overflow-hidden [grid-area:card] lg:sticky lg:top-8">
-          {step !== 'review' && (
+          {(step === 'drop' || step === 'reading') && (
             <div className="p-5 sm:p-6">
               <div className="flex items-baseline justify-between gap-3">
                 <h2 className="text-[18px] font-semibold tracking-tight">Start with your resume</h2>
@@ -183,6 +185,16 @@ export function Welcome() {
             </div>
           )}
 
+          {step === 'matching' && draft && (
+            <div className="p-5 sm:p-6">
+              <div className="flex items-baseline justify-between gap-3">
+                <h2 className="text-[18px] font-semibold tracking-tight">Finding roles that fit you</h2>
+                <span className="text-[12px] text-muted-foreground tabular-nums">Last step</span>
+              </div>
+              <p className="mt-1 text-[13.5px] text-muted-foreground">We read every open role, keep the ones in your field, and score each against your resume.</p>
+              <MatchLoader profile={draft} onDone={goHome} />
+            </div>
+          )}
           {step === 'review' && draft && (
             <div className="p-5 sm:p-6">
               <div className="flex items-baseline justify-between gap-3">
