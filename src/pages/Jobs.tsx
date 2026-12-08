@@ -154,7 +154,7 @@ export function Jobs() {
   const rows = (
     <>
       {!jobs.length && loading && <RowsSkeleton />}
-      {jobs.length > 0 && !list.length && <Empty icon={<Search className="size-5" />} title="No roles match these filters" body="Loosen a filter or try a broader search." action={<button type="button" className="btn btn-outline btn-sm" onClick={resetFilters}>Clear filters</button>} />}
+      {jobs.length > 0 && !list.length && <Empty art="search" icon={<Search className="size-5" />} title="No roles match these filters" body="Loosen a filter or try a broader search." action={<button type="button" className="btn btn-outline btn-sm" onClick={resetFilters}>Clear filters</button>} />}
       {list.slice(0, shown).map((r) => (
         <JobRow
           key={r.job.id}
@@ -193,7 +193,7 @@ export function Jobs() {
         </div>
         <div className="space-y-3">
           {!jobs.length && loading && <FeedSkeleton />}
-          {jobs.length > 0 && !list.length && <div className="card m-flat"><Empty icon={<Search className="size-5" />} title="No roles match these filters" body="Loosen a filter or try a broader search." action={<button type="button" className="btn btn-outline btn-sm" onClick={resetFilters}>Clear filters</button>} /></div>}
+          {jobs.length > 0 && !list.length && <div className="card m-flat"><Empty art="search" icon={<Search className="size-5" />} title="No roles match these filters" body="Loosen a filter or try a broader search." action={<button type="button" className="btn btn-outline btn-sm" onClick={resetFilters}>Clear filters</button>} /></div>}
           {list.slice(0, shown).map((r) => <PhoneJobCard key={r.job.id} r={r} isNew={isFresh(r.job, lastVisit)} />)}
           {shown < list.length && <button type="button" className="btn btn-outline mx-3 w-[calc(100%-1.5rem)]" onClick={() => setShown((n) => n + PAGE)}>Show more ({(list.length - shown).toLocaleString('en-IN')} left)</button>}
         </div>
@@ -227,7 +227,7 @@ export function Jobs() {
           ) : loading && !jobs.length ? (
             <DetailSkeleton />
           ) : (
-            <Empty icon={<Briefcase className="size-5" />} title="Pick a role to see why it fits" />
+            <Empty art="pick" icon={<Briefcase className="size-5" />} title="Pick a role to see why it fits" />
           )}
         </div>
         {/* Wide screens: resume for this job and people to contact, beside the role. */}

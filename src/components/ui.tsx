@@ -177,13 +177,75 @@ export function SectionTitle({ children, action }: { children: ReactNode; action
   )
 }
 
-export function Empty({ icon, title, body, action }: { icon: ReactNode; title: string; body?: string; action?: ReactNode }) {
+export type EmptyArt = 'saved' | 'alerts' | 'search' | 'pick'
+
+/** Empty screens: a small scene made of the app's own pieces, one clear line, one way forward. */
+export function Empty({ icon, title, body, action, art }: { icon: ReactNode; title: string; body?: string; action?: ReactNode; art?: EmptyArt }) {
   return (
-    <div className="flex flex-col items-center px-6 py-12 text-center">
-      <div className="mb-3 grid h-12 w-12 place-items-center rounded-full bg-muted text-muted-foreground">{icon}</div>
-      <p className="font-semibold">{title}</p>
-      {body && <p className="mt-1 max-w-sm text-[13px] text-muted-foreground">{body}</p>}
-      {action && <div className="mt-4">{action}</div>}
+    <div className="flex flex-col items-center px-6 py-10 text-center">
+      {art ? <EmptyScene art={art} /> : (
+        <div className="mb-4 grid size-16 place-items-center rounded-[20px] bg-primary-soft text-primary shadow-[0_10px_30px_-12px_var(--primary)] [&_svg]:size-7">{icon}</div>
+      )}
+      <p className="text-[17px] font-semibold tracking-[-0.01em]">{title}</p>
+      {body && <p className="mt-1.5 max-w-[34ch] text-[14px] leading-relaxed text-pretty text-muted-foreground">{body}</p>}
+      {action && <div className="mt-5">{action}</div>}
+    </div>
+  )
+}
+
+/** A mini job card: logo square, two text lines, and a fit ring or a bookmark. */
+function MiniCard({ tint, fit, className = '', style }: { tint: string; fit?: number; className?: string; style?: React.CSSProperties }) {
+  return (
+    <div className={`flex w-[168px] items-center gap-2.5 rounded-2xl border border-border bg-card p-2.5 shadow-[0_14px_30px_-14px_rgb(0_0_0/.45)] ${className}`} style={style}>
+      <span className="size-8 shrink-0 rounded-[10px]" style={{ background: tint }} />
+      <span className="min-w-0 flex-1 space-y-1.5">
+        <span className="block h-2 w-[80%] rounded-full bg-[var(--faint)] opacity-80" />
+        <span className="block h-1.5 w-[55%] rounded-full bg-[var(--faint)] opacity-45" />
+      </span>
+      {fit !== undefined && <FitRing value={fit} size={30} stroke={3.5} />}
+    </div>
+  )
+}
+
+function EmptyScene({ art }: { art: EmptyArt }) {
+  return (
+    <div className="relative mb-6 grid h-[150px] w-[240px] place-items-center" aria-hidden="true">
+      <div className="absolute inset-0 rounded-full bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--primary)_24%,transparent),transparent)]" />
+      {art === 'saved' && (
+        <>
+          <MiniCard tint="#635bff" className="absolute top-3 -rotate-6 opacity-60" />
+          <MiniCard tint="#2f6fe4" fit={88} className="auth-float absolute top-[46px] rotate-3" />
+          <span className="auth-float absolute top-[30px] right-6 grid size-10 place-items-center rounded-full bg-primary text-primary-foreground shadow-[0_10px_24px_-8px_var(--primary)]" style={{ animationDelay: '.4s' }}>
+            <svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor"><path d="M5 3.5A1.5 1.5 0 0 1 6.5 2h7A1.5 1.5 0 0 1 15 3.5v13.1a.5.5 0 0 1-.8.4L10 14l-4.2 3a.5.5 0 0 1-.8-.4z" /></svg>
+          </span>
+        </>
+      )}
+      {art === 'alerts' && (
+        <>
+          <span className="absolute size-[104px] rounded-full border border-primary/25" />
+          <span className="absolute size-[136px] rounded-full border border-primary/12" />
+          <span className="auth-float relative grid size-16 place-items-center rounded-[22px] bg-primary text-primary-foreground shadow-[0_14px_30px_-10px_var(--primary)]">
+            <svg viewBox="0 0 20 20" width="30" height="30" fill="currentColor"><path d="M10 2a5 5 0 0 0-5 5v2.8L3.6 13a.6.6 0 0 0 .55.85h11.7a.6.6 0 0 0 .55-.85L15 9.8V7a5 5 0 0 0-5-5m-2 13a2 2 0 1 0 4 0z" /></svg>
+          </span>
+          <span className="auth-float absolute top-4 right-7 rounded-full bg-card px-2.5 py-1 text-[11px] font-bold text-success shadow-[0_8px_20px_-8px_rgb(0_0_0/.5)]" style={{ animationDelay: '.5s' }}>92% fit</span>
+        </>
+      )}
+      {art === 'search' && (
+        <>
+          <MiniCard tint="var(--muted)" className="absolute top-4 opacity-50" />
+          <MiniCard tint="var(--muted)" className="absolute top-[58px] opacity-30" />
+          <span className="auth-float absolute right-8 bottom-4 grid size-14 place-items-center rounded-full bg-card text-primary shadow-[0_14px_30px_-10px_rgb(0_0_0/.55)] ring-1 ring-border">
+            <svg viewBox="0 0 20 20" width="26" height="26" fill="currentColor"><path d="M8.5 3a5.5 5.5 0 0 1 4.38 8.83l4.15 4.15a.75.75 0 0 1-1.06 1.06l-4.15-4.15A5.5 5.5 0 1 1 8.5 3m0 1.5a4 4 0 1 0 0 8 4 4 0 0 0 0-8" /></svg>
+          </span>
+        </>
+      )}
+      {art === 'pick' && (
+        <>
+          <MiniCard tint="#16c89e" fit={91} className="absolute top-5 -rotate-2" />
+          <MiniCard tint="#f0b429" fit={78} className="absolute top-[66px] rotate-2 opacity-70" />
+          <svg className="auth-float absolute right-10 bottom-3 drop-shadow-[0_6px_10px_rgb(0_0_0/.4)]" viewBox="0 0 24 24" width="30" height="30"><path d="M5 3l14 7-6 1.6L10.5 18z" fill="var(--foreground)" stroke="var(--card)" strokeWidth="1.5" strokeLinejoin="round" /></svg>
+        </>
+      )}
     </div>
   )
 }

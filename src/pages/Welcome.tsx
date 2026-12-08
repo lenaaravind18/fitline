@@ -3,7 +3,7 @@ import { useCallback, useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { MatchLoader, PARSE_STAGES, ParseLoader, STAGE_MS } from '../components/ParseLoader'
 import { ProfileEditor } from '../components/ProfileEditor'
-import { Brand, CompanyLogo, FileTypeIcon } from '../components/ui'
+import { Brand, CompanyLogo, FileTypeIcon, FitRing } from '../components/ui'
 import { KaisOrb } from '../components/Orb'
 import { BOARDS } from '../lib/jobs'
 import { fileToText, parseResume, type Profile } from '../lib/parse'
@@ -214,98 +214,97 @@ export function Welcome() {
     )
   }
 
-  // Start page: UI Arc style hero panel with the upload card inside it.
+  // Start page: in the app's own theme. Left: what it does and the upload area. Right (wide screens): what you'll get.
+  const busy = step === 'reading'
   return (
-    <div className="min-h-dvh overflow-x-clip pb-[calc(40px+var(--sab))]">
+    <div className="start-bg min-h-dvh overflow-x-clip pb-[calc(40px+var(--sab))]">
       {header}
 
-      <main className="sm:px-4">
-        <section
-          onDragOver={(e) => { if (step === 'drop' && !paste) { e.preventDefault(); setDrag(true) } }}
-          onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setDrag(false) }}
-          onDrop={(e) => { e.preventDefault(); setDrag(false); if (step === 'drop' && !paste) onFile(e.dataTransfer.files[0]) }}
-          className="arc-panel relative mx-auto max-w-[1180px] overflow-clip px-5 pt-12 pb-8 max-sm:min-h-[calc(100dvh-4rem-var(--sat))] sm:rounded-[32px] sm:px-8 sm:pt-16 sm:pb-8">
-          <div className="arc-blob arc-blob-a" aria-hidden="true" />
-          <div className="arc-blob arc-blob-b" aria-hidden="true" />
-          <div className="arc-blob arc-blob-c" aria-hidden="true" />
-
-          <div className="relative mx-auto max-w-[680px] text-center">
-            {/* The Kais sphere listens; it switches to thinking while your resume is read. */}
-            <div className="arc-word mb-6 flex justify-center sm:mb-7" style={{ ['--i' as string]: 0 }}>
-              <KaisOrb size={92} busy={step === 'reading'} />
-            </div>
-            {step !== 'reading' && (<>
-            <p className="arc-word mx-auto inline-flex items-center gap-1.5 rounded-full bg-white/70 px-3 py-1 text-[12.5px] font-semibold text-soft shadow-[0_0_0_1px_rgb(0_0_0/.06)] backdrop-blur" style={{ ['--i' as string]: 0 }}>
-              <Sparkles className="size-3.5 text-primary" />Free resume-to-job matching
+      <main className="mx-auto max-w-[1180px] px-5 sm:px-6">
+        <section className="grid items-center gap-10 pt-6 sm:pt-10 lg:min-h-[calc(100dvh-9rem)] lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-14 lg:pt-4">
+          <div>
+            <p className="arc-word inline-flex items-center gap-1.5 rounded-full bg-primary-soft px-3 py-1 text-[12.5px] font-semibold text-primary" style={{ ['--i' as string]: 0 }}>
+              <Sparkles className="size-3.5" />Free resume-to-job matching
             </p>
-            <h1 className="mt-5 text-[38px] leading-[1.04] font-semibold tracking-[-0.045em] text-balance sm:text-[60px]">
+            <h1 className="mt-4 text-[36px] leading-[1.05] font-bold tracking-[-0.04em] text-balance sm:text-[52px]">
               {HEADLINE.split(' ').map((w, i) => (
-                <span key={i} className="arc-word inline-block" style={{ ['--i' as string]: i + 1 }}>{w}&nbsp;</span>
+                <span key={i} className={`arc-word inline-block ${w === 'fit' ? 'text-primary' : ''}`} style={{ ['--i' as string]: i + 1 }}>{w}&nbsp;</span>
               ))}
             </h1>
-            <p className="arc-word mx-auto mt-4 max-w-[46ch] text-[15.5px] leading-relaxed text-pretty text-soft sm:text-[17px]" style={{ ['--i' as string]: 8 }}>
+            <p className="arc-word mt-4 max-w-[48ch] text-[16px] leading-relaxed text-pretty text-muted-foreground sm:text-[17px]" style={{ ['--i' as string]: 8 }}>
               nxtrole ranks {jobs.length ? <b className="font-semibold text-foreground tabular-nums">{jobs.length.toLocaleString('en-IN')} open roles</b> : 'open roles'} from {companies ? <b className="font-semibold text-foreground tabular-nums">{companies} companies</b> : 'company careers pages'} against your skills, experience and the role you want.
             </p>
-            </>)}
-            {step === 'reading' && <h1 className="fade-in text-[24px] font-semibold tracking-[-0.03em] sm:text-[30px]">Reading your resume…</h1>}
-          </div>
 
-          {/* Upload: just the button. Reading and pasting open in a white card in its place. */}
-          <div className={`arc-word relative mx-auto max-w-[420px] ${step === 'reading' ? 'mt-6' : 'mt-8 sm:mt-10'}`} style={{ ['--i' as string]: 10 }}>
-            {step === 'reading' || paste ? (
-              <div className="rounded-[24px] bg-white p-4 text-left shadow-[0_1px_2px_rgb(0_0_0/.06),0_24px_60px_-12px_rgb(20_30_60/.25)]">
-                {step === 'reading' ? (
+            {/* The upload area. Reading and pasting take its place in the same card. */}
+            <div className="arc-word mt-8 max-w-[520px]" style={{ ['--i' as string]: 10 }}>
+              <div
+                onDragOver={(e) => { if (step === 'drop' && !paste) { e.preventDefault(); setDrag(true) } }}
+                onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setDrag(false) }}
+                onDrop={(e) => { e.preventDefault(); setDrag(false); if (step === 'drop' && !paste) onFile(e.dataTransfer.files[0]) }}
+                className={`rounded-[24px] border bg-card p-4 shadow-[0_24px_60px_-24px_rgb(0_0_0/.35)] transition-colors sm:p-5 ${drag ? 'border-primary bg-primary-soft/40' : 'border-border'}`}
+              >
+                {busy ? (
                   <>
                     <FileRow name={readingName === 'sample-resume.txt' ? 'Sample resume' : readingName || 'Pasted text'} />
                     <ParseLoader fileName={readingName === 'sample-resume.txt' ? 'Sample resume' : readingName} />
                   </>
-                ) : (
+                ) : paste ? (
                   <>
                     <div className="flex items-center justify-between">
-                      <label htmlFor="paste" className="text-[14px] font-semibold">Paste your resume text</label>
+                      <label htmlFor="paste" className="text-[15px] font-semibold">Paste your resume text</label>
                       <button type="button" onClick={() => setPaste(false)} className="grid size-9 place-items-center rounded-full text-muted-foreground hover:bg-muted" aria-label="Back to upload"><X className="size-4" /></button>
                     </div>
-                    <textarea id="paste" rows={9} className="input mt-2 !rounded-2xl font-mono text-[12.5px]" value={pasted} onChange={(e) => setPasted(e.target.value)} placeholder="Copy everything from your resume and paste it here" />
-                    <button type="button" className="arc-cta mt-3 w-full" disabled={pasted.trim().length < 80} onClick={() => read(async () => pasted)}>
+                    <textarea id="paste" rows={9} className="input mt-3 !rounded-2xl font-mono text-[12.5px]" value={pasted} onChange={(e) => setPasted(e.target.value)} placeholder="Copy everything from your resume and paste it here" />
+                    <button type="button" className="btn btn-primary mt-3 !h-12 w-full !rounded-xl" disabled={pasted.trim().length < 80} onClick={() => read(async () => pasted)}>
                       Read my resume <ArrowRight className="size-4" />
                     </button>
                   </>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => input.current?.click()}
+                      className={`group flex w-full flex-col items-center rounded-[18px] border-[1.5px] border-dashed px-5 py-8 text-center transition-colors sm:py-10 ${drag ? 'border-primary' : 'border-line-strong hover:border-primary/70 hover:bg-muted/40'}`}
+                    >
+                      <span className="flex items-center -space-x-2" aria-hidden="true">
+                        <span className="-rotate-6 rounded-lg bg-card p-1 shadow-[0_4px_12px_rgb(0_0_0/.18)]"><FileTypeIcon type="pdf" size={34} /></span>
+                        <span className="z-10 grid size-12 place-items-center rounded-2xl bg-primary text-primary-foreground shadow-[0_8px_20px_-6px_var(--primary)] transition-transform group-hover:-translate-y-0.5"><CloudUpload className="size-6" /></span>
+                        <span className="rotate-6 rounded-lg bg-card p-1 shadow-[0_4px_12px_rgb(0_0_0/.18)]"><FileTypeIcon type="txt" size={34} /></span>
+                      </span>
+                      <span className="mt-5 text-[17px] font-semibold">{drag ? 'Drop your resume' : <>Drop your resume here or <span className="text-primary underline-offset-4 group-hover:underline">choose a file</span></>}</span>
+                      <span className="mt-1.5 text-[13px] text-muted-foreground">PDF or .txt, up to 10 MB</span>
+                    </button>
+                    <input ref={input} type="file" accept=".pdf,.txt,.md,application/pdf,text/plain" className="hidden" onChange={(e) => { onFile(e.target.files?.[0]); e.target.value = '' }} />
+                    <div className="mt-3 grid grid-cols-2 gap-2">
+                      <button type="button" className="btn btn-outline !h-11 !rounded-xl" onClick={() => { setPaste(true); setError('') }}>Paste text</button>
+                      <button type="button" className="btn btn-outline !h-11 !rounded-xl" onClick={() => read(async () => SAMPLE, 'sample-resume.txt')}>Try a sample</button>
+                    </div>
+                  </>
+                )}
+
+                {error && (
+                  <div role="alert" className="fade-in mt-4 flex gap-3 rounded-2xl bg-[var(--tag-red-bg)] p-3.5 text-left">
+                    <span className="grid size-9 shrink-0 place-items-center rounded-full bg-danger/15 text-danger"><TriangleAlert className="size-[18px]" /></span>
+                    <div className="min-w-0">
+                      <p className="text-[13.5px] font-semibold text-danger">Couldn't read that resume</p>
+                      <p className="mt-0.5 text-[13px] leading-snug text-muted-foreground">{error}</p>
+                    </div>
+                  </div>
                 )}
               </div>
-            ) : (
-              <div className="flex flex-col items-center">
-                <button type="button" className={`arc-cta !h-14 w-full max-w-[320px] !text-[16px] ${drag ? 'ring-4 ring-primary/40' : ''}`} onClick={() => input.current?.click()}>
-                  {drag ? 'Drop your resume' : 'Choose a file'} <ArrowRight className="size-[18px]" />
-                </button>
-                <input ref={input} type="file" accept=".pdf,.txt,.md,application/pdf,text/plain" className="hidden" onChange={(e) => { onFile(e.target.files?.[0]); e.target.value = '' }} />
-                <p className="mt-3 text-[13px] text-muted-foreground">PDF or .txt, up to 10 MB<span className="hidden md:inline"> · or drop it anywhere here</span></p>
-                <p className="mt-3 flex items-center gap-2 text-[13.5px] font-semibold">
-                  <button type="button" className="rounded-full px-2 py-1.5 text-soft underline-offset-4 hover:text-foreground hover:underline" onClick={() => { setPaste(true); setError('') }}>Paste text</button>
-                  <span className="text-[var(--faint)]" aria-hidden="true">·</span>
-                  <button type="button" className="rounded-full px-2 py-1.5 text-soft underline-offset-4 hover:text-foreground hover:underline" onClick={() => read(async () => SAMPLE, 'sample-resume.txt')}>Try a sample</button>
-                </p>
-              </div>
-            )}
 
-            {error && (
-              <div role="alert" className="fade-in mt-4 flex gap-3 rounded-2xl bg-[#fef2f2] p-3.5 text-left shadow-[0_0_0_1px_#fbd5d5]">
-                <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[#fde2e2] text-[#b42318]"><TriangleAlert className="size-[18px]" /></span>
-                <div className="min-w-0">
-                  <p className="text-[13.5px] font-semibold text-[#912018]">Couldn't read that resume</p>
-                  <p className="mt-0.5 text-[13px] leading-snug text-[#b42318]">{error}</p>
-                </div>
-              </div>
-            )}
-
-            <p className="mt-4 flex items-center justify-center gap-1.5 text-[12.5px] text-muted-foreground">
-              <Lock className="size-3.5" />Read on your device. Never uploaded.
-            </p>
+              <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-[13px] text-muted-foreground">
+                <li className="flex items-center gap-1.5"><Lock className="size-3.5" />Read on your device, never uploaded</li>
+                <li className="flex items-center gap-1.5"><CheckBold className="size-3.5 text-success" />No card, never pay to apply</li>
+              </ul>
+            </div>
           </div>
 
-          <p className="relative mt-6 text-center text-[12.5px] text-muted-foreground">No account, no card, and you never pay to apply.</p>
+          <MatchesPreview />
+        </section>
 
-          {/* Where the roles come from */}
-        <div className="relative mx-auto mt-10 max-w-[900px] border-t border-black/[.06] pt-6 text-center sm:mt-12">
+        {/* Where the roles come from */}
+        <div className="mt-16 border-t border-border pt-8 text-center">
           <p className="text-[13px] text-muted-foreground">Live roles from company careers pages, including</p>
           <div className="arc-marquee mt-4" aria-label={LOGOS.map((b) => b.company).join(', ')}>
             <div className="arc-track" aria-hidden="true">
@@ -317,10 +316,9 @@ export function Welcome() {
             </div>
           </div>
         </div>
-        </section>
 
         {/* How it works */}
-        <ol className="mx-auto mt-10 grid max-w-[1180px] gap-3 px-1 sm:grid-cols-3">
+        <ol className="mt-10 grid gap-3 sm:grid-cols-3">
           {STEPS.map(([title, body], i) => (
             <li key={title} className="card flex gap-4 !rounded-[20px] p-4 sm:block sm:p-5">
               <span className="grid size-8 shrink-0 place-items-center rounded-full bg-primary-soft font-mono text-[13px] font-semibold text-primary">{i + 1}</span>
@@ -336,17 +334,56 @@ export function Welcome() {
   )
 }
 
+/** Wide screens: a still of what the feed looks like, so the page shows the result, not just the promise. */
+function MatchesPreview() {
+  const rows: [string, string, string, string, number][] = [
+    ['Product Designer', 'Stripe', 'stripe.com', 'Bengaluru · Hybrid', 92],
+    ['UX Designer', 'Razorpay', 'razorpay.com', 'Bengaluru', 86],
+    ['Senior Product Designer', 'Atlassian', 'atlassian.com', 'Remote', 81],
+  ]
+  return (
+    <div className="arc-word relative hidden lg:block" style={{ ['--i' as string]: 12 }} aria-hidden="true">
+      <div className="absolute -inset-8 -z-10 rounded-[40px] bg-[radial-gradient(60%_60%_at_60%_40%,color-mix(in_srgb,var(--primary)_22%,transparent),transparent_70%)]" />
+      <div className="rounded-[24px] border border-border bg-card p-5 shadow-[0_30px_80px_-30px_rgb(0_0_0/.45)]">
+        <div className="flex items-center justify-between">
+          <p className="text-[15px] font-semibold">Your top matches</p>
+          <span className="rounded-full bg-muted px-2.5 py-1 text-[12px] font-medium text-muted-foreground">Ranked by fit</span>
+        </div>
+        <ul className="mt-4 space-y-2.5">
+          {rows.map(([title, company, domain, where, fit], i) => (
+            <li key={title} className={`flex items-center gap-3 rounded-2xl p-3 ${i === 0 ? 'bg-primary-soft/50 shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--primary)_30%,transparent)]' : 'bg-muted/50'}`}>
+              <CompanyLogo name={company} domain={domain} size={40} />
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-[14.5px] font-semibold">{title}</p>
+                <p className="truncate text-[12.5px] text-muted-foreground">{company} · {where}</p>
+              </div>
+              <FitRing value={fit} size={44} stroke={4.5} />
+            </li>
+          ))}
+        </ul>
+        <div className="mt-4 rounded-2xl bg-muted/50 p-3.5">
+          <p className="text-[12.5px] font-semibold text-muted-foreground"><b className="text-foreground">3 of 4 skills</b> match for Product Designer at Stripe</p>
+          <div className="mt-2.5 flex flex-wrap gap-1.5">
+            {['Figma', 'User research', 'Prototyping'].map((s) => <span key={s} className="inline-flex items-center gap-1 rounded-full bg-[var(--tag-green-bg)] px-2.5 py-1 text-[12px] font-semibold text-[var(--tag-green-text)]"><CheckBold className="size-3" />{s}</span>)}
+            <span className="rounded-full bg-primary-soft px-2.5 py-1 text-[12px] font-semibold text-primary">+ Webflow, learn next</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 /** Uploaded-file row shown while the resume is read, like an upload manager. */
 function FileRow({ name }: { name: string }) {
   const pdf = /\.pdf$/i.test(name)
   return (
-    <div className="flex items-center gap-3 rounded-2xl bg-[#f6f7f9] p-3">
+    <div className="flex items-center gap-3 rounded-2xl bg-muted/60 p-3">
       <FileTypeIcon type={pdf ? 'pdf' : 'txt'} size={32} />
       <div className="min-w-0 flex-1 text-left">
         <p className="truncate text-[13.5px] font-semibold">{name}</p>
         <p className="text-[12px] text-muted-foreground">Uploaded to this device only</p>
       </div>
-      <span className="grid size-7 place-items-center rounded-full bg-[#16a34a] text-white"><CheckBold className="size-4" /></span>
+      <span className="grid size-7 place-items-center rounded-full bg-success text-white"><CheckBold className="size-4" /></span>
     </div>
   )
 }

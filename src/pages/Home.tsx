@@ -116,7 +116,7 @@ export function Home() {
         {!jobs.length && loading && <FeedSkeleton />}
 
         {jobs.length > 0 && list.length === 0 && (
-          <Card className="m-flat"><Empty icon={<SlidersHorizontal className="size-5" />} title="No roles in this view" body="Try another filter, or widen where you want to work in your profile." action={<Link to="/profile" className="btn btn-outline btn-sm">Edit preferences</Link>} /></Card>
+          <Card className="m-flat"><Empty art="search" icon={<SlidersHorizontal className="size-5" />} title="No roles in this view" body="Try another filter, or widen where you want to work in your profile." action={<Link to="/profile" className="btn btn-outline btn-sm">Edit preferences</Link>} /></Card>
         )}
 
         {list.slice(0, shown).map((r, i) => <JobPost key={r.job.id} r={r} rank={filter === 'Best fit' ? i : undefined} />)}

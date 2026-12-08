@@ -45,7 +45,7 @@ export function Tracker() {
 
       {!items.length ? (
         <div className="card">
-          <Empty icon={<KanbanSquare className="size-5" />} title="Nothing tracked yet" body="Save a role from your matches and it lands here. Applying from a job page moves it to Applied." action={<Link to="/" className="btn btn-primary btn-sm">Browse matches</Link>} />
+          <Empty art="saved" icon={<KanbanSquare className="size-5" />} title="Nothing tracked yet" body="Save a role from your matches and it lands here. Applying from a job page moves it to Applied." action={<Link to="/" className="btn btn-primary btn-sm">Browse matches</Link>} />
         </div>
       ) : phone ? (
         <>

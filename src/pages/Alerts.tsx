@@ -33,7 +33,7 @@ export function Alerts() {
       {pending && <FeedSkeleton count={2} />}
 
       {!pending && !fresh.length && !thisWeek.length && (
-        <Card className="m-flat"><Empty icon={<BellRing className="size-5" />} title="No new matches yet" body="When a role at or above your minimum fit goes live, it shows up here." action={<Link to="/profile" className="btn btn-outline btn-sm">Lower the minimum fit</Link>} /></Card>
+        <Card className="m-flat"><Empty art="alerts" icon={<BellRing className="size-5" />} title="No new matches yet" body="When a role at or above your minimum fit goes live, it shows up here." action={<Link to="/profile" className="btn btn-outline btn-sm">Lower the minimum fit</Link>} /></Card>
       )}
     </div>
   )
