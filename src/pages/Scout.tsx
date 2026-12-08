@@ -3,12 +3,13 @@
 // action card (jobs, a guided Naukri-style application, skill gaps, follow-ups…).
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { ArrowRight, Check, ChevronDown, Copy, Edit, ExternalLink, Plus, RefreshCw, Sparkles, X } from '../components/icons'
-import { ArrowUp20Filled, Mic20Regular, History20Regular, ThumbLike20Regular, ThumbLike20Filled, ThumbDislike20Regular, ThumbDislike20Filled, Compose20Regular, Stop20Filled } from '@fluentui/react-icons'
+import { ArrowLeft, ArrowRight, Briefcase, Check, ChevronDown, Copy, Edit, ExternalLink, MapPin, Plus, RefreshCw, Send, Sparkles, X } from '../components/icons'
+import { KaisOrb } from '../components/Orb'
+import { ArrowUp20Filled, Mic20Regular, History20Regular, ThumbLike20Regular, ThumbLike20Filled, ThumbDislike20Regular, ThumbDislike20Filled, Compose20Regular, Stop20Filled, Flash20Filled, ArrowDown20Regular, ThumbDislike16Regular } from '@fluentui/react-icons'
 import { ApplySheet } from '../components/ApplySheet'
 import { CopyButton } from '../components/ApplyKit'
 import { useDescription } from '../components/JobDetail'
-import { CompanyLogo, FitRing, Logo } from '../components/ui'
+import { CompanyLogo, FitRing } from '../components/ui'
 import { coverLetter, detailsFrom, saveAnswer, useAnswers, type Answers } from '../lib/apply'
 import { onTrack, timeAgo, type Ranked } from '../lib/match'
 import { outreachFor } from '../lib/outreach'
@@ -43,6 +44,8 @@ export function Scout() {
   const [history, setHistory] = useState(false)
   const [params, setParams] = useSearchParams()
   const end = useRef<HTMLDivElement>(null)
+  const nav = useNavigate()
+  const [atEnd, setAtEnd] = useState(true)
   const timers = useRef<number[]>([])
 
   const byId = useMemo(() => new Map(ranked.map((r) => [r.job.id, r])), [ranked])
@@ -58,6 +61,14 @@ export function Scout() {
 
   const stop = () => { timers.current.forEach(clearTimeout); timers.current = []; setStreaming(null) }
   useEffect(() => () => timers.current.forEach(clearTimeout), [])
+  // Show the jump-to-latest button once the end of the chat scrolls out of view.
+  useEffect(() => {
+    const el = end.current
+    if (!el) return
+    const io = new IntersectionObserver(([e]) => setAtEnd(e.isIntersecting), { rootMargin: '0px 0px 40px 0px' })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
 
   const scrollDown = () => requestAnimationFrame(() => end.current?.scrollIntoView({ block: 'end', behavior: 'smooth' }))
 
@@ -119,6 +130,13 @@ export function Scout() {
     c.msgs.pop()
     send(lastUser.text, c)
   }
+  const say = (text: string, follow?: string[]) => {
+    if (!chat) return
+    const c = structuredClone(chat)
+    c.msgs.push({ role: 'ai', text, follow })
+    update(c)
+    setTimeout(scrollDown, 80)
+  }
   const setFb = (i: number, v: 1 | -1) => { if (!chat) return; const c = structuredClone(chat); c.msgs[i].fb = c.msgs[i].fb === v ? 0 : v; update(c) }
   // "Change" on a detail: Scout asks that one question again; the answer takes you back to the review.
   const setApplyStage = (stage: ApplyStage) => {
@@ -135,13 +153,13 @@ export function Scout() {
 
   return (
     <div className="scout mx-auto flex min-h-[calc(100dvh-57px)] max-w-[860px] flex-col px-3 sm:px-5">
-      {/* Header: name + history + new chat, like Kais */}
-      <div className="sticky top-[calc(57px+env(safe-area-inset-top))] z-20 -mx-3 flex items-center gap-2 bg-background/85 px-3 py-2.5 backdrop-blur-xl sm:-mx-5 sm:px-5">
-        <button type="button" onClick={() => setHistory((h) => !h)} className="flex items-center gap-2 rounded-full py-1 pr-2.5 pl-1 hover:bg-muted" aria-expanded={history} aria-label="Your chats with Scout">
-          <Logo size={28} />
-          <span className="text-[15px] font-bold tracking-tight">Scout</span>
-          <span className="rounded-full bg-primary-soft px-2 py-0.5 text-[11px] font-semibold text-primary">Job agent</span>
-          <ChevronDown className="size-4 text-muted-foreground" />
+      {/* Header: back, Scout, history and new chat */}
+      <div className="sticky top-[calc(57px+env(safe-area-inset-top))] z-20 -mx-3 flex items-center gap-1 bg-background/85 px-2 py-2 backdrop-blur-xl sm:-mx-5 sm:px-4">
+        <button type="button" className="btn btn-ghost btn-sm !px-2" onClick={() => (msgs.length ? newChat() : nav('/'))} aria-label={msgs.length ? 'Back to start' : 'Back to Home'}><ArrowLeft className="size-5" /></button>
+        <button type="button" onClick={() => setHistory((h) => !h)} className="flex min-w-0 items-center gap-2 rounded-full py-1 pr-2.5 pl-1 hover:bg-muted" aria-expanded={history} aria-label="Your chats with Scout">
+          <KaisOrb size={26} still />
+          <span className="text-[16px] font-bold tracking-tight">Scout</span>
+          <span className="rounded-full bg-primary-soft px-2 py-0.5 text-[11px] font-semibold text-primary">AI job agent</span>
         </button>
         <span className="flex-1" />
         <button type="button" className="btn btn-ghost btn-sm !px-2" onClick={() => setHistory((h) => !h)} aria-label="History"><History20Regular className="size-5" /></button>
@@ -163,11 +181,9 @@ export function Scout() {
                 </div>
               )
               return (
-                <div key={i} className="flex flex-col gap-2 fade-in">
-                  <div className="flex items-center gap-2 text-[14px]">
-                    <span className={`scout-av ${live ? 'busy' : ''}`}><Logo size={26} /></span>
-                    <b>Scout</b>
-                  </div>
+                <div key={i} className="flex gap-2.5 fade-in">
+                  <span className="mt-0.5 shrink-0">{live ? <KaisOrb size={28} busy /> : <KaisOrb size={28} still />}</span>
+                  <div className="flex min-w-0 flex-1 flex-col gap-2">
                   <Thinking m={m} live={live} onToggle={() => { const c = structuredClone(chat!); (c.msgs[i] as Msg & { open?: boolean }).open = !(c.msgs[i] as Msg & { open?: boolean }).open; update(c) }} />
                   {(!live || live.phase === 'answer') && (
                     <div className="text-[14.5px] leading-[1.6] text-soft">
@@ -176,7 +192,7 @@ export function Scout() {
                     </div>
                   )}
                   {!live && m.card && (
-                    <ScoutCard card={m.card} byId={byId} profile={profile} tracked={tracked} track={track} chat={chat!} isLast={last} onAsk={send} onStage={setApplyStage} />
+                    <ScoutCard card={m.card} byId={byId} profile={profile} tracked={tracked} track={track} chat={chat!} isLast={last} onAsk={send} onStage={setApplyStage} onSay={say} />
                   )}
                   {!live && (
                     <div className="-ml-1.5 flex gap-0.5 text-muted-foreground">
@@ -195,6 +211,7 @@ export function Scout() {
                       ))}
                     </div>
                   )}
+                  </div>
                 </div>
               )
             })}
@@ -203,7 +220,11 @@ export function Scout() {
         <div ref={end} />
       </div>
 
-      <Composer value={draft} onChange={setDraft} onSend={() => send(draft)} busy={!!streaming} onStop={stop} placeholder={chat?.apply && chat.apply.stage !== 'review' ? 'Type your answer…' : 'Message Scout…'} />
+      {!atEnd && msgs.length > 0 && (
+        <button type="button" onClick={scrollDown} className="scout-jump" aria-label="Jump to the latest message"><ArrowDown20Regular className="size-5" /></button>
+      )}
+
+      <Composer value={draft} onChange={setDraft} onSend={() => send(draft)} busy={!!streaming} onStop={stop} placeholder={chat?.apply && chat.apply.stage !== 'review' ? 'Type your answer…' : 'Type message here…'} onQuick={(q) => send(q)} />
     </div>
   )
 }
@@ -258,7 +279,7 @@ function Hello({ profile, ranked, onAsk }: { profile: Profile; ranked: Ranked[];
   const fresh = mine.filter((r) => Date.now() - +new Date(r.job.firstSeen) < DAY).length
   return (
     <div className="flex min-h-[52vh] flex-col justify-center py-6">
-      <span className="scout-av mb-4 self-start"><Logo size={44} /></span>
+      <KaisOrb size={64} className="mb-5 self-start" />
       <h1 className="scout-hello text-[30px] leading-[1.1] font-bold tracking-[-0.04em] sm:text-[36px]">Hi, {name}.<br />How can I help you?</h1>
       <p className="mt-3 max-w-[560px] text-[14px] text-muted-foreground">
         {loading && !ranked.length ? <>I'm Scout, your job agent. I'm checking company careers pages for roles like {profile.targetRole || 'yours'} right now. Ask me anything while I look.</> : <>I'm Scout, your job agent. I'm watching <b className="text-foreground">{mine.length}</b> roles like {profile.targetRole || 'yours'}: <b className="text-foreground">{strong}</b> strong matches{fresh ? <>, <b className="text-foreground">{fresh}</b> new today</> : ''}. I can find roles, apply with you step by step, and keep your search moving.</>}
@@ -276,9 +297,10 @@ function Hello({ profile, ranked, onAsk }: { profile: Profile; ranked: Ranked[];
   )
 }
 
-function Composer({ value, onChange, onSend, busy, onStop, placeholder }: { value: string; onChange: (v: string) => void; onSend: () => void; busy: boolean; onStop: () => void; placeholder: string }) {
+function Composer({ value, onChange, onSend, busy, onStop, placeholder, onQuick }: { value: string; onChange: (v: string) => void; onSend: () => void; busy: boolean; onStop: () => void; placeholder: string; onQuick: (q: string) => void }) {
   const ta = useRef<HTMLTextAreaElement>(null)
   const [listening, setListening] = useState(false)
+  const [quick, setQuick] = useState(false)
   useEffect(() => { const el = ta.current; if (!el) return; el.style.height = 'auto'; el.style.height = `${Math.min(140, el.scrollHeight)}px` }, [value])
   // Voice input with the browser's own speech recognition, where it exists (Chrome, Edge, Android).
   type SR = { lang: string; interimResults: boolean; onresult: (e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void; onend: () => void; start: () => void }
@@ -296,28 +318,35 @@ function Composer({ value, onChange, onSend, busy, onStop, placeholder }: { valu
   }
   return (
     <form className="sticky bottom-[var(--tabbar)] z-20 -mx-3 bg-gradient-to-t from-background from-70% to-transparent px-3 pt-3 pb-3 sm:-mx-5 sm:px-5 md:bottom-0" onSubmit={(e) => { e.preventDefault(); onSend() }}>
+      {quick && (
+        <div className="scout-quick fade-in" role="menu" aria-label="Quick actions">
+          {STARTERS.map((q) => (
+            <button key={q} type="button" role="menuitem" onClick={() => { setQuick(false); onQuick(q) }}><Flash20Filled className="size-4 shrink-0 text-[#f59e0b]" />{q}</button>
+          ))}
+        </div>
+      )}
       <div className="scout-box">
+        <button type="button" className={`scout-bolt ${quick ? 'on' : ''}`} onClick={() => setQuick((q) => !q)} aria-label="Quick actions" aria-expanded={quick} disabled={busy}><Flash20Filled className="size-5" /></button>
         <textarea
           ref={ta}
           rows={1}
           value={value}
           onChange={(e) => onChange(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); onSend() } }}
+          onFocus={() => setQuick(false)}
           placeholder={listening ? 'Listening…' : placeholder}
           aria-label="Message Scout"
           enterKeyHint="send"
-          className="max-h-[140px] w-full resize-none bg-transparent px-1 py-1 text-[15px] leading-[1.45] font-medium outline-none placeholder:font-normal placeholder:text-muted-foreground"
+          className="max-h-[140px] min-w-0 flex-1 resize-none bg-transparent py-2 text-[15px] leading-[1.45] font-medium outline-none placeholder:font-normal placeholder:text-muted-foreground"
         />
-        <div className="flex items-center gap-1">
-          {Rec && <button type="button" className={`scout-tool ${listening ? 'on' : ''}`} onClick={listen} aria-label="Speak your message"><Mic20Regular className="size-[18px]" /></button>}
-          <span className="flex-1 text-center text-[11px] text-faint"><span className="hidden sm:inline">Scout prepares everything. You decide what gets sent.</span></span>
-          {busy ? (
-            <button type="button" className="scout-send stop" onClick={onStop} aria-label="Stop"><Stop20Filled className="size-4" /></button>
-          ) : (
-            <button type="submit" className="scout-send" disabled={!value.trim()} aria-label="Send"><ArrowUp20Filled className="size-[18px]" /></button>
-          )}
-        </div>
+        {Rec && <button type="button" className={`scout-mic ${listening ? 'on' : ''}`} onClick={listen} aria-label="Speak your message"><Mic20Regular className="size-5" /></button>}
+        {busy ? (
+          <button type="button" className="scout-send stop" onClick={onStop} aria-label="Stop"><Stop20Filled className="size-4" /></button>
+        ) : (
+          <button type="submit" className="scout-send" disabled={!value.trim()} aria-label="Send"><Send className="size-[18px]" /></button>
+        )}
       </div>
+      <p className="mt-1.5 hidden text-center text-[11px] text-faint sm:block">Scout prepares everything. You decide what gets sent.</p>
     </form>
   )
 }
@@ -356,7 +385,7 @@ function HistoryMenu({ onPick, onClose, onNew }: { onPick: (id: string) => void;
 // ---------- Action cards ----------
 interface CardProps {
   card: Card; byId: Map<string, Ranked>; profile: Profile; tracked: ReturnType<typeof useStore>['tracked']; track: ReturnType<typeof useStore>['track']
-  chat: Chat; isLast: boolean; onAsk: (q: string) => void; onStage: (s: ApplyStage) => void
+  chat: Chat; isLast: boolean; onAsk: (q: string) => void; onStage: (s: ApplyStage) => void; onSay: (text: string, follow?: string[]) => void
 }
 
 function Gone() {
@@ -391,35 +420,97 @@ function JobLine({ r, right }: { r: Ranked; right?: ReactNode }) {
   )
 }
 
-function JobsCard({ card, byId, onAsk, tracked }: CardProps & { card: Extract<Card, { type: 'jobs' }> }) {
+const LEVEL: Record<string, string> = { Intern: 'Internship', Junior: 'Entry level', Mid: 'Mid level', Senior: 'Senior level', Lead: 'Lead level', Manager: 'Manager level', Director: 'Director level', Executive: 'Executive' }
+
+function expText(min?: number, max?: number) {
+  if (min == null && max == null) return ''
+  if (min === 0 && !max) return 'Freshers welcome'
+  if (min != null && max != null && max !== min) return `${min}–${max} years`
+  return `${min ?? max}+ years`
+}
+
+/** The one line in gradient: why this role is worth a look. */
+function highlight(r: Ranked) {
+  const m = r.fit.matched
+  if (m.length) return `${r.fit.overall}% fit · you match ${m.slice(0, 2).join(', ')}${m.length > 2 ? ` and ${m.length - 2} more` : ''}`
+  return `${r.fit.overall}% fit for your profile`
+}
+
+/** Jobs as tall cards you can tick, with "Apply to all" and "I don't like these" under them: an agent's shortlist. */
+function JobsCard({ card, byId, onAsk, onSay, tracked, track, isLast }: CardProps & { card: Extract<Card, { type: 'jobs' }> }) {
   const nav = useNavigate()
+  const { hide, lastVisit } = useStore()
+  const [picked, setPicked] = useState<string[]>([])
   const list = card.ids.map((id) => byId.get(id)).filter(Boolean) as Ranked[]
-  if (!list.length) return <Gone />
+  if (!list.length) return <div className="scout-card text-[13.5px] text-muted-foreground">These roles are hidden or no longer listed.</div>
+  const open = list.filter((r) => !(tracked[r.job.id] && tracked[r.job.id].stage !== 'Saved'))
+  const chosen = picked.length ? list.filter((r) => picked.includes(r.job.id)) : list
+  const todo = chosen.filter((r) => open.includes(r))
+  const toggle = (id: string) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]))
+
+  // Saves every chosen role to My jobs, then starts the guided application with the first one.
+  const applyAll = () => {
+    if (!todo.length) return
+    for (const r of todo) if (!tracked[r.job.id]) track(r.job, 'Saved', r.fit.overall)
+    const first = todo[0]
+    onAsk(`Apply to #${card.ids.indexOf(first.job.id) + 1}, ${first.job.title} at ${first.job.company}`)
+    setPicked([])
+  }
+  const dislike = () => {
+    for (const r of chosen) hide(r.job.id)
+    setPicked([])
+    const n = chosen.length
+    onSay(`Got it. I've hidden ${n === 1 ? 'that role' : `those ${n} roles`} and won't show ${n === 1 ? 'it' : 'them'} again. Tell me what to look for instead, or try one of these:`, ['Show remote roles', "What's new for me today?", "Who's hiring people like me?"])
+  }
+
   return (
-    <div className="scout-card !p-1.5">
-      {list.map((r, i) => {
+    <div className="space-y-2.5">
+      {list.map((r) => {
         const t = tracked[r.job.id]
+        const on = picked.includes(r.job.id)
+        const exp = expText(r.job.expMin, r.job.expMax)
+        const fresh = !!lastVisit && +new Date(r.job.firstSeen) > +new Date(lastVisit)
         return (
-          <div key={r.job.id} className="rounded-xl p-2.5 hover:bg-muted/60">
-            <JobLine r={r} />
-            <div className="mt-2 flex flex-wrap items-center gap-1.5 pl-[52px]">
-              {r.fit.matched.slice(0, 3).map((s) => <span key={s} className="tag tag-green">{s}</span>)}
-              <span className="text-[12px] text-muted-foreground">{timeAgo(r.job.postedAt || r.job.firstSeen)}</span>
-              <span className="flex-1" />
-              {t && t.stage !== 'Saved' ? (
-                <span className="flex items-center gap-1 text-[12.5px] font-semibold text-success"><Check className="size-3.5" />{t.stage}</span>
-              ) : (
-                <button type="button" className="btn btn-primary btn-sm" onClick={() => onAsk(`Apply to #${i + 1}, ${r.job.title} at ${r.job.company}`)}>Apply in chat</button>
-              )}
-              <button type="button" className="btn btn-outline btn-sm" onClick={() => nav(`/jobs/${encodeURIComponent(r.job.id)}`)}>View</button>
+          <div key={r.job.id} className={`neo-job ${on ? 'on' : ''}`}>
+            <button type="button" className="absolute inset-0 rounded-[inherit]" onClick={() => nav(`/jobs/${encodeURIComponent(r.job.id)}`)} aria-label={`Open ${r.job.title} at ${r.job.company}`} />
+            <div className="pointer-events-none relative flex items-start gap-3 pr-8">
+              <span className="neo-logo"><CompanyLogo name={r.job.company} domain={r.job.domain} size={44} /></span>
+              <div className="min-w-0 flex-1 pt-0.5">
+                <p className="text-[15.5px] leading-snug font-bold tracking-[-0.01em]">{r.job.title}</p>
+                <p className="mt-0.5 truncate text-[13px] text-muted-foreground">{r.job.company}<span className="text-faint"> · #{card.ids.indexOf(r.job.id) + 1}</span></p>
+              </div>
             </div>
+            <label className="neo-check">
+              <input type="checkbox" checked={on} onChange={() => toggle(r.job.id)} aria-label={`Select ${r.job.title} at ${r.job.company}`} />
+              <span aria-hidden="true"><Check className="size-3.5" /></span>
+            </label>
+            <div className="pointer-events-none relative mt-3 space-y-1.5 text-[13.5px] text-soft">
+              <p className="flex items-center gap-2"><MapPin className="size-4 shrink-0 text-muted-foreground" /><span className="truncate">{r.job.location}{r.job.remote && !/remote/i.test(r.job.location) ? ' · Remote' : ''}</span></p>
+              {exp && <p className="flex items-center gap-2"><Briefcase className="size-4 shrink-0 text-muted-foreground" />{exp}</p>}
+            </div>
+            <div className="pointer-events-none relative mt-3 flex flex-wrap gap-1.5">
+              {LEVEL[r.job.seniority] && <span className="neo-chip">{LEVEL[r.job.seniority]}</span>}
+              {r.job.remote && <span className="neo-chip">Remote</span>}
+              {fresh && <span className="neo-chip new">New</span>}
+              {t && <span className="neo-chip ok"><Check className="size-3" />{t.stage}</span>}
+              <span className="neo-chip">{timeAgo(r.job.postedAt || r.job.firstSeen)}</span>
+            </div>
+            <p className="neo-hl pointer-events-none relative mt-3"><Sparkles className="size-4 shrink-0" /><span>{highlight(r)}</span></p>
           </div>
         )
       })}
       {card.total > list.length && (
-        <Link to={card.q ? `/jobs?q=${encodeURIComponent(card.q)}` : '/jobs'} className="flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-[13px] font-semibold text-primary hover:bg-muted/60">
+        <Link to={card.q ? `/jobs?q=${encodeURIComponent(card.q)}` : '/jobs'} className="flex items-center justify-center gap-1.5 rounded-xl py-2 text-[13px] font-semibold text-primary hover:bg-muted/60">
           See all {card.total} in Jobs <ArrowRight className="size-4" />
         </Link>
+      )}
+      {isLast && (
+        <div className="flex flex-wrap gap-2 pt-1">
+          <button type="button" className="neo-act primary" onClick={applyAll} disabled={!todo.length}>
+            {picked.length ? `Apply to ${picked.length} selected` : 'Apply to all'}<ArrowUp20Filled className="size-4 rotate-45" />
+          </button>
+          <button type="button" className="neo-act" onClick={dislike}><ThumbDislike16Regular className="size-4" />{picked.length ? 'Not these' : "I don't like these"}</button>
+        </div>
       )}
     </div>
   )

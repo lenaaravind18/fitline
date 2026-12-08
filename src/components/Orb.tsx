@@ -136,7 +136,13 @@ const SPARKLE = 'M12 0C12.9 7.2 16.8 11.1 24 12C16.8 12.9 12.9 16.8 12 24C11.1 1
 const Spark = ({ className }: { className: string }) => <svg className={`kspk ${className}`} viewBox="0 0 24 24"><path d={SPARKLE} /></svg>
 
 /** The Kais sphere: glass ball, Bloop inside, highlight and sparkles. */
-export function KaisOrb({ size = 96, busy = false, className = '' }: { size?: number; busy?: boolean; className?: string }) {
+export function KaisOrb({ size = 96, busy = false, still = false, className = '' }: { size?: number; busy?: boolean; still?: boolean; className?: string }) {
+  // `still` draws the CSS sphere without WebGL: for small avatars repeated down a chat, since browsers cap live WebGL contexts.
+  if (still) return (
+    <div className={`kais-float kais-mini ${className}`} style={{ ['--orb' as string]: `${size}px` }} aria-hidden="true">
+      <div className="kais-orb"><span className="kais-fallback" /><i className="kais-shine" /></div>
+    </div>
+  )
   return (
     <div className={`kais-float ${busy ? 'is-busy' : ''} ${className}`} style={{ ['--orb' as string]: `${size}px` }} aria-hidden="true">
       <div className={`kais-orb ${busy ? 'is-busy' : ''}`}>

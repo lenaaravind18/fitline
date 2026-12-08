@@ -14,7 +14,7 @@ Stack: Vite, React 19, TypeScript, Tailwind 4, HashRouter, Fluent UI icons. Must
 - `src/lib/jobs.ts`: job sources (Greenhouse, Lever, Ashby boards, Workday and IBM through `api/bigco.js`, Remotive, Arbeitnow).
 - `src/lib/match.ts`: fit scoring. `src/lib/skills.ts`: skill catalogue (incl. AI Tools).
 - `src/lib/city.ts`, `src/lib/experience.ts`: shared City and Experience filters (Home + Jobs + Scout).
-- `src/lib/scout.ts` + `src/pages/Scout.tsx`: Scout, the chat job agent (KEBS "Ask Kais" style), Naukri-style apply in chat.
+- `src/lib/scout.ts` + `src/pages/Scout.tsx`: Scout, the chat job agent. Agent-style layout: Kais orb avatar (still CSS orb for older messages, WebGL only while answering), tickable job cards (`.neo-job`), "Apply to all" (saves to My jobs, starts guided apply with the first) and "I don't like these" (hides), bolt quick-actions + mic + send composer. Naukri-style apply in chat.
 - `src/components/ApplySheet.tsx`: in-app apply window. `src/components/ApplyKit.tsx`: contacts, notes, tailored resume.
 - `src/components/ParseLoader.tsx`: onboarding loaders with % and time left.
 - `api/people.js` (Serper, LinkedIn profiles), `api/bigco.js` (Workday + IBM).

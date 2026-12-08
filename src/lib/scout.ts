@@ -96,10 +96,12 @@ const FILLER = new Set(['show', 'me', 'find', 'any', 'some', 'jobs', 'job', 'rol
 /** The job a message is about: "the first one", a company or title named in it, or the job in focus. */
 function jobFrom(text: string, c: Ctx): Ranked | undefined {
   const t = norm(text)
-  const shown = (c.chat.lastJobs || []).map((id) => c.ranked.find((r) => r.job.id === id)).filter(Boolean) as Ranked[]
-  for (const [w, i] of Object.entries(ORDINALS)) if (new RegExp(`\\b${w}\\b`).test(t) && shown[i]) return shown[i]
+  // Positions stay as Scout showed them, even after you hide one of the roles.
+  const at = (c.chat.lastJobs || []).map((id) => c.ranked.find((r) => r.job.id === id))
+  const shown = at.filter(Boolean) as Ranked[]
+  for (const [w, i] of Object.entries(ORDINALS)) if (new RegExp(`\\b${w}\\b`).test(t) && at[i]) return at[i]
   const n = t.match(/\b#?([1-9])\b/)
-  if (n && shown[+n[1] - 1] && /\b(apply|number|no|#)\b/.test(t)) return shown[+n[1] - 1]
+  if (n && at[+n[1] - 1] && /\b(apply|number|no|#)\b/.test(t)) return at[+n[1] - 1]
   const pool = shown.concat(c.ranked)
   const byCompany = pool.find((r) => r.job.company.length > 2 && t.includes(norm(r.job.company)))
   if (byCompany) return byCompany
