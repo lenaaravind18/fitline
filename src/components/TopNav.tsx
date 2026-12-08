@@ -1,10 +1,11 @@
 import { Menu, MenuItem, MenuLabel, MenuSeparator } from './Dropdown'
-import { ChevronDown, Edit, LogOut, Moon, ResumeIcon, Search, Sun, UserRound } from './icons'
-import { useEffect, useState, type FormEvent } from 'react'
+import { ChevronDown, ChevronRight, Edit, LogOut, Moon, ResumeIcon, Search, Sun, UserRound, X } from './icons'
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useStore } from '../lib/store'
 import { BellIcon, BriefcaseIcon, HomeIcon, ScoutIcon, TrackerIcon } from './TabIcons'
-import { Avatar, Logo } from './ui'
+import { Avatar, Cover, Logo } from './ui'
 import { AvatarPicker } from './AvatarPicker'
 
 export function useNewMatches() {
@@ -154,66 +155,174 @@ function DesktopHeader() {
   )
 }
 
-/** LinkedIn-app style: your photo on the left, search in the middle, one action on the right. */
+/** Phone header: your photo (opens the side menu) and a search pill, like the big job apps. */
 function PhoneHeader() {
-  const { profile, theme, toggleTheme } = useStore()
-  const nav = useNavigate()
+  const { profile } = useStore()
   const { q, setQ, submit } = useSearch()
+  const [menu, setMenu] = useState(false)
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-nav/85 pt-[env(safe-area-inset-top)] backdrop-blur-xl md:hidden">
-      <div className="flex h-[56px] items-center gap-2.5 px-3">
-        <button type="button" onClick={() => nav('/profile')} aria-label="Your profile" className="grid size-11 shrink-0 place-items-center">
+      <div className="flex h-[56px] items-center gap-2 px-2.5">
+        <button type="button" onClick={() => setMenu(true)} aria-label="Open menu" aria-haspopup="dialog" aria-expanded={menu} className="grid size-11 shrink-0 place-items-center rounded-full active:bg-muted">
           <Avatar name={profile?.name || 'You'} size={34} />
         </button>
         <form onSubmit={submit} className="relative flex-1" role="search">
-          <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Search className="pointer-events-none absolute top-1/2 left-3.5 size-[18px] -translate-y-1/2 text-muted-foreground" />
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Search jobs"
+            placeholder="Search jobs, skills, companies"
             aria-label="Search jobs"
             enterKeyHint="search"
-            className="h-10 w-full rounded-full border border-transparent bg-muted pr-3 pl-9 text-[16px] outline-none placeholder:text-muted-foreground focus:border-ring"
+            className="h-11 w-full rounded-full border border-transparent bg-muted pr-4 pl-10 text-[16px] outline-none placeholder:text-muted-foreground focus:border-ring"
           />
         </form>
-        <button type="button" onClick={toggleTheme} aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'} className="grid size-11 shrink-0 place-items-center rounded-full text-muted-foreground active:bg-muted">
-          {theme === 'dark' ? <Sun className="size-[22px]" /> : <Moon className="size-[22px]" />}
-        </button>
       </div>
+      {menu && <PhoneMenu onClose={() => setMenu(false)} />}
     </header>
   )
 }
 
-/** LinkedIn-app bottom bar: five tabs, solid bar, filled icon + top indicator on the active tab. */
+/** Full-screen side menu on phones: who you are, your numbers, then everything else in one list. */
+function PhoneMenu({ onClose }: { onClose: () => void }) {
+  const { profile, ranked, tracked, theme, toggleTheme, setProfile } = useStore()
+  const nav = useNavigate()
+  const loc = useLocation()
+  const alerts = useNewMatches().length
+  const [picking, setPicking] = useState(false)
+  const [start] = useState(loc.key)
+
+  // Close when the route changes or on Escape, and keep the page underneath still.
+  useEffect(() => { if (loc.key !== start) onClose() }, [loc.key, start, onClose])
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    window.addEventListener('keydown', onKey)
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = prev }
+  }, [onClose])
+
+  const t = Object.values(tracked)
+  const go = (to: string) => () => nav(to)
+  const stats = profile
+    ? [
+        { n: ranked.filter((r) => r.fit.overall >= profile.minFit).length, label: 'Matches', to: '/jobs' },
+        { n: t.filter((x) => x.stage === 'Saved').length, label: 'Saved', to: '/tracker' },
+        { n: t.filter((x) => x.stage !== 'Saved').length, label: 'Applied', to: '/tracker' },
+      ]
+    : []
+
+  if (picking) return <AvatarPicker name={profile?.name || 'You'} onClose={() => setPicking(false)} />
+
+  return createPortal(
+    <div className="drawer-in fixed inset-0 z-[55] flex flex-col overflow-y-auto overscroll-contain bg-card md:hidden" role="dialog" aria-modal="true" aria-label="Menu">
+      <Cover height={130} className="shrink-0">
+        <button type="button" onClick={onClose} aria-label="Close menu" className="absolute top-[calc(10px+env(safe-area-inset-top))] right-3 grid size-11 place-items-center rounded-full bg-black/30 text-white backdrop-blur-md active:bg-black/45">
+          <X className="size-5" />
+        </button>
+      </Cover>
+
+      <div className="relative -mt-12 px-5">
+        <button type="button" onClick={() => setPicking(true)} aria-label="Change avatar and cover" className="rounded-full">
+          <Avatar name={profile?.name || 'You'} size={84} className="ring-4 ring-[var(--card)]" />
+        </button>
+        <p className="mt-2 truncate text-[22px] leading-tight font-bold tracking-[-0.02em]">{profile?.name || 'You'}</p>
+        {profile?.headline && <p className="mt-0.5 line-clamp-2 text-[14px] text-muted-foreground">{profile.headline}</p>}
+        <button type="button" onClick={go('/profile')} className="mt-1.5 text-[14px] font-semibold text-primary">View profile</button>
+
+        {stats.length > 0 && (
+          <div className="mt-4 grid grid-cols-3 gap-2">
+            {stats.map((x) => (
+              <button key={x.label} type="button" onClick={go(x.to)} className="card press !rounded-2xl px-3 py-2.5 text-left">
+                <p className="font-mono text-[20px] leading-tight font-semibold tabular-nums">{x.n}</p>
+                <p className="text-[12px] font-semibold text-muted-foreground">{x.label}</p>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <nav className="mt-5 flex-1 px-4" aria-label="Menu">
+        <p className="px-1 pb-1 text-[11px] font-semibold tracking-[.09em] text-muted-foreground uppercase">Your profile</p>
+        <MenuRow icon={<UserRound />} onClick={go('/profile')}>View and edit profile</MenuRow>
+        <MenuRow icon={<Edit />} onClick={() => setPicking(true)}>Change avatar and cover</MenuRow>
+        <MenuRow icon={<ResumeIcon />} onClick={go('/welcome')}>Upload a new resume</MenuRow>
+
+        <p className="px-1 pt-4 pb-1 text-[11px] font-semibold tracking-[.09em] text-muted-foreground uppercase">Jobs</p>
+        <MenuRow icon={<ScoutIcon className="size-5" />} onClick={go('/scout')}>Scout, your job agent</MenuRow>
+        <MenuRow icon={<TrackerIcon className="size-5" />} onClick={go('/tracker')} count={t.length}>My jobs</MenuRow>
+        <MenuRow icon={<BellIcon className="size-5" />} onClick={go('/alerts')} count={alerts}>Alerts</MenuRow>
+
+        <p className="px-1 pt-4 pb-1 text-[11px] font-semibold tracking-[.09em] text-muted-foreground uppercase">Settings</p>
+        <button type="button" role="switch" aria-checked={theme === 'dark'} onClick={toggleTheme} className="m-li">
+          <span className="ic">{theme === 'dark' ? <Moon /> : <Sun />}</span>
+          <span className="flex-1">Dark mode</span>
+          <span className="m-switch" aria-hidden="true" aria-checked={theme === 'dark'} />
+        </button>
+        {profile && (
+          <button
+            type="button"
+            className="m-li text-danger"
+            onClick={() => {
+              if (confirm('Remove your resume profile from this phone? Your saved jobs stay.')) {
+                setProfile(null)
+                nav('/welcome')
+              }
+            }}
+          >
+            <span className="ic !bg-[var(--tag-red-bg)] !text-danger"><LogOut /></span>
+            <span className="flex-1">Start over</span>
+          </button>
+        )}
+      </nav>
+
+      <p className="px-5 pt-4 pb-[calc(20px+env(safe-area-inset-bottom))] text-[12px] leading-snug text-muted-foreground">
+        Free. Your resume stays on this phone and is never uploaded.
+      </p>
+    </div>,
+    document.body,
+  )
+}
+
+function MenuRow({ icon, onClick, count, children }: { icon: ReactNode; onClick: () => void; count?: number; children: ReactNode }) {
+  return (
+    <button type="button" onClick={onClick} className="m-li">
+      <span className="ic">{icon}</span>
+      <span className="flex-1">{children}</span>
+      {!!count && <span className="grid h-6 min-w-6 place-items-center rounded-full bg-primary px-1.5 font-mono text-[12px] font-semibold text-primary-foreground">{count > 99 ? '99+' : count}</span>}
+      <ChevronRight className="size-4 text-muted-foreground" />
+    </button>
+  )
+}
+
+/** Bottom bar: five tabs; the active one gets its filled icon on a brand-tinted pill. */
 function PhoneTabBar() {
   const { tracked } = useStore()
   const alerts = useNewMatches().length
   const trackedCount = Object.keys(tracked).length
   const tabs = [
     { to: '/', label: 'Home', Icon: HomeIcon, end: true, badge: 0 },
-    { to: '/tracker', label: 'My jobs', Icon: TrackerIcon, end: false, badge: trackedCount, muted: true },
-    { to: '/scout', label: 'Scout', Icon: ScoutIcon, end: false, badge: 0 },
-    { to: '/alerts', label: 'Alerts', Icon: BellIcon, end: false, badge: alerts },
     { to: '/jobs', label: 'Jobs', Icon: BriefcaseIcon, end: false, badge: 0 },
+    { to: '/scout', label: 'Scout', Icon: ScoutIcon, end: false, badge: 0 },
+    { to: '/tracker', label: 'My jobs', Icon: TrackerIcon, end: false, badge: trackedCount, muted: true },
+    { to: '/alerts', label: 'Alerts', Icon: BellIcon, end: false, badge: alerts },
   ]
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-nav pb-[env(safe-area-inset-bottom)] md:hidden" aria-label="Main">
-      <div className="flex h-[56px]">
+    <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-nav/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden" aria-label="Main">
+      <div className="flex h-[58px]">
         {tabs.map(({ to, label, Icon, end, badge, muted }) => (
           <NavLink
             key={to}
             to={to}
             end={end}
             className={({ isActive }) =>
-              `relative flex flex-1 flex-col items-center justify-center gap-[3px] text-[11px] leading-none transition-colors active:bg-muted ${isActive ? 'font-semibold text-foreground' : 'font-medium text-muted-foreground'}`
+              `relative flex flex-1 flex-col items-center justify-center gap-1 text-[11px] leading-none transition-colors ${isActive ? 'font-semibold text-primary' : 'font-medium text-muted-foreground active:text-foreground'}`
             }
           >
             {({ isActive }) => (
               <>
-                {isActive && <span className="absolute top-0 left-1/2 h-[2px] w-12 -translate-x-1/2 rounded-b-full bg-foreground" aria-hidden="true" />}
-                <span className="relative">
-                  <Icon active={isActive} className="size-6" />
-                  {badge > 0 && <Badge n={badge} muted={muted} />}
+                <span className={`relative grid h-7 w-14 place-items-center rounded-full transition-colors ${isActive ? 'bg-primary-soft' : ''}`}>
+                  <span className="relative"><Icon active={isActive} className="size-6" />{badge > 0 && <Badge n={badge} muted={muted} />}</span>
                 </span>
                 {label}
               </>

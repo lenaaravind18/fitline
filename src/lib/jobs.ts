@@ -238,7 +238,7 @@ function guessDomain(url: string) {
 // IndexedDB, not localStorage: thousands of jobs are several MB, past localStorage's ~5 MB cap.
 const DB = 'fitline'
 const STORE = 'kv'
-const TTL = 6 * 60 * 60 * 1000
+export const TTL = 6 * 60 * 60 * 1000
 
 function idb(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {

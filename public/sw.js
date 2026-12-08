@@ -1,7 +1,7 @@
 // Fitwise service worker: makes the app open offline and load instantly once installed.
 // Job data is cached by the app itself (IndexedDB); this only caches the app's own files
 // and company logos.
-const VERSION = 'fitwise-v2'
+const VERSION = 'fitwise-v3'
 const SHELL = ['./', './index.html', './manifest.webmanifest', './favicon.svg', './icons/icon-192.png']
 
 self.addEventListener('install', (e) => {
@@ -37,6 +37,8 @@ self.addEventListener('fetch', (e) => {
   const own = url.origin === self.location.origin
   const logo = url.hostname === 'www.google.com' && url.pathname.startsWith('/s2/favicons')
   if (!own && !logo) return // job APIs go straight to the network
+  // The update check and our own API must always be fresh.
+  if (own && (url.pathname.endsWith('/version.json') || url.pathname.startsWith('/api/'))) return
   e.respondWith(
     caches.open(VERSION).then(async (c) => {
       const hit = await c.match(req)

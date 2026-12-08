@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { BOARDS, cacheFresh, loadAllJobs, readCache, roleQuery, type FeedStatus, type Job } from './jobs'
+import { BOARDS, cacheFresh, loadAllJobs, readCache, roleQuery, TTL, type FeedStatus, type Job } from './jobs'
 import { rankJobs, type Ranked } from './match'
 import { setNativeTheme } from './native'
 import type { Profile } from './parse'
@@ -160,6 +160,20 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       live = false
       abort.current?.abort()
     }
+  }, [refresh])
+
+  // Keep the feed live: when the app comes back to the screen (or every half hour while it stays
+  // open) and the jobs are older than the cache window, fetch fresh ones in the background.
+  const stale = useRef({ fetchedAt, loading })
+  useEffect(() => { stale.current = { fetchedAt, loading } }, [fetchedAt, loading])
+  useEffect(() => {
+    const maybe = () => {
+      const { fetchedAt: at, loading: busy } = stale.current
+      if (document.visibilityState === 'visible' && !busy && at && Date.now() - at > TTL) refresh()
+    }
+    document.addEventListener('visibilitychange', maybe)
+    const id = setInterval(maybe, 30 * 60 * 1000)
+    return () => { document.removeEventListener('visibilitychange', maybe); clearInterval(id) }
   }, [refresh])
 
   // Changing the target role re-searches the big employers (after the first load has settled).

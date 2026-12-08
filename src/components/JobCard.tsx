@@ -1,16 +1,20 @@
-import { Bookmark, BookmarkCheck, EyeOff, MapPin } from './icons'
+import { Bookmark, BookmarkCheck, EyeOff, MapPin, X } from './icons'
 import { Link } from 'react-router-dom'
 import type { Ranked } from '../lib/match'
-import { timeAgo } from '../lib/match'
+import { fitTone, timeAgo } from '../lib/match'
+import { useIsPhone } from '../lib/useMedia'
 import { useStore } from '../lib/store'
 import { CompanyLogo, FitRing } from './ui'
 
 /** A feed post: one matched job with the "why" up front, like a LinkedIn update. */
 export function JobPost({ r, rank }: { r: Ranked; rank?: number }) {
   const { tracked, track, hide, lastVisit } = useStore()
+  const phone = useIsPhone()
   const { job, fit } = r
   const saved = tracked[job.id]
   const isNew = +new Date(job.firstSeen) > lastVisit
+
+  if (phone) return <PhoneJobCard r={r} rank={rank} isNew={isNew} />
 
   return (
     <article className="card m-flat fade-in overflow-hidden">
@@ -56,6 +60,63 @@ export function JobPost({ r, rank }: { r: Ranked; rank?: number }) {
         </button>
         <Link to={`/jobs/${encodeURIComponent(job.id)}`} className="btn btn-outline btn-sm ml-auto">Why it fits</Link>
       </div>
+    </article>
+  )
+}
+
+const FIT_TAG = { green: 'tag-green', amber: 'tag-amber', neutral: 'tag-neutral' } as const
+
+/**
+ * Phone job card, laid out like the big job apps: the whole card opens the job, X dismisses it,
+ * and the footer carries the fit, when it was posted and a bookmark.
+ */
+export function PhoneJobCard({ r, rank, isNew }: { r: Ranked; rank?: number; isNew?: boolean }) {
+  const { tracked, track, hide } = useStore()
+  const { job, fit } = r
+  const saved = tracked[job.id]
+  const to = `/jobs/${encodeURIComponent(job.id)}`
+  const extra = fit.matched.length - 3
+
+  return (
+    <article className="card m-flat fade-in relative">
+      <Link to={to} className="press block p-4 pr-12">
+        <div className="flex items-start gap-3">
+          <CompanyLogo name={job.company} domain={job.domain} size={44} />
+          <div className="min-w-0 flex-1">
+            <p className="line-clamp-2 text-[16px] leading-snug font-bold tracking-[-0.01em]">{job.title}</p>
+            <p className="truncate text-[14px] text-soft">{job.company}</p>
+            <p className="truncate text-[13px] text-muted-foreground">{job.location}{job.remote && !/remote/i.test(job.location) ? ' · Remote' : ''}</p>
+          </div>
+        </div>
+        {fit.matched.length > 0 && (
+          <div className="mt-3 flex flex-wrap gap-1.5">
+            {fit.matched.slice(0, 3).map((s) => <span key={s} className="m-chip ok">{s}</span>)}
+            {extra > 0 && <span className="m-chip">+{extra}</span>}
+          </div>
+        )}
+      </Link>
+
+      <div className="flex items-center gap-2 border-t border-border py-1 pr-1 pl-4">
+        <span className={`tag ${FIT_TAG[fitTone(fit.overall)]}`}>{fit.overall}% fit</span>
+        <span className="min-w-0 truncate text-[12.5px] text-muted-foreground">
+          {isNew ? <b className="font-semibold text-primary">New</b> : rank !== undefined && rank < 3 ? `#${rank + 1} for you` : null}
+          {(isNew || (rank !== undefined && rank < 3)) && job.postedAt ? ' · ' : ''}
+          {job.postedAt && timeAgo(job.postedAt)}
+        </span>
+        <button
+          type="button"
+          onClick={() => track(job, saved ? null : 'Saved', fit.overall)}
+          aria-pressed={!!saved}
+          aria-label={saved ? `Saved (${saved.stage}). Remove from My jobs` : 'Save job'}
+          className={`ml-auto grid size-11 shrink-0 place-items-center rounded-full active:bg-muted ${saved ? 'text-primary' : 'text-muted-foreground'}`}
+        >
+          {saved ? <BookmarkCheck className="size-[22px]" /> : <Bookmark className="size-[22px]" />}
+        </button>
+      </div>
+
+      <button type="button" onClick={() => hide(job.id)} aria-label={`Not for me: hide ${job.title}`} className="absolute top-1.5 right-1.5 grid size-11 place-items-center rounded-full text-muted-foreground active:bg-muted">
+        <X className="size-5" />
+      </button>
     </article>
   )
 }

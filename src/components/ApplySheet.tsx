@@ -192,13 +192,13 @@ export function ApplySheet({ job, fit, html, descHtml, onClose }: { job: Job; fi
           </header>
 
           {/* Phone: one side at a time */}
-          <div className="flex border-b border-border bg-nav p-1.5 md:hidden" role="tablist">
+          <div className="border-b border-border bg-nav px-3 py-2 md:hidden"><div className="m-seg" role="tablist">
             {(['form', 'kit'] as const).map((t) => (
-              <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={`flex-1 rounded-md py-1.5 text-[13px] transition-colors ${tab === t ? 'bg-card font-semibold shadow-sm' : 'text-muted-foreground'}`}>
+              <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => setTab(t)}>
                 {t === 'form' ? 'Application form' : 'Your details'}
               </button>
             ))}
-          </div>
+          </div></div>
 
           <div className="grid min-h-0 flex-1 md:grid-cols-[minmax(0,1fr)_380px]">
             <div className={`min-h-0 ${tab === 'form' ? 'block' : 'hidden'} md:block`}>

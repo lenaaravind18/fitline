@@ -33,7 +33,7 @@ export function Tracker() {
     <div className="pb-tabbar mx-auto max-w-[1180px] px-4 pt-5">
       <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
         <div>
-          <h1 className="text-[22px] font-bold tracking-tight">Application tracker</h1>
+          <h1 className="text-[22px] font-bold tracking-tight max-md:text-[26px]"><span className="md:hidden">My jobs</span><span className="max-md:hidden">Application tracker</span></h1>
           <p className="text-[13.5px] text-muted-foreground"><span className="hidden md:inline">Drag a card to move it, or use the arrows. </span><span className="md:hidden">Use the arrows to move a role along. </span>Everything stays on this device.</p>
         </div>
         <div className="hidden gap-2 text-[12.5px] md:flex">
@@ -49,12 +49,12 @@ export function Tracker() {
         </div>
       ) : phone ? (
         <>
-          <div className="no-scrollbar -mx-4 mb-3 flex gap-1.5 overflow-x-auto px-4" role="tablist" aria-label="Stages">
+          <div className="m-seg mb-3" role="tablist" aria-label="Stages">
             {STAGES.map((s) => {
               const n = items.filter(([, t]) => t.stage === s).length
               return (
-                <button key={s} type="button" role="tab" aria-selected={tab === s} onClick={() => setTab(s)} className={`btn btn-sm shrink-0 ${tab === s ? 'btn-primary' : 'btn-outline'}`}>
-                  {s} <span className={`font-mono text-[12px] ${tab === s ? 'text-white/80' : 'text-muted-foreground'}`}>{n}</span>
+                <button key={s} type="button" role="tab" aria-selected={tab === s} onClick={() => setTab(s)}>
+                  {s} <span className="n">{n}</span>
                 </button>
               )
             })}
@@ -65,7 +65,7 @@ export function Tracker() {
               const si = STAGES.indexOf(t.stage)
               return <TrackCard key={id} id={id} t={t} onDrag={() => {}} prev={STAGES[si - 1]} next={STAGES[si + 1]} onMove={(s) => move(id, s)} onRemove={() => track(t.job as Job, null)} />
             })}
-            {!items.some(([, t]) => t.stage === tab) && <p className="card py-10 text-center text-[13.5px] text-muted-foreground">Nothing in {tab} yet.</p>}
+            {!items.some(([, t]) => t.stage === tab) && <p className="card py-10 max-md:!rounded-2xl text-center text-[13.5px] text-muted-foreground">Nothing in {tab} yet.</p>}
           </div>
         </>
       ) : (
@@ -103,7 +103,7 @@ function TrackCard({ id, t, onDrag, prev, next, onMove, onRemove }: { id: string
   const { setNote } = useStore()
   const [noteOpen, setNoteOpen] = useState(false)
   return (
-    <article draggable={!('ontouchstart' in window)} onDragStart={() => onDrag(id)} onDragEnd={() => onDrag(null)} className="card cursor-grab p-3 active:cursor-grabbing">
+    <article draggable={!('ontouchstart' in window)} onDragStart={() => onDrag(id)} onDragEnd={() => onDrag(null)} className="card cursor-grab p-3 active:cursor-grabbing max-md:!rounded-2xl max-md:p-4">
       <div className="flex gap-2.5">
         <CompanyLogo name={t.job.company} domain={t.job.domain} size={34} />
         <div className="min-w-0 flex-1">

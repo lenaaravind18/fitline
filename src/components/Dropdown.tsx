@@ -247,6 +247,7 @@ export function Select<T extends string>({
         type="button"
         aria-haspopup="listbox"
         aria-expanded={p.open}
+        data-active={variant === 'chip' ? !!active : undefined}
         aria-controls={p.open ? id : undefined}
         aria-label={`${label}: ${current?.label || placeholder || 'none'}`}
         onClick={() => p.setOpen((o) => !o)}

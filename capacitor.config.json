@@ -13,5 +13,10 @@
       "backgroundColor": "#17181b",
       "overlaysWebView": false
     }
+  },
+  "server": {
+    "url": "https://fitline-nu.vercel.app",
+    "errorPath": "offline.html",
+    "androidScheme": "https"
   }
 }

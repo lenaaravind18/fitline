@@ -30,3 +30,4 @@ dist-ssr
 *.jks
 *.keystore
 keystore.properties
+.claude/

@@ -264,8 +264,38 @@ body { overscroll-behavior-y: none; }
 @media (max-width: 767px) {
   /* Phone feed: cards sit inset from the screen edge with rounded corners, like the KEBS app. */
   .m-flat { margin-inline: 12px; border-radius: 16px; }
-  /* Bars that should still run edge to edge (the sticky filter row). */
-  .m-bar { border-radius: 0; box-shadow: none; border-bottom: 1px solid var(--border); }
+  /* The sticky filter row: no card, just a frosted strip over the page. */
+  .m-bar { border-radius: 0; box-shadow: none; background: color-mix(in srgb, var(--background) 88%, transparent); backdrop-filter: blur(18px) saturate(160%); -webkit-backdrop-filter: blur(18px) saturate(160%); }
+
+  /* KEBS mobile "choice" pills for filters: soft grey, ink-filled when on, 36px tall. */
+  .m-pill { height: 36px !important; padding: 0 14px !important; border-radius: 999px !important; gap: 6px; font-size: 13.5px !important; font-weight: 600 !important;
+    background: var(--muted) !important; color: var(--soft) !important; box-shadow: none !important; }
+  .m-pill svg { width: 15px; height: 15px; }
+  .m-pill[aria-selected=true], .m-pill[aria-pressed=true], .m-pill[data-active=true] { background: var(--foreground) !important; color: var(--background) !important; }
+}
+
+/* KEBS segmented control: a pill track, the chosen tab lifts onto a card. */
+.m-seg { display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--muted); overflow-x: auto; scrollbar-width: none; }
+.m-seg::-webkit-scrollbar { display: none; }
+.m-seg > button { flex: 1 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 999px; font-size: 13.5px; font-weight: 600; color: var(--muted-foreground); white-space: nowrap; transition: background-color .15s, color .15s; }
+.m-seg > button[aria-selected=true] { background: var(--card); color: var(--foreground); box-shadow: 0 1px 2px rgb(0 0 0 / .12), 0 0 0 1px var(--border); }
+.m-seg .n { font-family: var(--font-mono); font-size: 12px; color: var(--muted-foreground); }
+
+/* Small KEBS chip for skills on phone job cards. */
+.m-chip { display: inline-flex; align-items: center; height: 24px; padding: 0 9px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; background: var(--muted); color: var(--soft); }
+.m-chip.ok { background: var(--tag-green-bg); color: var(--tag-green-text); }
+
+/* Side menu rows: an icon tile, a label, a chevron. */
+.m-li { display: flex; width: 100%; align-items: center; gap: 14px; min-height: 52px; padding: 6px 4px; text-align: left; font-size: 15px; font-weight: 600; border-radius: 12px; }
+.m-li:active { background: var(--muted); }
+.m-li .ic { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; flex: none; background: var(--muted); color: var(--soft); }
+.m-li .ic svg { width: 20px; height: 20px; }
+.m-switch { position: relative; width: 46px; height: 28px; border-radius: 999px; background: var(--track); flex: none; transition: background-color .2s; }
+.m-switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / .25); transition: transform .25s cubic-bezier(.2,.8,.2,1); }
+.m-switch[aria-checked=true] { background: var(--primary); }
+.m-switch[aria-checked=true]::after { transform: translateX(18px); }
+
+@media (max-width: 767px) {
   .btn { height: 40px; }
   .btn-sm { height: 34px; }
   .input { height: 44px; font-size: 16px; } /* 16px stops iOS zooming into inputs */

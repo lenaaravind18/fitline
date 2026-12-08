@@ -1,9 +1,9 @@
 import { ArrowLeft, Briefcase, Calendar, Clock, FitIcon, LevelIcon, Loader2, MapPin, Search, Share2, X } from '../components/icons'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { JobRow } from '../components/JobCard'
+import { JobRow, PhoneJobCard } from '../components/JobCard'
 import { Select as KebsSelect } from '../components/Dropdown'
-import { DetailSkeleton, RowsSkeleton } from '../components/Skeletons'
+import { DetailSkeleton, FeedSkeleton, RowsSkeleton } from '../components/Skeletons'
 import { JobDetail, useDescription } from '../components/JobDetail'
 import { ApplyKit } from '../components/ApplyKit'
 import type { Job } from '../lib/jobs'
@@ -22,7 +22,7 @@ const LEVELS = { any: 'Any level', entry: 'Intern / Entry', mid: 'Mid', senior: 
 const PAGE = 40
 
 export function Jobs() {
-  const { ranked, jobs, loading, profile } = useStore()
+  const { ranked, jobs, loading, profile, lastVisit } = useStore()
   const [params, setParams] = useSearchParams()
   const { id } = useParams()
   const nav = useNavigate()
@@ -170,7 +170,7 @@ export function Jobs() {
   if (phone) {
     return (
       <div className="pb-tabbar">
-        <div className="sticky top-[calc(57px+env(safe-area-inset-top))] z-20 border-b border-border bg-nav/90 backdrop-blur-xl">
+        <div className="m-bar sticky top-[calc(57px+env(safe-area-inset-top))] z-20">
           {q && (
             <div className="flex items-center gap-2 px-4 pt-2.5">
               <span className="tag tag-blue">“{q}”</span>
@@ -179,9 +179,18 @@ export function Jobs() {
           )}
           <div className="no-scrollbar flex gap-2 overflow-x-auto px-4 py-2.5">{filters}</div>
         </div>
-        <div className="card m-flat mt-2">
-          {heading}
-          {rows}
+        <div className="px-4 pt-3 pb-2">
+          <p className="text-[17px] font-bold tracking-tight">{q ? `“${q}”` : `Top matches for ${profile?.targetRole || 'you'}`}</p>
+          <p className="flex items-center gap-1.5 text-[12.5px] text-muted-foreground">
+            {list.length.toLocaleString('en-IN')} results, ranked by fit
+            {loading && <><Loader2 className="size-3 animate-spin" />updating</>}
+          </p>
+        </div>
+        <div className="space-y-3">
+          {!jobs.length && loading && <FeedSkeleton />}
+          {jobs.length > 0 && !list.length && <div className="card m-flat"><Empty icon={<Search className="size-5" />} title="No roles match these filters" body="Loosen a filter or try a broader search." action={<button type="button" className="btn btn-outline btn-sm" onClick={resetFilters}>Clear filters</button>} /></div>}
+          {list.slice(0, shown).map((r) => <PhoneJobCard key={r.job.id} r={r} isNew={+new Date(r.job.firstSeen) > lastVisit} />)}
+          {shown < list.length && <button type="button" className="btn btn-outline mx-3 w-[calc(100%-1.5rem)]" onClick={() => setShown((n) => n + PAGE)}>Show more ({(list.length - shown).toLocaleString('en-IN')} left)</button>}
         </div>
       </div>
     )
@@ -230,7 +239,7 @@ export function Jobs() {
 
 /** KEBS secondary chip (hlm button, secondary, sm); the active state uses the brand tint. */
 const chip = (on: boolean) =>
-  `inline-flex h-[30px] shrink-0 cursor-pointer items-center gap-1.5 rounded-md px-2.5 text-[13px] leading-none font-medium transition-[background-color,color,box-shadow] duration-150 ease-power3-out ${on ? 'bg-primary-soft text-primary shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--primary)_45%,transparent)]' : 'bg-secondary text-secondary-foreground shadow-raised hover:bg-muted'}`
+  `m-pill inline-flex h-[30px] shrink-0 cursor-pointer items-center gap-1.5 rounded-md px-2.5 text-[13px] leading-none font-medium transition-[background-color,color,box-shadow] duration-150 ease-power3-out ${on ? 'bg-primary-soft text-primary shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--primary)_45%,transparent)]' : 'bg-secondary text-secondary-foreground shadow-raised hover:bg-muted'}`
 
 const FILTER_ICON: Record<string, ReactNode> = { City: <MapPin />, Experience: <Clock />, Fit: <FitIcon />, Level: <LevelIcon />, Posted: <Calendar /> }
 
@@ -240,6 +249,7 @@ function Select({ label, value, onChange, options }: { label: string; value: str
     <KebsSelect
       variant="chip"
       size="sm"
+      className="m-pill"
       label={label}
       value={value}
       onChange={onChange}

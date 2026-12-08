@@ -74,7 +74,7 @@ export function Home() {
       <main className="min-w-0 space-y-3">
         <InstallBanner />
         <PhoneSummary strong={strong} saved={t.filter((x) => x.stage === 'Saved').length} applied={t.filter((x) => x.stage !== 'Saved').length} />
-        <Card className="m-bar sticky top-[calc(57px+env(safe-area-inset-top))] z-20 p-3 md:static md:p-4">
+        <Card className="m-bar sticky top-[calc(57px+env(safe-area-inset-top))] z-20 p-3 max-md:py-2 md:static md:p-4">
           <div className="hidden items-center gap-3 md:flex">
             <Avatar name={profile.name} size={44} />
             <Link to="/scout" className="flex h-11 flex-1 items-center gap-2 rounded-full px-4 text-[13.5px] text-muted-foreground shadow-[inset_0_0_0_1px_var(--input)] hover:bg-muted">
@@ -83,13 +83,13 @@ export function Home() {
           </div>
           <div className="no-scrollbar -mx-3 flex gap-1.5 overflow-x-auto px-3 md:mx-0 md:mt-3 md:px-0 md:pb-0.5" role="tablist" aria-label="Filter matches">
             {FILTERS.map((f) => (
-              <button key={f} type="button" role="tab" aria-selected={filter === f} onClick={() => { setFilter(f); setShown(PAGE) }} className={`btn btn-sm shrink-0 ${filter === f ? 'bg-[var(--tag-green-bg)] text-[var(--tag-green-text)] shadow-[inset_0_0_0_1px_var(--tag-green-border)]' : 'btn-outline'}`}>
+              <button key={f} type="button" role="tab" aria-selected={filter === f} onClick={() => { setFilter(f); setShown(PAGE) }} className={`btn btn-sm m-pill shrink-0 ${filter === f ? 'bg-[var(--tag-green-bg)] text-[var(--tag-green-text)] shadow-[inset_0_0_0_1px_var(--tag-green-border)]' : 'btn-outline'}`}>
                 {f}
               </button>
             ))}
-            <span className="mx-0.5 w-px shrink-0 self-stretch bg-border" aria-hidden="true" />
-            <Select variant="chip" size="sm" label="City" value={city} onChange={(v) => { setCity(v); setShown(PAGE) }} options={CITY_OPTIONS} active={city !== 'any'} icon={<MapPin />} align="end" />
-            <Select variant="chip" size="sm" label="Experience" value={exp} onChange={(v) => { setExp(v); setShown(PAGE) }} options={EXP_OPTIONS} active={exp !== 'any'} icon={<Clock />} align="end" />
+            <span className="mx-0.5 w-px shrink-0 self-stretch bg-border max-md:my-2" aria-hidden="true" />
+            <Select variant="chip" size="sm" className="m-pill" label="City" value={city} onChange={(v) => { setCity(v); setShown(PAGE) }} options={CITY_OPTIONS} active={city !== 'any'} icon={<MapPin />} align="end" />
+            <Select variant="chip" size="sm" className="m-pill" label="Experience" value={exp} onChange={(v) => { setExp(v); setShown(PAGE) }} options={EXP_OPTIONS} active={exp !== 'any'} icon={<Clock />} align="end" />
           </div>
         </Card>
 
@@ -146,27 +146,30 @@ function PhoneSummary({ strong, saved, applied }: { strong: number; saved: numbe
   const { profile } = useStore()
   if (!profile) return null
   return (
-    <Link to="/profile" className="card press mx-3 mt-3 flex items-center gap-3 p-4 md:hidden">
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-[20px] leading-tight font-bold tracking-tight">Hi {profile.name.split(' ')[0]}</p>
-        <p className="truncate text-[13px] text-muted-foreground">{profile.headline}</p>
+    <div className="px-4 pt-4 md:hidden">
+      <p className="text-[13px] font-semibold text-muted-foreground">{greeting()}</p>
+      <h1 className="truncate text-[26px] leading-tight font-bold tracking-[-0.03em]">{profile.name.split(' ')[0]}</h1>
+      <div className="mt-3 grid grid-cols-3 gap-2">
+        <Mini n={strong} label="Matches" to="/jobs" />
+        <Mini n={saved} label="Saved" to="/tracker" />
+        <Mini n={applied} label="Applied" to="/tracker" />
       </div>
-      <div className="flex gap-4 text-center">
-        <Mini n={strong} label="Matches" />
-        <Mini n={saved} label="Saved" />
-        <Mini n={applied} label="Applied" />
-      </div>
-    </Link>
+    </div>
   )
 }
 
-function Mini({ n, label }: { n: number; label: string }) {
+function greeting() {
+  const h = new Date().getHours()
+  return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'
+}
+
+function Mini({ n, label, to }: { n: number; label: string; to: string }) {
   const { jobs, loading } = useStore()
   return (
-    <div>
-      <p className="font-mono text-[17px] leading-tight font-semibold text-primary tabular-nums">{!jobs.length && loading && label === 'Matches' ? <NumberBone className="h-[18px] w-8" /> : n}</p>
-      <p className="text-[11px] text-muted-foreground">{label}</p>
-    </div>
+    <Link to={to} className="card press px-3 py-2.5 !rounded-2xl">
+      <p className="font-mono text-[20px] leading-tight font-semibold tabular-nums">{!jobs.length && loading && label === 'Matches' ? <NumberBone className="h-[22px] w-9" /> : n}</p>
+      <p className="text-[12px] font-semibold text-muted-foreground">{label}</p>
+    </Link>
   )
 }
 

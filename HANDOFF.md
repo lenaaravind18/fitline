@@ -24,10 +24,18 @@ Stack: Vite, React 19, TypeScript, Tailwind 4, HashRouter, Fluent UI icons. Must
 - Optional `GEMINI_API_KEY` (free, aistudio.google.com) so Scout can answer free-form questions.
 - Optional Adzuna or Jooble key for TCS, Wipro, Virtusa, Deloitte, EY, KPMG.
 
-## In progress (next steps)
-1. Phone cards: `.m-flat` now insets cards 12px with 16px corners; the sticky filter row uses `.m-bar`. Done, needs a look on a real phone.
-2. Restyle phone filters, tabs, chips and cards to match the user's KEBS workspace mobile app
-   (reference: `C:\Users\LenaAravindS\Downloads\kebs-mobile-app`, see `styles.css`, `extra.css`, `js/ui.js`).
-3. Full-screen side menu on phones, opened from the avatar in `PhoneHeader` (`src/components/TopNav.tsx`):
-   profile header with cover, Matches/Saved/Applied, View profile, Change avatar and cover, Upload a new resume,
-   Scout, My jobs, Alerts, dark mode, Start over. Slide-in classes `drawer-in` / `drawer-fade` are already in `src/index.css`.
+## Auto-update
+- Every build writes `dist/version.json` (`vite.config.ts`); `src/lib/update.ts` checks it every 5 min and on return to the screen,
+  then reloads when the app comes back to the screen or on the next tab change (never while typing or with a dialog open).
+- The job feed refreshes in the background when the app returns to the screen and the cache is over 6 hours old (`src/lib/store.tsx`).
+- The Android app now loads the live site (`capacitor.config.json` `server.url`), so it updates with every Vercel deploy.
+  `public/offline.html` shows if it is opened offline the very first time. Existing APK installs must install one new APK
+  (their saved profile does not carry over, since the app's origin changed).
+
+## Phone UI (done)
+- KEBS mobile styles in `src/index.css`: `.m-pill` filter pills, `.m-seg` segmented tabs, `.m-chip`, `.m-li` menu rows, `.m-switch`.
+- `PhoneJobCard` in `src/components/JobCard.tsx` (Home + Jobs on phones). Full-screen side menu `PhoneMenu` in `src/components/TopNav.tsx`.
+
+## Next steps
+1. Look at it on a real phone (cards, sticky filter row, side menu, safe areas).
+2. There is no git remote yet, so the GitHub APK workflow has never run: push to GitHub, then Actions > Android app.
