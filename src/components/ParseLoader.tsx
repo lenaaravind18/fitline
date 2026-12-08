@@ -24,40 +24,25 @@ function useEta(pct: number) {
   return `About ${Math.ceil(eta)} s left`
 }
 
-function Progress({ title, sub, pct, stages, stage, details, doc = true, left }: { title: string; sub?: string; pct: number; stages: string[]; stage: number; details?: (string | undefined)[]; doc?: boolean; left?: string }) {
+function Progress({ title, sub, pct, stages, stage, details, left }: { title: string; sub?: string; pct: number; stages: string[]; stage: number; details?: (string | undefined)[]; left?: string }) {
   const shown = Math.round(pct)
   const guess = useEta(shown)
   const eta = left ?? guess
   return (
     <div className="mt-5 rounded-lg border border-input bg-background/40 px-5 py-6" role="status" aria-live="polite" aria-busy={pct < 100}>
       <div className="flex items-center gap-4">
-        {doc ? (
-          <div className="relative h-[76px] w-[60px] shrink-0 overflow-hidden rounded-[6px] border border-input bg-card" aria-hidden="true">
-            <div className="space-y-[5px] p-2">
-              <div className="h-[5px] w-[60%] rounded-full bg-[var(--faint)]" />
-              <div className="h-[3px] w-[40%] rounded-full bg-[var(--faint)] opacity-60" />
-              {[90, 75, 85, 60, 80, 70, 50].map((w, i) => (
-                <div key={i} className="h-[3px] rounded-full bg-[var(--faint)] opacity-60" style={{ width: `${w}%` }} />
-              ))}
-            </div>
-            <div className="scan-line pointer-events-none absolute inset-x-0 top-0 h-5" />
-          </div>
-        ) : (
-          <div className="relative grid size-[60px] shrink-0 place-items-center" aria-hidden="true">
-            <svg viewBox="0 0 60 60" className="absolute inset-0 -rotate-90">
-              <circle cx="30" cy="30" r="26" fill="none" stroke="var(--muted)" strokeWidth="5" />
-              <circle cx="30" cy="30" r="26" fill="none" stroke="var(--primary)" strokeWidth="5" strokeLinecap="round" className="transition-[stroke-dashoffset] duration-500 ease-out" strokeDasharray={163.4} strokeDashoffset={163.4 * (1 - shown / 100)} />
-            </svg>
-          </div>
-        )}
+        <div className="relative grid size-[68px] shrink-0 place-items-center">
+          <svg viewBox="0 0 68 68" className="absolute inset-0 -rotate-90" aria-hidden="true">
+            <circle cx="34" cy="34" r="30" fill="none" stroke="var(--muted)" strokeWidth="5" />
+            <circle cx="34" cy="34" r="30" fill="none" stroke={shown >= 100 ? 'var(--success)' : 'var(--primary)'} strokeWidth="5" strokeLinecap="round" className="transition-[stroke-dashoffset,stroke] duration-500 ease-out" strokeDasharray={188.5} strokeDashoffset={188.5 * (1 - shown / 100)} />
+          </svg>
+          <p className="relative text-[17px] leading-none font-semibold tracking-[-0.02em] tabular-nums">{shown}<span className="text-[11px] font-medium text-muted-foreground">%</span></p>
+        </div>
         <div className="min-w-0 flex-1">
           <p className="text-[14px] font-medium">{title}</p>
           {sub && <p className="truncate text-[12.5px] text-muted-foreground">{sub}</p>}
         </div>
-        <div className="text-right">
-          <p className="font-mono text-[22px] leading-none font-semibold tabular-nums">{shown}%</p>
-          <p className="mt-1 text-[11.5px] whitespace-nowrap text-muted-foreground">{eta}</p>
-        </div>
+        <p className="shrink-0 self-start pt-1 text-[12px] whitespace-nowrap text-muted-foreground tabular-nums">{eta}</p>
       </div>
 
       <ol className="mt-5 space-y-2.5">
@@ -150,5 +135,5 @@ export function MatchLoader({ profile, onDone }: { profile: Profile; onDone: () 
     return () => clearTimeout(t)
   }, [done, onDone])
 
-  return <Progress title="Finding your jobs" sub={`For ${role}${profile.location ? ` · ${profile.location}` : ''}`} pct={Math.max(pct, 3)} stages={stages} stage={stage} details={details} doc={false} />
+  return <Progress title="Finding your jobs" sub={`For ${role}${profile.location ? ` · ${profile.location}` : ''}`} pct={Math.max(pct, 3)} stages={stages} stage={stage} details={details} />
 }
