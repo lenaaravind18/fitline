@@ -38,6 +38,8 @@
   .icons { justify-self:center; padding-right:8px; display:flex; gap:6px; align-items:center; }
   iframe { position:absolute; inset:0; width:100%; height:100%; border:0; display:block; background:#fff; }
   /* Dark app: white status bar and home indicator, like iOS. */
+  /* SVG shapes fill black by default: make the icons follow the text colour, so they turn white in dark mode. */
+  .status svg { fill:currentColor; }
   .phone.dark .status { color:#fff; }
   .phone.dark .home-bar { background:#fff; }
   .phone.dark .screen { background:#000; }
