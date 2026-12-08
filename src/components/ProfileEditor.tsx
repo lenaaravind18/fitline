@@ -1,6 +1,7 @@
 import { Plus, X } from './icons'
 import { useState } from 'react'
 import type { Profile } from '../lib/parse'
+import { suggestRoles } from '../lib/roles'
 import { searchSkills, SKILL_BY_NAME, SKILLS_BY_CATEGORY, type SkillCategory } from '../lib/skills'
 
 const REGIONS: Profile['regions'][number][] = ['India', 'Remote', 'Anywhere']
@@ -29,7 +30,7 @@ export function ProfileEditor({ value, onChange }: { value: Profile; onChange: (
         <Field label="Name" id="pf-name">
           <input id="pf-name" className="input" value={value.name} onChange={(e) => set('name', e.target.value)} />
         </Field>
-        <Field label="Role you want" id="pf-role" hint="Drives role alignment, e.g. Data Analyst">
+        <Field label="Main role you want" id="pf-role" hint="Your best fit, e.g. UI/UX Designer">
           <input id="pf-role" className="input" value={value.targetRole} onChange={(e) => set('targetRole', e.target.value)} placeholder="e.g. Backend Engineer" />
         </Field>
         <Field label="Years of experience" id="pf-years" hint="Full-time work, internships count as part">
@@ -39,6 +40,8 @@ export function ProfileEditor({ value, onChange }: { value: Profile; onChange: (
           <input id="pf-city" className="input" value={value.location} onChange={(e) => set('location', e.target.value)} placeholder="e.g. Bengaluru" />
         </Field>
       </div>
+
+      <RolesField value={value} onChange={(roles) => set('roles', roles)} />
 
       <div>
         <p className="mb-1.5 text-[13px] font-semibold">Where you want to work</p>
@@ -159,6 +162,49 @@ function Field({ label, id, hint, children }: { label: string; id: string; hint?
       <label htmlFor={id} className="mb-1.5 block text-[13px] font-semibold">{label}</label>
       {children}
       {hint && <p className="mt-1 text-[12px] text-muted-foreground">{hint}</p>}
+    </div>
+  )
+}
+
+/** Extra roles the user would take. Jobs for any of them rank as their kind of role across the app. */
+function RolesField({ value, onChange }: { value: Profile; onChange: (roles: string[]) => void }) {
+  const [text, setText] = useState('')
+  const roles = value.roles || []
+  const taken = [value.targetRole, ...roles]
+  const add = (r: string) => {
+    const role = r.trim().replace(/\s+/g, ' ')
+    if (role && !taken.some((t) => t.toLowerCase() === role.toLowerCase())) onChange([...roles, role])
+    setText('')
+  }
+  const remove = (r: string) => onChange(roles.filter((x) => x !== r))
+  const ideas = suggestRoles(value.targetRole, taken, 8)
+  return (
+    <div>
+      <p className="text-[13px] font-semibold">Also show me jobs for</p>
+      <p className="mb-2 text-[12.5px] text-muted-foreground">Add every kind of role you'd take. Jobs for any of them count as your matches.</p>
+      {roles.length > 0 && (
+        <ul className="mb-2.5 flex flex-wrap gap-2" aria-label="Your extra roles">
+          {roles.map((r) => (
+            <li key={r} className="inline-flex h-9 items-center gap-1 rounded-full bg-primary-soft ps-3.5 pe-1 text-[14px] font-medium text-primary">
+              {r}
+              <button type="button" onClick={() => remove(r)} aria-label={`Remove ${r}`} className="grid size-7 place-items-center rounded-full hover:bg-primary/10"><X className="size-3.5" /></button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); add(text) }}>
+        <input className="input flex-1" value={text} onChange={(e) => setText(e.target.value)} placeholder="Type a role, e.g. Product Designer" aria-label="Add a role" enterKeyHint="done" />
+        <button type="submit" className="btn btn-outline" disabled={!text.trim()}><Plus className="size-4" />Add</button>
+      </form>
+      {ideas.length > 0 && (
+        <div className="mt-2.5 flex flex-wrap gap-2" aria-label="Suggested roles">
+          {ideas.map((r) => (
+            <button key={r} type="button" onClick={() => add(r)} className="inline-flex h-9 items-center gap-1 rounded-full px-3.5 text-[14px] font-medium text-soft shadow-[inset_0_0_0_1px_var(--line-strong)] hover:bg-muted">
+              <Plus className="size-3.5" />{r}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   )
 }

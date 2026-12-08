@@ -28,6 +28,7 @@ export {
   Copy20Regular as Copy,
   Delete20Regular as Trash2,
   Dismiss20Regular as X,
+  Navigation20Regular as Hamburger,
   DocumentArrowUp20Regular as FileUp,
   DocumentPerson20Regular as ResumeIcon,
   DocumentText20Regular as FileText,

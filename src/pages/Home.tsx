@@ -6,12 +6,15 @@ import { JobPost } from '../components/JobCard'
 import { FeedSkeleton, NumberBone, SideListSkeleton } from '../components/Skeletons'
 import { useNewMatches } from '../components/TopNav'
 import { Avatar, Card, CompanyLogo, Cover, Empty, SectionTitle } from '../components/ui'
-import { ageDays, onTrack, timeAgo } from '../lib/match'
+import { ageDays, timeAgo } from '../lib/match'
 import { roleFamilies, SKILL_BY_NAME, type SkillCategory } from '../lib/skills'
 import { useStore } from '../lib/store'
 import { CITY_OPTIONS, inCity, setCity, useCity } from '../lib/city'
 import { EXP_OPTIONS, inYears, setExp, useExp } from '../lib/experience'
 import { Select } from '../components/Dropdown'
+import { useIsPhone } from '../lib/useMedia'
+import { RoleTitle } from '../components/RoleSwitch'
+import { forRole, useRoleView } from '../lib/roles'
 
 const FILTERS = ['Best fit', 'New', 'Remote', 'Entry level', 'Senior'] as const
 type Filter = (typeof FILTERS)[number]
@@ -19,15 +22,17 @@ const PAGE = 15
 
 export function Home() {
   const { profile, ranked, jobs, loading, tracked } = useStore()
+  const phone = useIsPhone()
   const [filter, setFilter] = useState<Filter>('Best fit')
   const [shown, setShown] = useState(PAGE)
   const newMatches = useNewMatches()
   const city = useCity()
   const exp = useExp()
+  const roleView = useRoleView()
 
   const list = useMemo(() => {
-    // Every tab shows only roles in your track; other jobs are one search away on the Jobs page.
-    const mine = ranked.filter((r) => onTrack(r.fit) && inCity(r.job, city) && (exp === 'any' || inYears(r.job, exp)))
+    // Every tab shows only your kinds of role (all of them, or the one picked in the title); other jobs are one search away on Jobs.
+    const mine = (profile ? forRole(ranked, profile, roleView) : []).filter((r) => inCity(r.job, city) && (exp === 'any' || inYears(r.job, exp)))
     switch (filter) {
       case 'New': return mine.filter((r) => ageDays(r.job) <= 7)
       case 'Remote': return mine.filter((r) => r.job.remote)
@@ -35,7 +40,7 @@ export function Home() {
       case 'Senior': return mine.filter((r) => ['Senior', 'Lead', 'Manager'].includes(r.job.seniority))
       default: return mine
     }
-  }, [ranked, filter, city, exp])
+  }, [ranked, filter, city, exp, profile, roleView])
 
   if (!profile) return null
   const strong = ranked.filter((r) => r.fit.overall >= profile.minFit).length
@@ -74,7 +79,8 @@ export function Home() {
       <main className="min-w-0 space-y-3">
         <InstallBanner />
         <PhoneSummary strong={strong} saved={t.filter((x) => x.stage === 'Saved').length} applied={t.filter((x) => x.stage !== 'Saved').length} />
-        <Card className="m-bar sticky top-[calc(57px+var(--sat))] z-20 p-3 max-md:py-2 md:static md:p-4">
+        <div className="hidden md:block"><RoleTitle /></div>
+        <Card className="m-bar m-bar-page sticky top-[calc(57px+var(--sat))] z-20 p-3 max-md:py-2 md:static md:p-4">
           <div className="hidden items-center gap-3 md:flex">
             <Avatar name={profile.name} size={44} />
             <Link to="/scout" className="flex h-11 flex-1 items-center gap-2 rounded-full px-4 text-[13.5px] text-muted-foreground shadow-[inset_0_0_0_1px_var(--input)] hover:bg-muted">
@@ -88,8 +94,8 @@ export function Home() {
               </button>
             ))}
             <span className="mx-0.5 w-px shrink-0 self-stretch bg-border max-md:my-2" aria-hidden="true" />
-            <Select variant="chip" size="sm" className="m-pill" label="City" value={city} onChange={(v) => { setCity(v); setShown(PAGE) }} options={CITY_OPTIONS} active={city !== 'any'} icon={<MapPin />} align="end" />
-            <Select variant="chip" size="sm" className="m-pill" label="Experience" value={exp} onChange={(v) => { setExp(v); setShown(PAGE) }} options={EXP_OPTIONS} active={exp !== 'any'} icon={<Clock />} align="end" />
+            <Select variant="chip" size="sm" className="m-pill" sheet={phone} multiple label="City" value={city} onChange={(v) => { setCity(v); setShown(PAGE) }} options={CITY_OPTIONS} active={city !== 'any'} icon={<MapPin />} align="end" />
+            <Select variant="chip" size="sm" className="m-pill" sheet={phone} multiple label="Experience" value={exp} onChange={(v) => { setExp(v); setShown(PAGE) }} options={EXP_OPTIONS} active={exp !== 'any'} icon={<Clock />} align="end" />
           </div>
         </Card>
 
@@ -141,31 +147,19 @@ export function Home() {
   )
 }
 
-/** Phone only: the profile rail is hidden, so its numbers sit in one strip above the feed. */
+/** Phone only: your numbers in one line, under the role title in the header. */
 function PhoneSummary({ strong, saved, applied }: { strong: number; saved: number; applied: number }) {
-  const { profile } = useStore()
+  const { profile, jobs, loading } = useStore()
   if (!profile) return null
   return (
-    <div className="px-4 pt-4 md:hidden">
-      {/* The greeting lives in the top bar on phones */}
+    <div className="px-4 pt-3 md:hidden">
       <h1 className="sr-only">Your matches</h1>
-      <div className="grid grid-cols-3 gap-2">
-        <Mini n={strong} label="Matches" to="/jobs" />
-        <Mini n={saved} label="Saved" to="/tracker" />
-        <Mini n={applied} label="Applied" to="/tracker" />
-      </div>
+      <p className="text-[13px] text-muted-foreground">
+        <Link to="/jobs" className="active:opacity-60"><b className="font-semibold text-foreground tabular-nums">{!jobs.length && loading ? '…' : strong}</b> matches</Link>
+        {' · '}<Link to="/tracker" className="active:opacity-60"><b className="font-semibold text-foreground tabular-nums">{saved}</b> saved</Link>
+        {' · '}<Link to="/tracker" className="active:opacity-60"><b className="font-semibold text-foreground tabular-nums">{applied}</b> applied</Link>
+      </p>
     </div>
-  )
-}
-
-
-function Mini({ n, label, to }: { n: number; label: string; to: string }) {
-  const { jobs, loading } = useStore()
-  return (
-    <Link to={to} className="card press px-3 py-2.5 !rounded-2xl">
-      <p className="font-mono text-[20px] leading-tight font-semibold tabular-nums">{!jobs.length && loading && label === 'Matches' ? <NumberBone className="h-[22px] w-9" /> : n}</p>
-      <p className="text-[12px] font-semibold text-muted-foreground">{label}</p>
-    </Link>
   )
 }
 

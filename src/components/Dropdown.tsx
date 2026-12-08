@@ -217,7 +217,7 @@ export interface Option<T extends string> { value: T; label: string; hint?: stri
  * The chosen option carries the KEBS status dot.
  */
 export function Select<T extends string>({
-  value, onChange, options, label, variant = 'field', size = 'default', active, icon, className, align = 'start', placeholder, short, sheet,
+  value, onChange, options, label, variant = 'field', size = 'default', active, icon, className, align = 'start', placeholder, short, sheet, multiple,
 }: {
   value: T; onChange: (v: T) => void; options: Option<T>[]; label: string
   variant?: 'field' | 'chip'; size?: 'default' | 'sm'; active?: boolean; icon?: ReactNode; className?: string; align?: Align; placeholder?: string
@@ -225,11 +225,22 @@ export function Select<T extends string>({
   short?: boolean
   /** Phones: open the choices as a bottom sheet instead of a popover. */
   sheet?: boolean
+  /** Tick several choices; the value is them joined with commas, 'any' when none. */
+  multiple?: boolean
 }) {
   const p = usePopover(align, variant === 'field')
   const id = useId()
-  const current = options.find((o) => o.value === value)
-  const pick = (v: T) => { onChange(v); p.close() }
+  const chosen = multiple ? value.split(',').filter((v) => v && v !== 'any') : []
+  const current = multiple ? (chosen.length > 1 ? undefined : options.find((o) => o.value === (chosen[0] ?? 'any'))) : options.find((o) => o.value === value)
+  const isOn = (v: string) => (multiple ? (v === 'any' ? !chosen.length : chosen.includes(v)) : v === value)
+  const toggle = (v: string) => {
+    if (v === 'any') return onChange('any' as T)
+    const next = chosen.includes(v) ? chosen.filter((x) => x !== v) : [...chosen, v]
+    onChange((next.join(',') || 'any') as T)
+  }
+  const pick = (v: T) => { if (multiple) toggle(v); else { onChange(v); p.close() } }
+  // Chip text: the label until something is picked, then the choice, or "City · 2" for several.
+  const chipText = multiple && chosen.length > 1 ? `${label} · ${chosen.length}` : short && !active ? label : current?.label || placeholder
   const [sheetOpen, setSheetOpen] = useState(false)
 
   const trigger = variant === 'field'
@@ -255,25 +266,34 @@ export function Select<T extends string>({
         aria-expanded={p.open}
         data-active={variant === 'chip' ? !!active : undefined}
         aria-controls={p.open ? id : undefined}
-        aria-label={`${label}: ${current?.label || placeholder || 'none'}`}
+        aria-label={`${label}: ${multiple && chosen.length > 1 ? `${chosen.length} chosen` : current?.label || placeholder || 'none'}`}
         onClick={() => (sheet ? setSheetOpen(true) : p.setOpen((o) => !o))}
         onKeyDown={(e) => { if (!sheet && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); p.setOpen(true) } }}
         className={cx(trigger, className)}
       >
         {icon && <span className={cx('grid [&_svg]:size-3.5', active ? '' : 'text-subtle')}>{icon}</span>}
-        <span className="line-clamp-1">{short && !active ? label : current?.label || placeholder}</span>
+        <span className="line-clamp-1">{chipText}</span>
         <ChevronDown className={cx('size-3.5 shrink-0 transition-transform duration-200 ease-power3-out', variant === 'field' ? 'ms-auto text-muted-foreground' : active ? '' : 'text-subtle', p.open && 'rotate-180')} />
       </button>
       {sheetOpen && (
-        <Sheet title={label} onClose={() => setSheetOpen(false)}>
-          <div role="radiogroup" aria-label={label} className="pb-2">
-            {options.map((o) => <SheetOption key={o.value} label={o.label} hint={o.hint} selected={o.value === value} onSelect={() => { onChange(o.value); setSheetOpen(false) }} />)}
+        <Sheet
+          title={label}
+          onClose={() => setSheetOpen(false)}
+          footer={multiple ? (close) => (<>
+            <button type="button" className="btn btn-outline h-12 flex-1 rounded-xl text-[15px]" onClick={() => onChange('any' as T)} disabled={!chosen.length}>Clear</button>
+            <button type="button" className="btn btn-primary h-12 flex-[2] rounded-xl text-[15px]" onClick={close}>Done</button>
+          </>) : undefined}
+        >
+          <div role={multiple ? 'group' : 'radiogroup'} aria-label={label} className="pb-2">
+            {options.filter((o) => !(multiple && o.value === 'any')).map((o) => (
+              <SheetOption key={o.value} multi={multiple} label={o.label} hint={o.hint} selected={isOn(o.value)} onSelect={() => (multiple ? toggle(o.value) : (onChange(o.value), setSheetOpen(false)))} />
+            ))}
           </div>
         </Sheet>
       )}
       <Panel p={p} role="listbox" label={label} className="min-w-36">
         {options.map((o) => {
-          const sel = o.value === value
+          const sel = isOn(o.value)
           return (
             <button
               key={o.value}

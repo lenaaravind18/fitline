@@ -10,6 +10,8 @@ export interface Profile {
   years: number
   skills: string[]
   targetRole: string
+  /** More roles you'd take ("Product Designer", "UI/UX Developer"). Jobs matching any of them count as your kind of role. */
+  roles?: string[]
   experience: Experience[]
   education: string[]
   regions: ('India' | 'Remote' | 'Anywhere')[]
@@ -229,8 +231,20 @@ function guessRoleFromSkills(skills: string[]) {
   return ''
 }
 
+/** Spells out short role names so they match job titles: "PM" -> "Product Manager". */
+export function expandRole(role: string) {
+  return role.replace(/PMs?/g, 'Product Manager').replace(/TPM/g, 'Technical Program Manager').replace(/SDE/gi, 'Software Engineer')
+}
+
+/** Every role the user wants: the main one first, then the extras, without repeats. */
+export function allRoles(p: Profile) {
+  const seen = new Set<string>()
+  return [p.targetRole, ...(p.roles || [])].map((r) => r.trim()).filter((r) => r && !seen.has(r.toLowerCase()) && seen.add(r.toLowerCase()))
+}
+
 export function profileFamilies(p: Profile) {
   const fams = new Set<string>(roleFamilies(p.targetRole))
+  for (const r of p.roles || []) roleFamilies(expandRole(r)).forEach((f) => fams.add(f))
   for (const e of p.experience.slice(0, 2)) roleFamilies(e.title).forEach((f) => fams.add(f))
   return [...fams]
 }

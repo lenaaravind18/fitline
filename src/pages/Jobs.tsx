@@ -3,6 +3,8 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { JobRow, PhoneJobCard } from '../components/JobCard'
 import { Select as KebsSelect } from '../components/Dropdown'
+import { RoleChip } from '../components/RoleSwitch'
+import { forRole, useRoleView } from '../lib/roles'
 import { DetailSkeleton, FeedSkeleton, RowsSkeleton } from '../components/Skeletons'
 import { JobDetail, useDescription } from '../components/JobDetail'
 import { ApplyKit } from '../components/ApplyKit'
@@ -10,7 +12,7 @@ import type { Job } from '../lib/jobs'
 import type { Fit } from '../lib/match'
 import { Bone } from '../components/Skeletons'
 import { Empty } from '../components/ui'
-import { ageDays, contextFor, inRegions, isFresh, MAX_AGE_DAYS, onTrack, scoreJob, type Ranked } from '../lib/match'
+import { ageDays, contextFor, inRegions, isFresh, MAX_AGE_DAYS, scoreJob, type Ranked } from '../lib/match'
 import { norm } from '../lib/skills'
 import { useStore } from '../lib/store'
 import { CITY_LABELS, inCity, setCity, useCity } from '../lib/city'
@@ -31,11 +33,12 @@ export function Jobs() {
   const [minFit, setMinFit] = useState(0)
   const [remote, setRemote] = useState(false)
   const [posted, setPosted] = useState<keyof typeof POSTED>('any')
-  const [level, setLevel] = useState<keyof typeof LEVELS>('any')
+  const [level, setLevel] = useState('any') // one or more LEVELS keys, comma-separated
   const [everywhere, setEverywhere] = useState(false)
   const [otherRoles, setOtherRoles] = useState(false)
   const city = useCity()
   const exp = useExp()
+  const roleView = useRoleView()
   const [shown, setShown] = useState(PAGE)
   const listRef = useRef<HTMLDivElement>(null)
 
@@ -48,13 +51,16 @@ export function Jobs() {
     return jobs.filter((j) => !inRegions(j, profile.regions) && ageDays(j) <= MAX_AGE_DAYS).map((job) => ({ job, fit: scoreJob(job, ctx) })).concat(ranked).sort((a, b) => b.fit.overall - a.fit.overall)
   }, [everywhere, ranked, jobs, profile])
 
+  // Jobs for your roles: all of them, or the one picked in the role chip.
+  const yours = useMemo(() => new Set(profile ? forRole(base, profile, roleView).map((r) => r.job.id) : []), [base, profile, roleView])
+
   const list = useMemo(() => {
     const words = norm(q).split(' ').filter(Boolean)
     const now = Date.now()
     return base.filter(({ job, fit }) => {
       if (fit.overall < minFit) return false
       // Only your kind of role, unless you ask for others or search for something specific.
-      if (!otherRoles && !words.length && !onTrack(fit)) return false
+      if (!otherRoles && !words.length && !yours.has(job.id)) return false
       if (remote && !job.remote) return false
       if (!inCity(job, city)) return false
       if (exp !== 'any' && !inYears(job, exp)) return false
@@ -62,18 +68,16 @@ export function Jobs() {
         const d = job.postedAt || job.firstSeen
         if (now - +new Date(d) > +posted * 86400000) return false
       }
-      if (level === 'entry' && !(['Intern', 'Entry'].includes(job.seniority) || (job.expMin ?? 9) <= 2)) return false
-      if (level === 'mid' && job.seniority !== 'Mid') return false
-      if (level === 'senior' && !['Senior', 'Lead', 'Manager'].includes(job.seniority)) return false
+      if (level !== 'any' && !level.split(',').some((l) => (l === 'entry' ? ['Intern', 'Entry'].includes(job.seniority) || (job.expMin ?? 9) <= 2 : l === 'mid' ? job.seniority === 'Mid' : l === 'senior' ? ['Senior', 'Lead', 'Manager'].includes(job.seniority) : true))) return false
       if (words.length) {
         const hay = norm(`${job.title} ${job.company} ${job.location} ${job.department || ''} ${job.skills.join(' ')}`)
         if (!words.every((w) => hay.includes(w))) return false
       }
       return true
     })
-  }, [base, q, minFit, remote, posted, level, otherRoles, city, exp])
+  }, [base, q, minFit, remote, posted, level, otherRoles, city, exp, yours])
 
-  useEffect(() => { setShown(PAGE); listRef.current?.scrollTo({ top: 0 }) }, [q, minFit, remote, posted, level, everywhere, otherRoles, city, exp])
+  useEffect(() => { setShown(PAGE); listRef.current?.scrollTo({ top: 0 }) }, [q, minFit, remote, posted, level, everywhere, otherRoles, city, exp, roleView])
 
   const selectedId = id ? decodeURIComponent(id) : list[0]?.job.id
   const selected = useMemo(() => {
@@ -118,10 +122,11 @@ export function Jobs() {
 
   const filters = (
     <>
-      <Select label="City" value={city} onChange={setCity} options={CITY_LABELS} />
-      <Select label="Experience" value={exp} onChange={setExp} options={EXP_LABELS} />
+      <RoleChip />
+      <Select multiple label="City" value={city} onChange={setCity} options={CITY_LABELS} />
+      <Select multiple label="Experience" value={exp} onChange={setExp} options={EXP_LABELS} />
       <Select label="Fit" value={String(minFit)} onChange={(v) => setMinFit(+v)} options={{ '0': 'Any fit', '55': '55%+ fit', '65': '65%+ fit', '75': '75%+ fit', '85': '85%+ fit' }} />
-      <Select label="Level" value={level} onChange={(v) => setLevel(v as keyof typeof LEVELS)} options={LEVELS} />
+      <Select multiple label="Level" value={level} onChange={setLevel} options={LEVELS} />
       <Select label="Posted" value={posted} onChange={(v) => setPosted(v as keyof typeof POSTED)} options={POSTED} />
       <button type="button" aria-pressed={remote} onClick={() => setRemote((r) => !r)} className={chip(remote)}>Remote</button>
       <button type="button" aria-pressed={otherRoles} onClick={() => setOtherRoles((r) => !r)} className={chip(otherRoles)} title="Also show jobs outside your role">Other roles</button>
@@ -244,7 +249,7 @@ const chip = (on: boolean) =>
 const FILTER_ICON: Record<string, ReactNode> = { City: <MapPin />, Experience: <Clock />, Fit: <FitIcon />, Level: <LevelIcon />, Posted: <Calendar /> }
 
 /** KEBS filter dropdown: secondary chip trigger, select menu with the status dot on the choice. */
-function Select({ label, value, onChange, options }: { label: string; value: string; onChange: (v: string) => void; options: Record<string, string> }) {
+function Select({ label, value, onChange, options, multiple }: { label: string; value: string; onChange: (v: string) => void; options: Record<string, string>; multiple?: boolean }) {
   const sheet = useIsPhone()
   return (
     <KebsSelect
@@ -253,6 +258,7 @@ function Select({ label, value, onChange, options }: { label: string; value: str
       className="m-pill"
       short
       sheet={sheet}
+      multiple={multiple}
       label={label}
       value={value}
       onChange={onChange}

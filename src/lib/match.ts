@@ -1,6 +1,6 @@
 // Explainable fit score: Skills 45%, Experience 25%, Role alignment 30%.
 import type { Job } from './jobs'
-import { profileFamilies, type Profile } from './parse'
+import { allRoles, expandRole, profileFamilies, type Profile } from './parse'
 import { norm, type Seniority } from './skills'
 
 /** The job is the kind of role you do or want (same track, or your core job title). */
@@ -31,14 +31,19 @@ function titleTokens(s: string) {
   return new Set(norm(s).split(/[ /,()-]+/).filter((t) => t.length > 1 && !STOP.has(t)))
 }
 
-export interface MatchContext { skills: Set<string>; families: Set<string>; roleTokens: Set<string>; coreRole?: string; years: number }
+/** One role the user wants: its title words and its core noun ("designer" in "Product Designer"). */
+interface RoleTarget { tokens: Set<string>; core?: string }
+export interface MatchContext { skills: Set<string>; families: Set<string>; roles: RoleTarget[]; years: number }
 
 export function contextFor(p: Profile): MatchContext {
   return {
     skills: new Set(p.skills),
     families: new Set(profileFamilies(p)),
-    roleTokens: titleTokens([p.targetRole, ...p.experience.slice(0, 1).map((e) => e.title)].join(' ')),
-    coreRole: [...titleTokens(p.targetRole)].pop(),
+    // The main role also counts the current job title; extra roles from Profile count on their own.
+    roles: allRoles(p).map((r, i) => {
+      const title = expandRole(r)
+      return { tokens: titleTokens([title, ...(i === 0 ? p.experience.slice(0, 1).map((e) => e.title) : [])].join(' ')), core: [...titleTokens(title)].pop() }
+    }),
     years: p.years,
   }
 }
@@ -74,16 +79,22 @@ export function scoreJob(job: Job, ctx: MatchContext): Fit {
   // Role alignment
   const famHit = job.families.some((f) => ctx.families.has(f))
   const jt = titleTokens(job.title)
-  let overlap = 0
-  for (const t of jt) if (ctx.roleTokens.has(t)) overlap++
-  const sim = jt.size ? overlap / Math.min(jt.size, Math.max(ctx.roleTokens.size, 1)) : 0
-  let role = Math.max(famHit ? 0.75 : 0.15, sim)
-  // The core noun of the role you want ("analyst" in "Data Analyst") matters more than shared words.
-  const hasCore = !!ctx.coreRole && jt.has(ctx.coreRole)
-  if (famHit && overlap >= 2 && hasCore) role = 1
-  else if (famHit && hasCore) role = Math.max(role, 0.9)
-  else if (famHit && overlap >= 1) role = Math.max(Math.min(role, 0.8), 0.75)
-  else if (hasCore) role = Math.max(role, 0.6)
+  // Score against each role you want and keep the best, so a Product Designer job counts fully
+  // for someone who also wants Product Designer roles, not just their main UI/UX Designer one.
+  let role = 0
+  for (const target of ctx.roles.length ? ctx.roles : [{ tokens: new Set<string>() } as RoleTarget]) {
+    let overlap = 0
+    for (const t of jt) if (target.tokens.has(t)) overlap++
+    const sim = jt.size ? overlap / Math.min(jt.size, Math.max(target.tokens.size, 1)) : 0
+    let r = Math.max(famHit ? 0.75 : 0.15, sim)
+    // The core noun of the role you want ("analyst" in "Data Analyst") matters more than shared words.
+    const hasCore = !!target.core && jt.has(target.core)
+    if (famHit && overlap >= 2 && hasCore) r = 1
+    else if (famHit && hasCore) r = Math.max(r, 0.9)
+    else if (famHit && overlap >= 1) r = Math.max(Math.min(r, 0.8), 0.75)
+    else if (hasCore) r = Math.max(r, 0.6)
+    role = Math.max(role, r)
+  }
   // A specialised track you haven't worked in (Test, Security, ML…) caps role alignment.
   const otherTrack = job.families.find((f) => !ctx.families.has(f) && f !== 'Software Engineering')
   if (otherTrack && role > 0.7) role = 0.7

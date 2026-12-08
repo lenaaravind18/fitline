@@ -23,10 +23,11 @@ export const CITY_LABELS: Record<string, string> = {
 }
 export const CITY_OPTIONS = Object.entries(CITY_LABELS).map(([value, label]) => ({ value, label }))
 
+/** `city` is one key or several ("chennai,bengaluru"): the job matches if it's in any of them. */
 export function inCity(job: Job, city: string) {
-  if (city === 'any' || !CITIES[city]) return true
-  if (city === 'remote') return job.remote
-  return CITIES[city].test(job.location)
+  const keys = city.split(',').filter((k) => k !== 'any' && CITIES[k])
+  if (!keys.length) return true
+  return keys.some((k) => (k === 'remote' ? job.remote : CITIES[k].test(job.location)))
 }
 
 const KEY = 'fitline.city'
@@ -34,7 +35,7 @@ const listeners = new Set<() => void>()
 let current: string | undefined
 const read = () => {
   if (current === undefined) { try { current = localStorage.getItem(KEY) || 'any' } catch { current = 'any' } }
-  if (!CITIES[current]) current = 'any'
+  current = current.split(',').filter((k) => k !== 'any' && CITIES[k]).join(',') || 'any'
   return current
 }
 export function setCity(c: string) {

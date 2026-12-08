@@ -1,5 +1,5 @@
 import { Menu, MenuItem, MenuLabel, MenuSeparator } from './Dropdown'
-import { ChevronDown, ChevronRight, Edit, LogOut, Moon, ResumeIcon, Search, Sun, UserRound, X } from './icons'
+import { ChevronDown, ChevronRight, Edit, Hamburger, LogOut, Moon, ResumeIcon, Search, Sun, UserRound, X } from './icons'
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
@@ -8,6 +8,7 @@ import { useStore } from '../lib/store'
 import { BellIcon, BriefcaseIcon, HomeIcon, ScoutIcon, TrackerIcon } from './TabIcons'
 import { Avatar, Cover, Logo } from './ui'
 import { AvatarPicker } from './AvatarPicker'
+import { RoleTitle } from './RoleSwitch'
 
 export function useNewMatches() {
   const { ranked, profile, lastVisit } = useStore()
@@ -156,13 +157,9 @@ function DesktopHeader() {
   )
 }
 
-/** Phone header: your photo (opens the side menu) and a search pill, like the big job apps. */
-function greeting() {
-  const h = new Date().getHours()
-  return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'
-}
 
 /** Phone title per tab. Sub-screens (Scout, Profile) draw their own back bar instead. */
+/** Phone header: the menu button (your profile and everything else), then the screen's title. */
 const PHONE_TITLES: [RegExp, string][] = [[/^\/jobs/, 'Jobs'], [/^\/tracker/, 'My jobs'], [/^\/alerts/, 'Alerts']]
 
 function PhoneHeader() {
@@ -179,7 +176,13 @@ function PhoneHeader() {
     <header className={`sticky top-0 z-40 border-b bg-nav/85 pt-[var(--sat)] backdrop-blur-xl md:hidden ${onJobs ? 'border-transparent' : 'border-border'}`}>
       <div className="flex h-[56px] items-center gap-2 px-2.5">
         <button type="button" onClick={() => setMenu(true)} aria-label="Open menu" aria-haspopup="dialog" aria-expanded={menu} className="grid size-11 shrink-0 place-items-center rounded-full active:bg-muted">
-          <Avatar name={profile?.name || 'You'} size={32} />
+          {/* Your photo with a small menu badge, so it reads as both "you" and "menu". */}
+          <span className="relative">
+            <Avatar name={profile?.name || 'You'} size={32} />
+            <span className="absolute -right-1 -bottom-1 grid size-[18px] place-items-center rounded-full bg-background text-foreground shadow-[0_0_0_1px_var(--border)]" aria-hidden="true">
+              <Hamburger className="size-3" />
+            </span>
+          </span>
         </button>
         {onJobs && searching ? (
           <form onSubmit={(e) => { submit(e); setSearching(false) }} className="relative flex-1" role="search">
@@ -198,7 +201,8 @@ function PhoneHeader() {
         ) : (
           <>
             {title ? <p className="flex-1 truncate text-[20px] font-bold tracking-[-0.02em]">{title}</p> : (
-              <p className="min-w-0 flex-1 truncate text-[20px] font-bold tracking-[-0.02em]">{greeting()}{profile?.name && profile.name !== 'You' ? `, ${profile.name.split(' ')[0]}` : ''}</p>
+              // Home: one title per screen, and it does something: which of your roles the feed shows.
+              profile ? <RoleTitle size={18} className="min-w-0 flex-1" /> : <p className="flex-1 truncate text-[20px] font-bold tracking-[-0.02em]">Fitwise</p>
             )}
             {onJobs && <button type="button" onClick={() => setSearching(true)} className="grid size-11 place-items-center rounded-full active:bg-muted" aria-label="Search jobs"><Search className="size-[22px]" /></button>}
           </>

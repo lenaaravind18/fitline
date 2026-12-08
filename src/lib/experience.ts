@@ -17,11 +17,12 @@ export function yearsAsked(job: Pick<Job, 'expMin' | 'expMax' | 'seniority'>): [
 }
 
 /** True when the job's years overlap the range: a "3–5 years" role shows under both 2–4 and 4–8. */
+/** `range` may list several buckets ("0-2,2-4"): the job matches if it overlaps any of them. */
 export function inYears(job: Pick<Job, 'expMin' | 'expMax' | 'seniority'>, range: string | [number, number]) {
-  const r = typeof range === 'string' ? BUCKETS[range] : range
-  if (!r) return true
+  const ranges = typeof range === 'string' ? range.split(',').map((k) => BUCKETS[k]).filter(Boolean) : [range]
+  if (!ranges.length) return true
   const [lo, hi] = yearsAsked(job)
-  return lo <= r[1] && hi >= r[0]
+  return ranges.some((r) => lo <= r[1] && hi >= r[0])
 }
 
 const KEY = 'fitline.exp'
@@ -29,7 +30,7 @@ const listeners = new Set<() => void>()
 let current: string | undefined
 const read = () => {
   if (current === undefined) { try { current = localStorage.getItem(KEY) || 'any' } catch { current = 'any' } }
-  if (!EXP_LABELS[current]) current = 'any'
+  current = current.split(',').filter((k) => k !== 'any' && EXP_LABELS[k]).join(',') || 'any'
   return current
 }
 export function setExp(v: string) {
