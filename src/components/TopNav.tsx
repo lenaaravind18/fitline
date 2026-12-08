@@ -296,11 +296,26 @@ function MenuRow({ icon, onClick, count, children }: { icon: ReactNode; onClick:
 }
 
 /** Bottom bar: five tabs; the active one gets its filled icon on a brand-tinted pill. */
+/** True while a text field has focus on a phone, i.e. while the on-screen keyboard is up. */
+function useTyping() {
+  const [on, setOn] = useState(false)
+  useEffect(() => {
+    const field = (t: EventTarget | null) => t instanceof HTMLElement && (t.matches('textarea, [contenteditable], input:not([type=checkbox], [type=radio], [type=range], [type=file], [type=button], [type=submit])'))
+    const inn = (e: FocusEvent) => { if (field(e.target) && matchMedia('(pointer: coarse)').matches) setOn(true) }
+    const out = () => setOn(false)
+    document.addEventListener('focusin', inn)
+    document.addEventListener('focusout', out)
+    return () => { document.removeEventListener('focusin', inn); document.removeEventListener('focusout', out) }
+  }, [])
+  return on
+}
+
 function PhoneTabBar() {
   const { tracked } = useStore()
   const alerts = useNewMatches().length
   const trackedCount = Object.keys(tracked).length
   const loc = useLocation()
+  const typing = useTyping()
   const tabs = [
     { to: '/', label: 'Home', Icon: HomeIcon, end: true, badge: 0 },
     { to: '/jobs', label: 'Jobs', Icon: BriefcaseIcon, end: false, badge: 0 },
@@ -308,8 +323,9 @@ function PhoneTabBar() {
     { to: '/tracker', label: 'My jobs', Icon: TrackerIcon, end: false, badge: trackedCount, muted: true },
     { to: '/alerts', label: 'Alerts', Icon: BellIcon, end: false, badge: alerts },
   ]
-  // Scout is a full-screen chat, like other job apps' agents: no tab bar under its message box.
-  if (loc.pathname.startsWith('/scout')) return null
+  // Tabs only on top-level screens: Scout (a full-screen chat) and Profile (a sub-screen) go without,
+  // and the bar steps aside while the keyboard is up instead of riding on top of it.
+  if (typing || /^\/(scout|profile)/.test(loc.pathname)) return null
   return (
     <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-nav/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden" aria-label="Main">
       <div className="flex h-[58px]">

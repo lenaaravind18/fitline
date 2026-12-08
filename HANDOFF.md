@@ -9,6 +9,7 @@ Stack: Vite, React 19, TypeScript, Tailwind 4, HashRouter, Fluent UI icons. Must
 - Keep the `fitline.*` localStorage keys.
 - Deploy: `npx vercel deploy --prod -y` (the folder is linked to the Vercel project through `.vercel/`; if that folder is missing, run `npx vercel link` and pick "fitline").
 - Commit and deploy after each round of changes.
+- Follow phone-app norms without being asked: tab bar only on top-level tabs (not Scout, Profile, job detail, sheets, or while typing); sub-screens get a back bar; sticky primary action at the bottom; safe-area insets; 44px tap targets; 16px inputs.
 
 ## Where things are
 - `src/lib/jobs.ts`: job sources (Greenhouse, Lever, Ashby boards, Workday and IBM through `api/bigco.js`, Remotive, Arbeitnow).
