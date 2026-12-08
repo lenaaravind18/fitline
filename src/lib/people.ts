@@ -21,8 +21,9 @@ const DEPLOYED = 'https://fitline-nu.vercel.app'
 const API = location.protocol.startsWith('http') && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? '' : DEPLOYED
 
 // v3: results carry photos and are ordered nearest to the user first.
-try { localStorage.removeItem('fitline.people.v1'); localStorage.removeItem('fitline.people.v2') } catch { /* private mode */ }
-const CACHE_KEY = 'fitline.people.v3'
+try { ['v1', 'v2', 'v3'].forEach((v) => localStorage.removeItem('fitline.people.' + v)) } catch { /* private mode */ }
+// v4: only people who work at the company now (older lists could include past employees and agency recruiters).
+const CACHE_KEY = 'fitline.people.v4'
 const WEEK = 7 * 24 * 3600 * 1000
 
 type Cache = Record<string, { at: number; people: Person[] }>

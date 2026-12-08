@@ -56,6 +56,52 @@ const REGIONS = [
   { re: /^(india)$/i, city: '', state: '', near: [] },
 ]
 
+
+// ---------- Does this person work at the company now? ----------
+// Google shows LinkedIn profiles as "Name - Headline - Current company | LinkedIn", and the snippet often reads
+// "Experience: Current company". A company named only in past jobs, comments or an agency's client list doesn't count.
+const SUFFIX = /\b(inc|incorporated|llc|ltd|limited|pvt|private|plc|corp|corporation|co|company|gmbh|technologies|technology|tech|labs|software|solutions|services|india|global|group|systems)\b\.?/g
+const norm = (s) => String(s || '').toLowerCase().replace(/&/g, ' and ').replace(SUFFIX, ' ').replace(/[^a-z0-9]+/g, ' ').trim()
+const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+function sameCompany(text, company) {
+  const a = norm(text)
+  const b = norm(company)
+  if (!a || !b) return false
+  if (a === b) return true
+  // Whole words either way: "HackerRank" in "HackerRank India", never "Rank" inside "HackerRank".
+  const has = (hay, needle) => needle.length >= 3 && new RegExp('(^| )' + escapeRe(needle) + '( |$)').test(hay)
+  return has(a, b) || (b.split(' ').length > 1 && has(b, a))
+}
+function worksThereNow(o, company) {
+  const title = String(o.title || '').replace(/\s*[|\-–]\s*LinkedIn.*$/i, '').trim()
+  const snippet = String(o.snippet || '')
+  const parts = title.split(/\s+[-–|]\s+/).map((x) => x.trim()).filter(Boolean)
+  const last = parts.length >= 2 ? parts[parts.length - 1] : ''
+  const first = escapeRe(norm(company).split(' ')[0] || company)
+  const past = new RegExp('\\b(ex[- ]?|former(ly)?( at)?|previously( at)?|alumni( of)?)\\s*@?\\s*' + first, 'i')
+  // "Ex-HackerRank" alone doesn't count; "Ex-Google, now at HackerRank" still does (checked below).
+  if ((past.test(title) || past.test(snippet)) && !sameCompany(last, company)) return false
+  // 1) The current company LinkedIn puts last in the title.
+  if (last && sameCompany(last, company)) return true
+  // 2) "Experience: Company" in the profile snippet.
+  const exp = snippet.match(/Experience:\s*([^·|\n]+)/i)
+  if (exp && sameCompany(exp[1], company)) return true
+  // 3) "Recruiter at Company" or "Designer @ Company" in the headline.
+  const at = title.match(/(?:\bat\b|@)\s*([^,|·\-–]+)/i)
+  if (at && sameCompany(at[1], company)) return true
+  return false
+}
+
+
+// The person's job has to fit the list: a "Recruiters" list wants recruiting or talent people, not interns or engineers.
+const RECRUIT = /recruit|talent|hiring|acquisition|\bta\b|\bhr\b|human resources|people (partner|team|programs|ops|operations)|sourcer/i
+function roleFits(o, role) {
+  const text = `${o.title || ''} ${o.snippet || ''}`
+  if (/recruit|talent|hiring|hr/i.test(role)) return RECRUIT.test(text) && !/\b(student|intern|ambassador)\b/i.test(String(o.title || ''))
+  const words = role.toLowerCase().split(/[^a-z0-9+#]+/).filter((w) => w.length > 2 && !/^(and|the|for|senior|lead|head|manager|of)$/.test(w))
+  return !words.length || words.some((w) => text.toLowerCase().includes(w))
+}
+
 async function serper(key, q) {
   const r = await fetch('https://google.serper.dev/search', {
     method: 'POST',
@@ -99,7 +145,7 @@ export default async function handler(req, res) {
   const cityIn = clean(req.query.city).slice(0, 40)
   const region = cityIn ? REGIONS.find((g) => g.re.test(cityIn)) : undefined
   // The city and state terms do the narrowing. (Google's location settings turn results into opaque redirect links.)
-  const base = `site:linkedin.com/in "${company}" "${role}"`
+  const base = `site:linkedin.com/in "${role}" ("at ${company}" OR "@ ${company}" OR "Experience: ${company}" OR "- ${company}")`
 
   try {
     // 1) Your city and the area around it. 2) Anyone in India, to fill the list.
@@ -113,6 +159,7 @@ export default async function handler(req, res) {
       if (!m || seen.has(m[1].toLowerCase())) continue
       const { name, headline } = parseTitle(o.title)
       if (!name || /linkedin/i.test(name) || name.length > 60) continue
+      if (!worksThereNow(o, company) || !roleFits(o, role)) continue
       seen.add(m[1].toLowerCase())
       const where = placeOf(`${o.title} ${o.snippet} ${(o.attributes && JSON.stringify(o.attributes)) || ''}`, region)
       people.push({ name, headline, url: `https://www.linkedin.com/in/${m[1]}`, snippet: String(o.snippet || '').slice(0, 160), ...where })
