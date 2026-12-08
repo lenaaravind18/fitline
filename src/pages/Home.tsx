@@ -283,7 +283,7 @@ function FeedStatus() {
       )}
       <div className="mt-3 flex gap-3 border-t border-border pt-3 text-[12px] text-muted-foreground">
         <span className="flex items-center gap-1"><Bookmark className="size-3.5" />Free</span>
-        <span className="flex items-center gap-1"><Send className="size-3.5" />Apply on company sites</span>
+        <span className="flex items-center gap-1"><Send className="size-3.5" />Apply inside Fitwise</span>
       </div>
     </Card>
   )

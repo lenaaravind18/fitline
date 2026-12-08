@@ -52,10 +52,12 @@ function DesktopHeader() {
   const alerts = useNewMatches().length
   const trackedCount = Object.keys(tracked).length
   const [picking, setPicking] = useState(false)
+  // The Jobs page runs wider (three panels on big screens); the bar matches it so the edges line up.
+  const wide = useLocation().pathname.startsWith('/jobs')
 
   return (
     <header className="sticky top-0 z-40 hidden border-b border-border bg-nav/95 backdrop-blur-md md:block">
-      <div className="mx-auto flex h-[60px] max-w-[1180px] items-center gap-3 px-4">
+      <div className={`mx-auto flex h-[60px] max-w-[1180px] items-center gap-3 px-4 ${wide ? 'xl:max-w-[1440px]' : ''}`}>
         <NavLink to="/" className="flex items-center gap-2" aria-label="Fitwise home">
           <Logo size={32} />
           <span className="text-[16px] font-bold tracking-tight">Fitwise</span>

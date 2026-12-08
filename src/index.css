@@ -112,7 +112,7 @@
 /* ---- Light ---- */
 :root.light {
   color-scheme: light;
-  --background: #f9f9f9; /* KEBS B2B SaaS light: neutral page, white cards, hairline greys */
+  --background: #eff0f2; /* KEBS B2B SaaS light, a step greyer so white cards stand apart from the page */
   --foreground: #181818;
   --card: #ffffff;
   --card-hover: #fafafa;
