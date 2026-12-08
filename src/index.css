@@ -355,6 +355,42 @@ body { overscroll-behavior-y: none; }
 .scout-send:disabled { opacity: .35; }
 .scout-send.stop { background: var(--foreground); color: var(--background); }
 
+/* ---------- Start page: UI Arc style hero (a light panel with soft colour blobs, in both themes) ---------- */
+.arc-panel {
+  /* Light tokens inside the panel, whatever the app theme is. */
+  --foreground: #16171a; --soft: #4a4b50; --muted-foreground: #6b6c72; --subtle: #6b6c72;
+  --card: #ffffff; --muted: #f1f2f4; --muted-hover: #e6e7ea; --border: #e7e7ea; --input: #d6d6d6; --track: #ececee;
+  --primary: #0a66c2; --primary-hover: #004c9b; --primary-soft: #e6f0fb; --ring: #0a66c2; --background: #ffffff;
+  --success: #16a34a; --faint: #c4c4c8; --bone: #efefef; --shimmer: rgba(255, 255, 255, 0.8);
+  color: var(--foreground);
+  background: #f7f6f3;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / .04);
+}
+.arc-blob { position: absolute; border-radius: 50%; filter: blur(70px); pointer-events: none; opacity: .85; animation: arcDrift 18s ease-in-out infinite alternate; }
+.arc-blob-a { width: 520px; height: 520px; right: -160px; top: -200px; background: #a9c6ff; }
+.arc-blob-b { width: 460px; height: 420px; left: -200px; bottom: -160px; background: #f6bccb; animation-delay: -6s; }
+.arc-blob-c { width: 560px; height: 300px; left: 30%; bottom: -220px; background: #f7e4ad; animation-delay: -12s; }
+@keyframes arcDrift { to { transform: translate(40px, 30px) scale(1.08); } }
+
+/* Words blur in one after another. */
+.arc-word { animation: arcIn .8s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--i, 0) * 60ms); }
+@keyframes arcIn { from { opacity: 0; filter: blur(10px); transform: translateY(8px); } }
+
+.arc-cta { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding: 0 22px; border-radius: 999px; background: #16171a; color: #fff; font-weight: 600; font-size: 15px; box-shadow: 0 1px 0 rgb(255 255 255 / .12) inset, 0 6px 16px -4px rgb(0 0 0 / .35); transition: transform .12s, background-color .15s, opacity .15s; }
+.arc-cta:hover:not(:disabled) { background: #000; }
+.arc-cta:active:not(:disabled) { transform: scale(.97); }
+.arc-cta:disabled { opacity: .35; cursor: not-allowed; }
+.arc-ghost { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 46px; border-radius: 16px; background: #fff; color: var(--foreground); font-weight: 600; font-size: 14px; box-shadow: inset 0 0 0 1px #e3e4e8; transition: background-color .15s, transform .12s; }
+.arc-ghost:hover { background: #f6f7f9; }
+.arc-ghost:active { transform: scale(.98); }
+.arc-ghost svg { color: var(--muted-foreground); }
+
+/* Company logos drifting past, faded at both edges. */
+.arc-marquee { overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+.arc-track { display: flex; width: max-content; animation: arcScroll 50s linear infinite; }
+.arc-marquee:hover .arc-track { animation-play-state: paused; }
+@keyframes arcScroll { to { transform: translateX(-50%); } }
+
 /* Phone side menu */
 @keyframes drawerIn { from { transform: translateX(-100%); } }
 @keyframes drawerFade { from { opacity: 0; } }

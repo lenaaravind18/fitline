@@ -1,9 +1,10 @@
-import { ArrowRight, Lock, ShieldCheck, X } from '../components/icons'
-import { useCallback, useRef, useState } from 'react'
+import { ArrowRight, Check, CloudUpload, FileText, Lock, ShieldCheck, Sparkles, TriangleAlert, X } from '../components/icons'
+import { useCallback, useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { MatchLoader, PARSE_STAGES, ParseLoader, STAGE_MS } from '../components/ParseLoader'
 import { ProfileEditor } from '../components/ProfileEditor'
-import { FileTypeIcon, Logo } from '../components/ui'
+import { CompanyLogo, FileTypeIcon, Logo } from '../components/ui'
+import { BOARDS } from '../lib/jobs'
 import { fileToText, parseResume, type Profile } from '../lib/parse'
 import { useStore } from '../lib/store'
 
@@ -33,10 +34,17 @@ const STEPS: [string, string][] = [
   ['Get a ranked feed', 'Each role gets a fit score from skills, experience and role, plus the gaps.'],
 ]
 
+const HEADLINE = 'Find the jobs that fit your resume.'
+
+// One logo per company for the "Roles from" strip.
+const LOGOS = BOARDS.filter((b, i, a) => b.domain && a.findIndex((x) => x.company === b.company) === i).slice(0, 18)
+
+type Step = 'drop' | 'reading' | 'review' | 'matching'
+
 export function Welcome() {
   const { setProfile, jobs, profile } = useStore()
   const nav = useNavigate()
-  const [step, setStep] = useState<'drop' | 'reading' | 'review' | 'matching'>(profile ? 'review' : 'drop')
+  const [step, setStep] = useState<Step>(profile ? 'review' : 'drop')
   const [draft, setDraft] = useState<Profile | null>(profile)
   const [error, setError] = useState('')
   const [drag, setDrag] = useState(false)
@@ -61,6 +69,7 @@ export function Welcome() {
       await new Promise((r) => setTimeout(r, Math.max(0, minMs - (Date.now() - started))))
       setDraft(parsed)
       setStep('review')
+      window.scrollTo({ top: 0 })
     } catch (e) {
       console.error('Resume read failed', e)
       setStep('drop')
@@ -95,143 +104,224 @@ export function Welcome() {
   }
   const goHome = useCallback(() => nav('/'), [nav])
 
-  return (
-    <div className="min-h-dvh">
-      <header className="mx-auto flex h-16 max-w-[1120px] items-center gap-2.5 px-5 pt-[env(safe-area-inset-top)]" style={{ boxSizing: 'content-box' }}>
-        <Logo size={28} />
-        <span className="text-[16px] font-bold tracking-tight">Fitwise</span>
-        {profile ? (
-          <button type="button" onClick={() => nav(-1)} className="btn btn-ghost btn-sm ml-auto" aria-label="Close">
-            <X className="size-5" />
-          </button>
-        ) : (
-          <span className="ml-auto text-[13px] text-muted-foreground">Free, no sign-up</span>
-        )}
-      </header>
+  const header = (
+    <header className="mx-auto flex h-16 max-w-[1180px] items-center gap-2.5 px-5 pt-[env(safe-area-inset-top)]" style={{ boxSizing: 'content-box' }}>
+      <Logo size={28} />
+      <span className="text-[16px] font-bold tracking-tight">Fitwise</span>
+      {profile ? (
+        <button type="button" onClick={() => nav(-1)} className="ml-auto grid size-10 place-items-center rounded-full text-muted-foreground hover:bg-muted" aria-label="Close">
+          <X className="size-5" />
+        </button>
+      ) : (
+        <span className="ml-auto rounded-full px-3 py-1.5 text-[12.5px] font-medium text-soft shadow-[inset_0_0_0_1px_var(--border)]">Free, no sign-up</span>
+      )}
+    </header>
+  )
 
-      <main className="mx-auto grid max-w-[1120px] items-start gap-x-20 gap-y-8 px-5 pt-3 pb-[calc(56px+env(safe-area-inset-bottom))] [grid-template-areas:'intro'_'card'_'steps'] lg:grid-cols-[minmax(0,1fr)_440px] lg:grid-rows-[auto_1fr] lg:pt-20 lg:[grid-template-areas:'intro_card'_'steps_card']">
-        <div className={`[grid-area:intro] ${step === 'review' || step === 'matching' ? 'hidden lg:block' : ''}`}>
-          <h1 className="max-w-[14ch] text-[34px] leading-[1.08] font-bold tracking-[-0.03em] text-balance sm:text-[46px] lg:text-[54px]">
-            Find the jobs that fit your resume.
-          </h1>
-          <p className="mt-4 max-w-[46ch] text-[15.5px] leading-relaxed text-pretty text-soft lg:mt-5 lg:text-[17px]">
-            Fitwise reads {jobs.length ? <span className="font-medium text-foreground tabular-nums">{jobs.length.toLocaleString('en-IN')} open roles</span> : 'open roles'} from {companies ? <span className="font-medium text-foreground tabular-nums">{companies} companies</span> : 'company careers pages'} and ranks them against your skills, experience and the role you want. Every score shows its reasons.
-          </p>
-        </div>
-
-        <div className={`[grid-area:steps] max-w-[520px] ${step === 'review' || step === 'matching' ? 'hidden lg:block' : ''}`}>
-          <ol className="border-t border-border">
-            {STEPS.map(([title, body], i) => (
-              <li key={title} className="grid grid-cols-[32px_1fr] border-b border-border py-4">
-                <span className="pt-[3px] font-mono text-[12px] text-muted-foreground tabular-nums">{String(i + 1).padStart(2, '0')}</span>
-                <div>
-                  <p className="text-[14.5px] font-semibold">{title}</p>
-                  <p className="mt-0.5 text-[13.5px] leading-relaxed text-muted-foreground">{body}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-          <p className="mt-4 text-[13px] text-muted-foreground">Free to use. No account, no card, and you never pay to apply.</p>
-        </div>
-
-        <section className="card overflow-hidden [grid-area:card] lg:sticky lg:top-8">
-          {(step === 'drop' || step === 'reading') && (
-            <div className="p-5 sm:p-6">
-              <div className="flex items-baseline justify-between gap-3">
-                <h2 className="text-[18px] font-semibold tracking-tight">Start with your resume</h2>
-                <span className="text-[12px] text-muted-foreground tabular-nums">1 of 2</span>
+  // After the resume is read: one focused column with a progress bar on top.
+  if (step === 'review' || step === 'matching') {
+    return (
+      <div className="min-h-dvh pb-[calc(48px+env(safe-area-inset-bottom))]">
+        {header}
+        <main className="mx-auto max-w-[620px] px-3 pt-2 sm:px-5 sm:pt-6">
+          <Stepper at={step === 'review' ? 1 : 2} />
+          <section className="card fade-in mt-4 overflow-hidden !rounded-[24px]">
+            {step === 'review' && draft && (
+              <div className="p-5 sm:p-7">
+                <h1 className="text-[22px] font-bold tracking-[-0.02em]">Check what we found</h1>
+                <p className="mt-1 mb-5 flex items-start gap-1.5 text-[13.5px] text-muted-foreground">
+                  <ShieldCheck className="mt-px size-4 shrink-0 text-success" />
+                  <span>{draft.fileName ? `From ${draft.fileName === 'sample-resume.txt' ? 'the sample resume' : draft.fileName}. ` : ''}Fix anything we got wrong. You can change it later.</span>
+                </p>
+                {draft.experience.length > 0 && (
+                  <div className="mb-5 rounded-2xl bg-muted/60 p-4">
+                    <p className="mb-2 text-[11px] font-semibold tracking-[.09em] text-muted-foreground uppercase">Roles we found</p>
+                    <ul className="space-y-1.5 text-[13.5px]">
+                      {draft.experience.slice(0, 4).map((e, i) => (
+                        <li key={i} className="flex justify-between gap-3">
+                          <span className="truncate"><span className="font-semibold">{e.title}</span>{e.company ? <span className="text-muted-foreground"> · {e.company}</span> : null}</span>
+                          {(e.from || e.to) && <span className="shrink-0 font-mono text-[12px] text-muted-foreground">{e.from}–{e.to}</span>}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                <ProfileEditor value={draft} onChange={setDraft} />
               </div>
-              <p className="mt-1 text-[13.5px] text-muted-foreground">We pick out your skills, years and past roles. You check them next.</p>
+            )}
+            {step === 'matching' && draft && (
+              <div className="p-5 sm:p-7">
+                <h1 className="text-[22px] font-bold tracking-[-0.02em]">Finding roles that fit you</h1>
+                <p className="mt-1 text-[13.5px] text-muted-foreground">We read every open role, keep the ones in your field, and score each against your resume.</p>
+                <MatchLoader profile={draft} onDone={goHome} />
+              </div>
+            )}
+          </section>
+          {step === 'review' && draft && (
+            // Sticky on phones so the main action is always under the thumb.
+            <div className="sticky bottom-0 z-10 -mx-3 mt-4 flex gap-2 bg-background/90 px-3 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] backdrop-blur-xl sm:static sm:mx-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
+              <button type="button" className="btn btn-outline !h-12" onClick={() => { setStep('drop'); setDraft(null) }}>Use another resume</button>
+              <button type="button" className="btn btn-primary !h-12 flex-1" onClick={finish} disabled={!draft.skills.length && !draft.targetRole}>
+                Show my matches <ArrowRight className="size-4" />
+              </button>
+            </div>
+          )}
+        </main>
+      </div>
+    )
+  }
 
-              {step === 'reading' ? (
+  // Start page: UI Arc style hero panel with the upload card inside it.
+  return (
+    <div className="min-h-dvh overflow-x-clip pb-[calc(40px+env(safe-area-inset-bottom))]">
+      {header}
+
+      <main className="px-2.5 sm:px-4">
+        <section className="arc-panel relative mx-auto max-w-[1180px] overflow-hidden rounded-[28px] px-4 pt-12 pb-6 sm:rounded-[32px] sm:px-8 sm:pt-20 sm:pb-12">
+          <div className="arc-blob arc-blob-a" aria-hidden="true" />
+          <div className="arc-blob arc-blob-b" aria-hidden="true" />
+          <div className="arc-blob arc-blob-c" aria-hidden="true" />
+
+          <div className="relative mx-auto max-w-[680px] text-center">
+            <p className="arc-word mx-auto inline-flex items-center gap-1.5 rounded-full bg-white/70 px-3 py-1 text-[12.5px] font-semibold text-soft shadow-[0_0_0_1px_rgb(0_0_0/.06)] backdrop-blur" style={{ ['--i' as string]: 0 }}>
+              <Sparkles className="size-3.5 text-primary" />Free resume-to-job matching
+            </p>
+            <h1 className="mt-5 text-[38px] leading-[1.04] font-semibold tracking-[-0.045em] text-balance sm:text-[60px]">
+              {HEADLINE.split(' ').map((w, i) => (
+                <span key={i} className="arc-word inline-block" style={{ ['--i' as string]: i + 1 }}>{w}&nbsp;</span>
+              ))}
+            </h1>
+            <p className="arc-word mx-auto mt-4 max-w-[46ch] text-[15.5px] leading-relaxed text-pretty text-soft sm:text-[17px]" style={{ ['--i' as string]: 8 }}>
+              Fitwise ranks {jobs.length ? <b className="font-semibold text-foreground tabular-nums">{jobs.length.toLocaleString('en-IN')} open roles</b> : 'open roles'} from {companies ? <b className="font-semibold text-foreground tabular-nums">{companies} companies</b> : 'company careers pages'} against your skills, experience and the role you want.
+            </p>
+          </div>
+
+          {/* Upload card */}
+          <div className="arc-word relative mx-auto mt-8 max-w-[460px] rounded-[24px] bg-white p-2 shadow-[0_1px_2px_rgb(0_0_0/.06),0_24px_60px_-12px_rgb(20_30_60/.25)] sm:mt-10" style={{ ['--i' as string]: 10 }}>
+            {step === 'reading' ? (
+              <div className="p-4">
+                <FileRow name={readingName === 'sample-resume.txt' ? 'Sample resume' : readingName || 'Pasted text'} />
                 <ParseLoader fileName={readingName === 'sample-resume.txt' ? 'Sample resume' : readingName} />
-              ) : !paste ? (
+              </div>
+            ) : paste ? (
+              <div className="p-4">
+                <div className="flex items-center justify-between">
+                  <label htmlFor="paste" className="text-[14px] font-semibold">Paste your resume text</label>
+                  <button type="button" onClick={() => setPaste(false)} className="grid size-9 place-items-center rounded-full text-muted-foreground hover:bg-muted" aria-label="Back to upload"><X className="size-4" /></button>
+                </div>
+                <textarea id="paste" rows={9} className="input mt-2 !rounded-2xl font-mono text-[12.5px]" value={pasted} onChange={(e) => setPasted(e.target.value)} placeholder="Copy everything from your resume and paste it here" />
+                <button type="button" className="arc-cta mt-3 w-full" disabled={pasted.trim().length < 80} onClick={() => read(async () => pasted)}>
+                  Read my resume <ArrowRight className="size-4" />
+                </button>
+              </div>
+            ) : (
+              <>
                 <div
                   onDragOver={(e) => { e.preventDefault(); setDrag(true) }}
                   onDragLeave={() => setDrag(false)}
                   onDrop={(e) => { e.preventDefault(); setDrag(false); onFile(e.dataTransfer.files[0]) }}
-                  className={`mt-5 flex flex-col items-center rounded-lg border border-dashed px-6 py-9 text-center transition-colors duration-200 ${drag ? 'border-primary bg-primary-soft' : 'border-input bg-background/40'}`}
+                  onClick={() => input.current?.click()}
+                  className={`group flex cursor-pointer flex-col items-center rounded-[18px] border-[1.5px] border-dashed px-5 pt-8 pb-6 text-center transition-colors duration-200 ${drag ? 'border-primary bg-primary-soft' : 'border-[#d5d8de] bg-[#fafafa] hover:border-[#b9bec8]'}`}
                 >
-                  <div className="flex items-end gap-1.5" aria-hidden="true">
-                    <FileTypeIcon type="pdf" size={40} className="-rotate-6" />
-                    <FileTypeIcon type="txt" size={40} className="rotate-6" />
-                  </div>
-                  <p className="mt-3 hidden text-[14px] font-medium md:block">Drag your resume here, or</p>
-                  <button type="button" className="btn btn-primary mt-3 md:mt-2.5" onClick={() => input.current?.click()}>
-                    Choose a file
+                  <span className={`grid size-14 place-items-center rounded-2xl transition-transform duration-300 group-hover:-translate-y-0.5 ${drag ? 'bg-primary text-white' : 'bg-primary-soft text-primary'}`}>
+                    <CloudUpload className="size-7" />
+                  </span>
+                  <p className="mt-4 text-[16px] font-semibold tracking-tight">{drag ? 'Drop it here' : 'Upload your resume'}</p>
+                  <p className="mt-1 text-[13px] text-muted-foreground"><span className="hidden md:inline">Drag it here or choose a file. </span>PDF or .txt, up to 10 MB</p>
+                  <button type="button" className="arc-cta mt-5" onClick={(e) => { e.stopPropagation(); input.current?.click() }}>
+                    Choose a file <ArrowRight className="size-4" />
                   </button>
-                  <p className="mt-3 text-[12.5px] text-muted-foreground">PDF or .txt, up to 10 MB</p>
                   <input ref={input} type="file" accept=".pdf,.txt,.md,application/pdf,text/plain" className="hidden" onChange={(e) => { onFile(e.target.files?.[0]); e.target.value = '' }} />
                 </div>
-              ) : (
-                <div className="mt-5">
-                  <label htmlFor="paste" className="mb-1.5 block text-[13px] font-medium">Paste your resume text</label>
-                  <textarea id="paste" rows={10} className="input font-mono text-[12.5px]" value={pasted} onChange={(e) => setPasted(e.target.value)} placeholder="Copy everything from your resume and paste it here" />
-                  <button type="button" className="btn btn-primary mt-3 w-full" disabled={pasted.trim().length < 80} onClick={() => read(async () => pasted)}>
-                    Read my resume
-                  </button>
+                <div className="grid grid-cols-2 gap-2 pt-2">
+                  <button type="button" className="arc-ghost" onClick={() => { setPaste(true); setError('') }}><FileText className="size-4" />Paste text</button>
+                  <button type="button" className="arc-ghost" onClick={() => read(async () => SAMPLE, 'sample-resume.txt')}><Sparkles className="size-4" />Try a sample</button>
                 </div>
-              )}
+              </>
+            )}
 
-              {error && <p role="alert" className="mt-3 rounded-md border border-[var(--tag-red-border)] bg-[var(--tag-red-bg)] px-3 py-2 text-[13px] text-[var(--tag-red-text)]">{error}</p>}
-
-              <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px]">
-                <button type="button" className="font-medium text-foreground underline-offset-4 hover:underline" onClick={() => { setPaste((p) => !p); setError('') }}>
-                  {paste ? 'Upload a file instead' : 'Paste text instead'}
-                </button>
-                <span className="text-faint" aria-hidden="true">·</span>
-                <button type="button" className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline" onClick={() => read(async () => SAMPLE, 'sample-resume.txt')}>
-                  Use a sample resume
-                </button>
-              </div>
-              <p className="mt-5 flex items-center gap-1.5 border-t border-border pt-4 text-[12.5px] text-muted-foreground"><Lock className="size-3.5" />Read on your device. Your resume is never uploaded.</p>
-            </div>
-          )}
-
-          {step === 'matching' && draft && (
-            <div className="p-5 sm:p-6">
-              <div className="flex items-baseline justify-between gap-3">
-                <h2 className="text-[18px] font-semibold tracking-tight">Finding roles that fit you</h2>
-                <span className="text-[12px] text-muted-foreground tabular-nums">Last step</span>
-              </div>
-              <p className="mt-1 text-[13.5px] text-muted-foreground">We read every open role, keep the ones in your field, and score each against your resume.</p>
-              <MatchLoader profile={draft} onDone={goHome} />
-            </div>
-          )}
-          {step === 'review' && draft && (
-            <div className="p-5 sm:p-6">
-              <div className="flex items-baseline justify-between gap-3">
-                <h2 className="text-[18px] font-semibold tracking-tight">Check what we found</h2>
-                <span className="text-[12px] text-muted-foreground tabular-nums">2 of 2</span>
-              </div>
-              <p className="mt-1 mb-5 flex items-center gap-1.5 text-[13.5px] text-muted-foreground">
-                <ShieldCheck className="size-4 text-success" />
-                {draft.fileName ? `From ${draft.fileName}. ` : ''}Fix anything we got wrong. You can change it later.
-              </p>
-              {draft.experience.length > 0 && (
-                <div className="mb-5 rounded-lg border border-border bg-background/50 p-3">
-                  <p className="mb-2 text-[12.5px] font-medium text-muted-foreground">Roles we found</p>
-                  <ul className="space-y-1 text-[13.5px]">
-                    {draft.experience.slice(0, 4).map((e, i) => (
-                      <li key={i} className="flex justify-between gap-3">
-                        <span className="truncate"><span className="font-semibold">{e.title}</span>{e.company ? <span className="text-muted-foreground"> · {e.company}</span> : null}</span>
-                        {(e.from || e.to) && <span className="shrink-0 font-mono text-[12px] text-muted-foreground">{e.from}–{e.to}</span>}
-                      </li>
-                    ))}
-                  </ul>
+            {error && (
+              <div role="alert" className="fade-in m-2 mt-3 flex gap-3 rounded-2xl bg-[#fef2f2] p-3.5 text-left">
+                <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[#fde2e2] text-[#b42318]"><TriangleAlert className="size-[18px]" /></span>
+                <div className="min-w-0">
+                  <p className="text-[13.5px] font-semibold text-[#912018]">Couldn't read that resume</p>
+                  <p className="mt-0.5 text-[13px] leading-snug text-[#b42318]">{error}</p>
                 </div>
-              )}
-              <ProfileEditor value={draft} onChange={setDraft} />
-              <div className="mt-6 flex gap-2">
-                <button type="button" className="btn btn-outline" onClick={() => { setStep('drop'); setDraft(null) }}>Use another resume</button>
-                <button type="button" className="btn btn-primary flex-1" onClick={finish} disabled={!draft.skills.length && !draft.targetRole}>
-                  Show my matches <ArrowRight className="size-4" />
-                </button>
               </div>
-            </div>
-          )}
+            )}
+
+            <p className="flex items-center justify-center gap-1.5 px-3 pt-3 pb-2 text-[12.5px] text-muted-foreground">
+              <Lock className="size-3.5" />Read on your device. Never uploaded.
+            </p>
+          </div>
+
+          <p className="relative mt-6 text-center text-[12.5px] text-muted-foreground">No account, no card, and you never pay to apply.</p>
         </section>
+
+        {/* Where the roles come from */}
+        <div className="mx-auto mt-10 max-w-[1180px] text-center">
+          <p className="text-[13px] text-muted-foreground">Live roles from company careers pages, including</p>
+          <div className="arc-marquee mt-4" aria-label={LOGOS.map((b) => b.company).join(', ')}>
+            <div className="arc-track" aria-hidden="true">
+              {[...LOGOS, ...LOGOS].map((b, i) => (
+                <span key={i} className="flex shrink-0 items-center gap-2 pr-9 text-[15px] font-semibold text-soft">
+                  <CompanyLogo name={b.company} domain={b.domain} size={26} />{b.company}
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* How it works */}
+        <ol className="mx-auto mt-10 grid max-w-[1180px] gap-3 px-1 sm:grid-cols-3">
+          {STEPS.map(([title, body], i) => (
+            <li key={title} className="card flex gap-4 !rounded-[20px] p-4 sm:block sm:p-5">
+              <span className="grid size-8 shrink-0 place-items-center rounded-full bg-primary-soft font-mono text-[13px] font-semibold text-primary">{i + 1}</span>
+              <div>
+                <p className="text-[15px] font-semibold sm:mt-3">{title}</p>
+                <p className="mt-0.5 text-[13.5px] leading-relaxed text-muted-foreground sm:mt-1">{body}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
       </main>
     </div>
+  )
+}
+
+/** Uploaded-file row shown while the resume is read, like an upload manager. */
+function FileRow({ name }: { name: string }) {
+  const pdf = /\.pdf$/i.test(name)
+  return (
+    <div className="flex items-center gap-3 rounded-2xl bg-[#f6f7f9] p-3">
+      <FileTypeIcon type={pdf ? 'pdf' : 'txt'} size={32} />
+      <div className="min-w-0 flex-1 text-left">
+        <p className="truncate text-[13.5px] font-semibold">{name}</p>
+        <p className="text-[12px] text-muted-foreground">Uploaded to this device only</p>
+      </div>
+      <span className="grid size-7 place-items-center rounded-full bg-[#16a34a] text-white"><Check className="size-4" /></span>
+    </div>
+  )
+}
+
+/** Upload → Check → Matches. */
+function Stepper({ at }: { at: number }) {
+  const steps: [string, ReactNode][] = [['Upload', <CloudUpload key="u" className="size-4" />], ['Check', <ShieldCheck key="c" className="size-4" />], ['Matches', <Sparkles key="m" className="size-4" />]]
+  return (
+    <ol className="flex items-center gap-2" aria-label="Progress">
+      {steps.map(([label, icon], i) => {
+        const done = i < at
+        const now = i === at
+        return (
+          <li key={label} className="flex flex-1 items-center gap-2" aria-current={now ? 'step' : undefined}>
+            <span className={`grid size-8 shrink-0 place-items-center rounded-full text-[12px] font-semibold ${done ? 'bg-success text-white' : now ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'}`}>
+              {done ? <Check className="size-4" /> : icon}
+            </span>
+            <span className={`text-[13px] font-semibold ${now ? 'text-foreground' : 'text-muted-foreground'}`}>{label}</span>
+            {i < steps.length - 1 && <span className={`h-[2px] flex-1 rounded-full ${done ? 'bg-success' : 'bg-muted'}`} />}
+          </li>
+        )
+      })}
+    </ol>
   )
 }

@@ -36,6 +36,11 @@ Stack: Vite, React 19, TypeScript, Tailwind 4, HashRouter, Fluent UI icons. Must
 - KEBS mobile styles in `src/index.css`: `.m-pill` filter pills, `.m-seg` segmented tabs, `.m-chip`, `.m-li` menu rows, `.m-switch`.
 - `PhoneJobCard` in `src/components/JobCard.tsx` (Home + Jobs on phones). Full-screen side menu `PhoneMenu` in `src/components/TopNav.tsx`.
 
+## Start page (done)
+- `src/pages/Welcome.tsx` in the UI Arc style (uiarc.dev): a light `.arc-panel` hero with blurred colour blobs, words that
+  blur in (`.arc-word`), an upload card (dashed drop zone, `.arc-cta`, `.arc-ghost`), a red error card, an uploaded-file row,
+  a company logo marquee and step cards. Review and matching use one centred column with an Upload > Check > Matches stepper.
+
 ## Next steps
 1. Look at it on a real phone (cards, sticky filter row, side menu, safe areas).
 2. There is no git remote yet, so the GitHub APK workflow has never run: push to GitHub, then Actions > Android app.

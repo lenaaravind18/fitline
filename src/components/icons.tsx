@@ -15,6 +15,7 @@ export {
   Briefcase20Regular as Briefcase,
   Building20Regular as Building2,
   ChatMultiple20Regular as Chat,
+  CloudArrowUp20Regular as CloudUpload,
   Checkmark20Regular as Check,
   CheckmarkCircle20Regular as CircleCheck,
   ChevronDown20Regular as ChevronDown,
