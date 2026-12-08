@@ -1,5 +1,5 @@
 import { useId, useState, type ReactNode } from 'react'
-import { avatarUri, coverOf, useAvatar, useCover } from '../lib/avatars'
+import { coverOf, tintOf, useAvatar, useCover, usePhoto } from '../lib/avatars'
 import { logoUrl } from '../lib/jobs'
 import { fitTone } from '../lib/match'
 
@@ -71,19 +71,28 @@ export function Cover({ height, className = '', children }: { height: number; cl
   )
 }
 
-/** The user's own picture: their chosen cartoon avatar, or initials. */
+/** The user's own picture: their photo, or their initials on the colour they chose. */
 export function Avatar({ name, size = 40, className = '' }: { name: string; size?: number; className?: string }) {
-  const choice = useAvatar()
-  const src = choice !== 'initials' ? avatarUri(choice) : undefined
-  if (src) return <img src={src} alt="" aria-hidden="true" width={size} height={size} draggable={false} className={`shrink-0 rounded-full bg-muted ${className}`} style={{ width: size, height: size }} />
-  const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join('') || 'U'
+  const tint = useAvatar()
+  const photo = usePhoto()
+  if (photo) return <img src={photo} alt="" aria-hidden="true" width={size} height={size} draggable={false} className={`shrink-0 rounded-full bg-muted object-cover ${className}`} style={{ width: size, height: size }} />
+  return <Monogram name={name} size={size} tint={tint} className={className} />
+}
+
+export const initialsOf = (name: string) => name.split(/\s+/).filter((w) => w && w !== 'You').slice(0, 2).map((w) => w[0]?.toUpperCase()).join('')
+
+/** Initials on a soft gradient; a person glyph when there is no name yet. */
+export function Monogram({ name, size, tint, className = '' }: { name: string; size: number; tint: string; className?: string }) {
+  const initials = initialsOf(name)
   return (
     <div
-      className={`grid shrink-0 place-items-center rounded-full font-bold text-white ${className}`}
-      style={{ width: size, height: size, fontSize: size * 0.38, background: 'var(--primary)' }}
+      className={`grid shrink-0 place-items-center rounded-full font-semibold tracking-[0.02em] text-white ${className}`}
+      style={{ width: size, height: size, fontSize: size * 0.4, background: tintOf(tint).background }}
       aria-hidden="true"
     >
-      {initials}
+      {initials || (
+        <svg viewBox="0 0 24 24" width={size * 0.6} height={size * 0.6} fill="currentColor" opacity={0.92}><circle cx="12" cy="8.5" r="4.2" /><path d="M3.6 21c.7-4.4 4.2-7 8.4-7s7.7 2.6 8.4 7z" /></svg>
+      )}
     </div>
   )
 }

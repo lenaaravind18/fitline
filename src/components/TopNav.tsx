@@ -125,7 +125,7 @@ function DesktopHeader() {
             )}
             <MenuLabel>Account</MenuLabel>
             <MenuItem icon={<UserRound />} onSelect={() => nav('/profile')}>View and edit profile</MenuItem>
-            <MenuItem icon={<Edit />} onSelect={() => setPicking(true)}>Change avatar and cover</MenuItem>
+            <MenuItem icon={<Edit />} onSelect={() => setPicking(true)}>Change photo and cover</MenuItem>
             <MenuItem icon={<ResumeIcon />} onSelect={() => nav('/welcome')}>Upload a new resume</MenuItem>
             <MenuSeparator />
             <MenuLabel>Appearance</MenuLabel>
@@ -198,10 +198,7 @@ function PhoneHeader() {
         ) : (
           <>
             {title ? <p className="flex-1 truncate text-[20px] font-bold tracking-[-0.02em]">{title}</p> : (
-              <span className="min-w-0 flex-1 leading-tight">
-                <span className="block text-[12px] font-medium text-muted-foreground">{greeting()}</span>
-                <span className="block truncate text-[17px] font-bold tracking-[-0.01em]">{profile?.name && profile.name !== 'You' ? profile.name.split(' ')[0] : 'Welcome'}</span>
-              </span>
+              <p className="min-w-0 flex-1 truncate text-[20px] font-bold tracking-[-0.02em]">{greeting()}{profile?.name && profile.name !== 'You' ? `, ${profile.name.split(' ')[0]}` : ''}</p>
             )}
             {onJobs && <button type="button" onClick={() => setSearching(true)} className="grid size-11 place-items-center rounded-full active:bg-muted" aria-label="Search jobs"><Search className="size-[22px]" /></button>}
           </>
@@ -252,7 +249,7 @@ function PhoneMenu({ onClose }: { onClose: () => void }) {
       </Cover>
 
       <div className="relative -mt-12 px-5">
-        <button type="button" onClick={() => setPicking(true)} aria-label="Change avatar and cover" className="rounded-full">
+        <button type="button" onClick={() => setPicking(true)} aria-label="Change photo and cover" className="rounded-full">
           <Avatar name={profile?.name || 'You'} size={84} className="ring-4 ring-[var(--card)]" />
         </button>
         <p className="mt-2 truncate text-[22px] leading-tight font-bold tracking-[-0.02em]">{profile?.name || 'You'}</p>
@@ -274,7 +271,7 @@ function PhoneMenu({ onClose }: { onClose: () => void }) {
       <nav className="mt-5 flex-1 px-4" aria-label="Menu">
         <p className="px-1 pb-1 text-[11px] font-semibold tracking-[.09em] text-muted-foreground uppercase">Your profile</p>
         <MenuRow icon={<UserRound />} onClick={go('/profile')}>View and edit profile</MenuRow>
-        <MenuRow icon={<Edit />} onClick={() => setPicking(true)}>Change avatar and cover</MenuRow>
+        <MenuRow icon={<Edit />} onClick={() => setPicking(true)}>Change photo and cover</MenuRow>
         <MenuRow icon={<ResumeIcon />} onClick={go('/welcome')}>Upload a new resume</MenuRow>
 
         <p className="px-1 pt-4 pb-1 text-[11px] font-semibold tracking-[.09em] text-muted-foreground uppercase">Jobs</p>

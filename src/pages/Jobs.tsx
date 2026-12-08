@@ -245,12 +245,14 @@ const FILTER_ICON: Record<string, ReactNode> = { City: <MapPin />, Experience: <
 
 /** KEBS filter dropdown: secondary chip trigger, select menu with the status dot on the choice. */
 function Select({ label, value, onChange, options }: { label: string; value: string; onChange: (v: string) => void; options: Record<string, string> }) {
+  const sheet = useIsPhone()
   return (
     <KebsSelect
       variant="chip"
       size="sm"
       className="m-pill"
       short
+      sheet={sheet}
       label={label}
       value={value}
       onChange={onChange}

@@ -1,103 +1,62 @@
-import { useEffect, useRef } from 'react'
-import { createPortal } from 'react-dom'
-import { AVATARS, COVERS, avatarUri, setAvatar, setCover, useAvatar, useCover, type AvatarGroup } from '../lib/avatars'
-import { Check, X } from './icons'
+import { useRef, useState } from 'react'
+import { COVERS, TINTS, photoFromFile, setAvatar, setCover, setPhoto, useAvatar, useCover, usePhoto } from '../lib/avatars'
+import { Check } from './icons'
+import { Sheet } from './Sheet'
+import { Avatar, Monogram } from './ui'
 
-const GROUPS: AvatarGroup[] = ['Men', 'Women', 'Sketch']
-
-/** Pick a cartoon avatar or plain initials. Saves on tap; the choice shows everywhere at once. */
+/** Photo, monogram colour and cover, in one bottom sheet. Everything saves on tap and stays on this device. */
 export function AvatarPicker({ name, onClose }: { name: string; onClose: () => void }) {
-  const current = useAvatar()
+  const tint = useAvatar()
   const cover = useCover()
-  const panel = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    panel.current?.querySelector<HTMLElement>('[aria-checked="true"]')?.focus()
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [onClose])
-  const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join('') || 'U'
+  const photo = usePhoto()
+  const file = useRef<HTMLInputElement>(null)
+  const [error, setError] = useState('')
 
-  const Option = ({ id, label, children }: { id: string; label: string; children: React.ReactNode }) => {
-    const on = current === id
-    return (
-      <button
-        type="button"
-        role="radio"
-        aria-checked={on}
-        aria-label={label}
-        title={label}
-        onClick={() => setAvatar(id)}
-        className={`press relative grid aspect-square w-full place-items-center rounded-full transition-[box-shadow] duration-150 ${on ? 'shadow-[0_0_0_3px_var(--card),0_0_0_5px_var(--primary)]' : 'hover:shadow-[0_0_0_3px_var(--card),0_0_0_5px_var(--line-strong)]'}`}
-      >
-        {children}
-        {on && <span className="absolute -right-0.5 -bottom-0.5 grid size-5 place-items-center rounded-full border-2 border-card bg-primary text-primary-foreground"><Check className="size-3" /></span>}
-      </button>
-    )
+  const onFile = async (f?: File) => {
+    if (!f) return
+    setError('')
+    try { setPhoto(await photoFromFile(f)) } catch { setError('That picture could not be opened. Try a JPG or PNG.') }
   }
 
-  return createPortal(
-    <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/55 md:items-center md:p-6" onClick={onClose} role="presentation">
-      <div
-        ref={panel}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="avatar-title"
-        onClick={(e) => e.stopPropagation()}
-        className="sheet-in max-h-[88dvh] w-full overflow-y-auto rounded-t-2xl bg-card pb-[var(--sab)] md:max-w-[520px] md:rounded-2xl md:border md:border-border"
-      >
-        <header className="sticky top-0 z-10 flex items-center justify-between border-b border-border bg-card px-5 py-3.5">
-          <div>
-            <h2 id="avatar-title" className="text-[16px] font-bold">Avatar and cover</h2>
-            <p className="text-[12.5px] text-muted-foreground">Saved on this device. Tap one to use it.</p>
+  const ring = (on: boolean) => (on ? 'shadow-[0_0_0_2px_var(--card),0_0_0_4px_var(--primary)]' : '')
+
+  return (
+    <Sheet title="Photo and cover" onClose={onClose} action={<button type="button" onClick={onClose} className="text-[16px] font-semibold text-primary">Done</button>}>
+      <div className="px-3 pb-3">
+        <div className="flex flex-col items-center pt-2 pb-5">
+          <Avatar name={name} size={96} />
+          <input ref={file} type="file" accept="image/*" className="sr-only" tabIndex={-1} aria-hidden="true" onChange={(e) => { onFile(e.target.files?.[0]); e.target.value = '' }} />
+          <div className="mt-4 flex gap-2">
+            <button type="button" className="btn btn-primary" onClick={() => file.current?.click()}>{photo ? 'Change photo' : 'Add photo'}</button>
+            {photo && <button type="button" className="btn btn-outline" onClick={() => setPhoto('')}>Remove</button>}
           </div>
-          <button type="button" onClick={onClose} className="grid size-10 place-items-center rounded-full text-muted-foreground hover:bg-muted" aria-label="Close"><X className="size-5" /></button>
-        </header>
-        <section className="px-5 pt-4">
-          <h3 className="mb-2.5 text-[13px] font-semibold text-soft">Cover</h3>
-          <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-6" role="radiogroup" aria-label="Covers">
+          {error && <p className="mt-2 text-[13px] text-destructive" role="alert">{error}</p>}
+          <p className="mt-2 text-[12px] text-muted-foreground">Your photo stays on this device.</p>
+        </div>
+
+        {!photo && (
+          <section className="pb-5">
+            <h3 className="mb-3 text-[13px] font-semibold text-muted-foreground">Initials colour</h3>
+            <div className="grid grid-cols-8 gap-2" role="radiogroup" aria-label="Initials colour">
+              {TINTS.map((t) => (
+                <button key={t.id} type="button" role="radio" aria-checked={tint === t.id} aria-label={t.label} onClick={() => setAvatar(t.id)} className={`relative grid aspect-square place-items-center rounded-full transition-shadow ${ring(tint === t.id)}`}>
+                  <Monogram name={name} size={36} tint={t.id} className="!size-full !text-[13px]" />
+                  {tint === t.id && <span className="absolute -right-0.5 -bottom-0.5 grid size-4 place-items-center rounded-full border-2 border-card bg-primary text-primary-foreground"><Check className="size-2.5" /></span>}
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <section>
+          <h3 className="mb-3 text-[13px] font-semibold text-muted-foreground">Cover</h3>
+          <div className="grid grid-cols-3 gap-2.5" role="radiogroup" aria-label="Cover">
             {COVERS.map((c) => (
-              <button
-                key={c.id}
-                type="button"
-                role="radio"
-                aria-checked={cover === c.id}
-                aria-label={c.label}
-                title={c.label}
-                onClick={() => setCover(c.id)}
-                className={`press h-12 rounded-lg transition-[box-shadow] duration-150 ${cover === c.id ? 'shadow-[0_0_0_2px_var(--card),0_0_0_4px_var(--primary)]' : 'hover:shadow-[0_0_0_2px_var(--card),0_0_0_4px_var(--line-strong)]'}`}
-                style={{ background: c.background }}
-              />
+              <button key={c.id} type="button" role="radio" aria-checked={cover === c.id} aria-label={c.label} onClick={() => setCover(c.id)} className={`h-14 rounded-xl transition-shadow ${ring(cover === c.id)}`} style={{ background: c.background }} />
             ))}
           </div>
         </section>
-        <div className="space-y-5 px-5 py-4" role="radiogroup" aria-label="Avatars">
-          {GROUPS.map((g) => (
-            <section key={g}>
-              <h3 className="mb-2.5 text-[13px] font-semibold text-soft">{g}</h3>
-              <div className="grid grid-cols-4 gap-3 sm:gap-4">
-                {AVATARS.filter((a) => a.group === g).map((a) => (
-                  <Option key={a.id} id={a.id} label={a.label}>
-                    <img src={avatarUri(a.id)} alt="" className="size-full rounded-full" draggable={false} />
-                  </Option>
-                ))}
-              </div>
-            </section>
-          ))}
-          <section>
-            <h3 className="mb-2.5 text-[13px] font-semibold text-soft">Simple</h3>
-            <div className="grid grid-cols-4 gap-3 sm:gap-4">
-              <Option id="initials" label="Your initials">
-                <span className="grid size-full place-items-center rounded-full bg-primary text-[20px] font-bold text-white">{initials}</span>
-              </Option>
-            </div>
-          </section>
-        </div>
-        <div className="sticky bottom-0 border-t border-border bg-card px-5 py-3">
-          <button type="button" onClick={onClose} className="btn btn-primary w-full">Done</button>
-        </div>
       </div>
-    </div>,
-    document.body,
+    </Sheet>
   )
 }

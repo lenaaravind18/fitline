@@ -26,10 +26,10 @@ export function Profile() {
       </div>
       <Card className="m-flat overflow-hidden">
         <Cover height={120}>
-          <button type="button" onClick={() => setPicking(true)} className="absolute top-3 right-3 grid size-9 place-items-center rounded-full bg-card/80 text-foreground shadow-raised backdrop-blur transition-colors hover:bg-card" aria-label="Change cover and avatar" title="Change cover"><Edit className="size-4" /></button>
+          <button type="button" onClick={() => setPicking(true)} className="absolute top-3 right-3 grid size-9 place-items-center rounded-full bg-card/80 text-foreground shadow-raised backdrop-blur transition-colors hover:bg-card" aria-label="Change photo and cover" title="Change cover"><Edit className="size-4" /></button>
         </Cover>
         <div className="relative -mt-12 flex flex-wrap items-end gap-x-4 gap-y-3 px-5 pb-5">
-          <button type="button" onClick={() => setPicking(true)} className="press group relative shrink-0 rounded-full" aria-label="Change avatar" title="Change avatar">
+          <button type="button" onClick={() => setPicking(true)} className="press group relative shrink-0 rounded-full" aria-label="Change photo" title="Change photo">
             <Avatar name={draft.name} size={96} className="ring-4 ring-[var(--card)]" />
             <span className="absolute right-0 bottom-0 grid size-8 place-items-center rounded-full border-[3px] border-card bg-secondary text-secondary-foreground shadow-raised transition-colors group-hover:bg-muted"><Edit className="size-4" /></span>
           </button>

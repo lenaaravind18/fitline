@@ -6,6 +6,7 @@ import {
 } from 'react'
 import { createPortal } from 'react-dom'
 import { ChevronDown } from './icons'
+import { Sheet, SheetOption } from './Sheet'
 
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ')
 
@@ -216,17 +217,20 @@ export interface Option<T extends string> { value: T; label: string; hint?: stri
  * The chosen option carries the KEBS status dot.
  */
 export function Select<T extends string>({
-  value, onChange, options, label, variant = 'field', size = 'default', active, icon, className, align = 'start', placeholder, short,
+  value, onChange, options, label, variant = 'field', size = 'default', active, icon, className, align = 'start', placeholder, short, sheet,
 }: {
   value: T; onChange: (v: T) => void; options: Option<T>[]; label: string
   variant?: 'field' | 'chip'; size?: 'default' | 'sm'; active?: boolean; icon?: ReactNode; className?: string; align?: Align; placeholder?: string
   /** Chip shows its label ("City") until a choice is made, then the choice ("Bengaluru"). */
   short?: boolean
+  /** Phones: open the choices as a bottom sheet instead of a popover. */
+  sheet?: boolean
 }) {
   const p = usePopover(align, variant === 'field')
   const id = useId()
   const current = options.find((o) => o.value === value)
   const pick = (v: T) => { onChange(v); p.close() }
+  const [sheetOpen, setSheetOpen] = useState(false)
 
   const trigger = variant === 'field'
     ? cx(
@@ -252,14 +256,21 @@ export function Select<T extends string>({
         data-active={variant === 'chip' ? !!active : undefined}
         aria-controls={p.open ? id : undefined}
         aria-label={`${label}: ${current?.label || placeholder || 'none'}`}
-        onClick={() => p.setOpen((o) => !o)}
-        onKeyDown={(e) => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); p.setOpen(true) } }}
+        onClick={() => (sheet ? setSheetOpen(true) : p.setOpen((o) => !o))}
+        onKeyDown={(e) => { if (!sheet && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); p.setOpen(true) } }}
         className={cx(trigger, className)}
       >
         {icon && <span className={cx('grid [&_svg]:size-3.5', active ? '' : 'text-subtle')}>{icon}</span>}
         <span className="line-clamp-1">{short && !active ? label : current?.label || placeholder}</span>
         <ChevronDown className={cx('size-3.5 shrink-0 transition-transform duration-200 ease-power3-out', variant === 'field' ? 'ms-auto text-muted-foreground' : active ? '' : 'text-subtle', p.open && 'rotate-180')} />
       </button>
+      {sheetOpen && (
+        <Sheet title={label} onClose={() => setSheetOpen(false)}>
+          <div role="radiogroup" aria-label={label} className="pb-2">
+            {options.map((o) => <SheetOption key={o.value} label={o.label} hint={o.hint} selected={o.value === value} onSelect={() => { onChange(o.value); setSheetOpen(false) }} />)}
+          </div>
+        </Sheet>
+      )}
       <Panel p={p} role="listbox" label={label} className="min-w-36">
         {options.map((o) => {
           const sel = o.value === value

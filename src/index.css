@@ -325,6 +325,16 @@ body { overscroll-behavior-y: none; }
 
 .sheet-in { animation: sheetIn .32s cubic-bezier(.32,.72,0,1); }
 @keyframes sheetIn { from { transform: translateY(24px); opacity: 0; } }
+/* Bottom sheet: slides up from off-screen with iOS spring timing, backdrop fades. */
+.sheet-up { animation: sheetUp .36s cubic-bezier(.32,.72,0,1); transition: transform .28s cubic-bezier(.32,.72,0,1); }
+.sheet-out { animation: sheetDown .2s ease-in forwards; }
+.sheet-fade > .absolute { animation: fadeIn .25s ease-out; }
+.sheet-fade-out > .absolute { animation: fadeOut .2s ease-in forwards; }
+@keyframes sheetUp { from { transform: translateY(100%); } }
+@keyframes sheetDown { to { transform: translateY(100%); } }
+@keyframes fadeIn { from { opacity: 0; } }
+@keyframes fadeOut { to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .sheet-up, .sheet-out, .sheet-fade > .absolute, .sheet-fade-out > .absolute { animation-duration: 1ms; } }
 .press { transition: transform .12s cubic-bezier(.22,1,.36,1); }
 .press:active { transform: scale(.98); }
 
