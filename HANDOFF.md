@@ -10,7 +10,7 @@ Stack: Vite, React 19, TypeScript, Tailwind 4, HashRouter, Fluent UI icons. Must
 - Deploy: `npx vercel deploy --prod -y` (the folder is linked to the Vercel project through `.vercel/`; if that folder is missing, run `npx vercel link` and pick "fitline").
 - Commit and deploy after each round of changes.
 - Follow phone-app norms without being asked: tab bar only on top-level tabs (not Scout, Profile, job detail, sheets, or while typing); sub-screens get a back bar; sticky primary action at the bottom; safe-area insets; 44px tap targets; 16px inputs.
-- Phone header: avatar (menu) + page title; search only on Jobs (icon opens the field). Scout and Profile have no app header, only their own back bar. Phone type scale (end of index.css): 12 caption, 13 meta, 14 secondary, 15 body, 17 title, 20/22 headings; text fields always 16px. Font: Figtree Variable only (self-hosted via @fontsource; numbers use its tabular figures, Lato only for the printed resume). Keep source files UTF-8 (jobs.ts once had mis-encoded "·" and dashes).
+- Phone header: avatar (menu) + page title; search only on Jobs (icon opens the field). Scout and Profile have no app header, only their own back bar. Phone type scale (end of index.css): 12 caption, 13 meta, 14 secondary, 15 body, 17 title, 20/22 headings; text fields always 16px. Font: Apple system font (SF Pro) on Apple devices, Inter Variable elsewhere (self-hosted via @fontsource; numbers use tabular figures, Lato only for the printed resume). Keep source files UTF-8 (jobs.ts once had mis-encoded "·" and dashes).
 
 ## Where things are
 - `src/lib/jobs.ts`: job sources (Greenhouse, Lever, Ashby boards, Workday and IBM through `api/bigco.js`, Remotive, Arbeitnow).
