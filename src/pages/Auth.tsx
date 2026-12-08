@@ -210,9 +210,9 @@ function AuthShell({ children, back = false, brand = true }: { children: ReactNo
       <main className="mx-auto flex min-h-dvh w-full max-w-[440px] flex-col px-5 pt-[calc(8px+var(--sat))] pb-[calc(20px+var(--sab))] md:pt-12 lg:min-h-[calc(100dvh-2rem)] lg:justify-center lg:py-10">
         {/* Phones: the brand sits on top of every sign-in screen (wide screens show it on the side panel). */}
         {(back || brand) && (
-          <div className={`flex h-12 items-center ${back ? '-ml-2' : ''}`}>
-            {back && <button type="button" onClick={() => nav(-1)} aria-label="Back" className="grid size-11 place-items-center rounded-full active:bg-muted lg:-ml-0"><ArrowLeft className="size-[22px]" /></button>}
-            {brand && <Brand size={26} className={`lg:hidden ${back ? 'ml-auto' : ''}`} />}
+          <div className="relative -mx-2 flex h-12 items-center">
+            {back && <button type="button" onClick={() => nav(-1)} aria-label="Back" className="relative z-10 grid size-11 place-items-center rounded-full active:bg-muted"><ArrowLeft className="size-[22px]" /></button>}
+            {brand && <Brand size={26} className="absolute left-1/2 -translate-x-1/2 lg:hidden" />}
           </div>
         )}
         {children}
