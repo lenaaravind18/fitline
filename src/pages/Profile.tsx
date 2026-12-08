@@ -14,11 +14,13 @@ export function Profile() {
   const [picking, setPicking] = useState(false)
   const nav = useNavigate()
   useEffect(() => setDraft(profile), [profile])
+  // "Saved" shows for a moment, then the bar goes away.
+  useEffect(() => { if (!saved) return; const t = setTimeout(() => setSaved(false), 1800); return () => clearTimeout(t) }, [saved])
   if (!profile || !draft) return null
   const dirty = JSON.stringify(draft) !== JSON.stringify(profile)
 
   return (
-    <div className="mx-auto max-w-[760px] space-y-3 pt-0 pb-24 md:px-4 md:pt-5 md:pb-10">
+    <div className="mx-auto max-w-[760px] space-y-3 pt-0 pb-[calc(120px+var(--sab))] md:px-4 md:pt-5 md:pb-10">
       {/* Phone: a sub-screen with a back bar, not a tab */}
       <div className="sticky top-0 z-20 flex items-center gap-1 border-b border-border bg-background/85 px-2 pt-[calc(6px+var(--sat))] pb-1.5 backdrop-blur-xl md:hidden">
         <button type="button" className="btn btn-ghost btn-sm !px-2" onClick={() => (history.length > 1 ? nav(-1) : nav('/'))} aria-label="Back"><ArrowLeft className="size-5" /></button>
@@ -71,21 +73,24 @@ export function Profile() {
         <ProfileEditor value={draft} onChange={(p) => { setDraft(p); setSaved(false) }} />
       </Card>
 
-      <div className="sticky bottom-[calc(var(--sab)+12px)] z-10 flex justify-end gap-2 px-4 md:bottom-4 md:px-0">
-        {dirty && <button type="button" className="btn btn-outline bg-card" onClick={() => setDraft(profile)}>Discard</button>}
-        <button
-          type="button"
-          className="btn btn-primary shadow-lg"
-          disabled={!dirty}
-          onClick={() => {
-            const headline = [draft.targetRole, draft.years ? `${Math.round(draft.years)} yrs` : 'Early career', draft.location].filter(Boolean).join(' · ')
-            setProfile({ ...draft, headline, updatedAt: new Date().toISOString() })
-            setSaved(true)
-          }}
-        >
-          {saved && !dirty ? <><Check className="size-4" />Saved</> : 'Save and re-rank'}
-        </button>
-      </div>
+      {/* Only when there's something to save: a bottom bar on phones (like iOS edit screens), right-aligned buttons on desktop. */}
+      {(dirty || saved) && (
+        <div className="sheet-up fixed inset-x-0 bottom-0 z-30 flex gap-2 border-t border-border bg-card/90 px-4 pt-3 pb-[calc(12px+var(--sab))] backdrop-blur-xl md:sticky md:bottom-4 md:justify-end md:border-0 md:bg-transparent md:p-0 md:backdrop-blur-none">
+          {dirty && <button type="button" className="btn btn-outline !h-12 flex-1 !rounded-xl md:!h-10 md:flex-none md:!rounded-lg md:bg-card" onClick={() => setDraft(profile)}>Discard</button>}
+          <button
+            type="button"
+            className="btn btn-primary !h-12 flex-[2] !rounded-xl text-[15px] md:!h-10 md:flex-none md:!rounded-lg md:shadow-lg"
+            disabled={!dirty}
+            onClick={() => {
+              const headline = [draft.targetRole, draft.years ? `${Math.round(draft.years)} yrs` : 'Early career', draft.location].filter(Boolean).join(' · ')
+              setProfile({ ...draft, headline, updatedAt: new Date().toISOString() })
+              setSaved(true)
+            }}
+          >
+            {saved && !dirty ? <><Check className="size-4" />Saved</> : 'Save and re-rank'}
+          </button>
+        </div>
+      )}
     </div>
   )
 }
