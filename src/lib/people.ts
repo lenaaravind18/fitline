@@ -6,6 +6,8 @@ export interface Person {
   headline: string
   url: string
   snippet: string
+  /** LinkedIn profile picture, when Google has one. */
+  photo?: string
 }
 
 export type PeopleResult = { people: Person[] } | { error: 'not-configured' | 'limit' | 'failed' }
@@ -14,7 +16,9 @@ const DEPLOYED = 'https://fitline-nu.vercel.app'
 // The web app calls its own /api. The Android app and the local dev server have no /api, so they use the live one.
 const API = location.protocol.startsWith('http') && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? '' : DEPLOYED
 
-const CACHE_KEY = 'fitline.people.v1'
+// v2: results now carry profile photos.
+try { localStorage.removeItem('fitline.people.v1') } catch { /* private mode */ }
+const CACHE_KEY = 'fitline.people.v2'
 const WEEK = 7 * 24 * 3600 * 1000
 
 type Cache = Record<string, { at: number; people: Person[] }>

@@ -518,3 +518,8 @@ body { overscroll-behavior-y: none; }
 /* Snackbar: rises a little and fades in. */
 .snack-in { animation: snackIn .28s cubic-bezier(.32,.72,0,1); }
 @keyframes snackIn { from { transform: translateY(12px); opacity: 0; } }
+
+/* LinkedIn's outlined pill button ("View"), in LinkedIn blue. */
+.li-view { display: inline-flex; align-items: center; height: 32px; padding: 0 16px; border-radius: 999px; font-size: 14px; font-weight: 600; color: #0a66c2; box-shadow: inset 0 0 0 1px #0a66c2; transition: background-color .15s, box-shadow .15s; }
+.li-view:hover { background: color-mix(in srgb, #0a66c2 10%, transparent); box-shadow: inset 0 0 0 2px #0a66c2; }
+.dark .li-view, :root:not(.light) .li-view { color: #71b7fb; box-shadow: inset 0 0 0 1px #71b7fb; }

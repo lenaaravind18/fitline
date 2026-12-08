@@ -11,7 +11,7 @@ import '@fontsource/lato/400.css'
 import '@fontsource/lato/400-italic.css'
 import '@fontsource/lato/700.css'
 import { resumeToText, rewriteResume, tailorResume, type Block, type Entry, type TailoredResume } from '../lib/tailor'
-import { Check, ChevronRight, Copy, Edit, ExternalLink, Graduation, People, PersonSearch, ResumeIcon, Search, UserRound, X } from './icons'
+import { Check, ChevronRight, Copy, Edit, ExternalLink, Graduation, People, PersonSearch, Search, UserRound, X } from './icons'
 import { FileTypeIcon } from './ui'
 
 /** "Get ready to apply": a resume aimed at this job, and people at the company to message. */
@@ -27,7 +27,7 @@ export function ApplyKit({ job, fit, profile, html, variant = 'inline' }: { job:
       <p className="mt-0.5 text-[13px] text-muted-foreground">Built on your device from your resume and this job post.</p>
 
       <button type="button" onClick={() => setOpen(true)} className="press mt-4 flex w-full items-center gap-3 rounded-xl border border-border bg-background/60 p-3.5 text-left transition-colors hover:bg-card-hover">
-        <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary-soft text-primary"><ResumeIcon className="size-5" /></span>
+        <PdfIcon className="h-11 w-10 shrink-0" />
         <span className="min-w-0 flex-1">
           <span className="block text-[14px] font-semibold">Resume for this job</span>
           <span className="block text-[12.5px] text-muted-foreground">
@@ -174,22 +174,26 @@ function PeopleList({ result, picked, onPick }: { result?: PeopleResult; picked?
         <p className="rounded-lg bg-muted px-3 py-2.5 text-[12.5px] text-muted-foreground">No public profiles matched. Search on LinkedIn below shows everyone, including private profiles.</p>
       )}
       {result && 'people' in result && result.people.length > 0 && (
-        <ul className="space-y-0.5" aria-label="People on LinkedIn">
+        <ul className="divide-y divide-border" aria-label="People on LinkedIn">
           {result.people.map((p) => {
             const on = picked?.url === p.url
             return (
-              <li key={p.url} className={`flex items-center gap-1 rounded-lg transition-colors ${on ? 'bg-primary-soft' : 'hover:bg-card-hover'}`}>
-                <button type="button" onClick={() => onPick(p)} aria-pressed={on} className="flex min-w-0 flex-1 items-center gap-3 p-2 text-left">
-                  <span className={`grid size-9 shrink-0 place-items-center rounded-full text-[12.5px] font-semibold ${on ? 'bg-primary text-primary-foreground' : 'bg-muted text-soft'}`}>
-                    {on ? <Check className="size-4" /> : initials(p.name)}
+              <li key={p.url} className={`flex items-center gap-2 py-1 transition-colors ${on ? '-mx-2 rounded-xl bg-primary-soft px-2' : ''}`}>
+                <button type="button" onClick={() => onPick(p)} aria-pressed={on} aria-label={`${on ? 'Selected: ' : 'Address the note to '}${p.name}`} className="flex min-w-0 flex-1 items-center gap-3 py-2 text-left">
+                  <span className="relative shrink-0">
+                    <PersonPhoto person={p} size={48} />
+                    {on && <span className="absolute -right-0.5 -bottom-0.5 grid size-5 place-items-center rounded-full border-2 border-card bg-primary text-primary-foreground"><Check className="size-3" /></span>}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[13.5px] font-semibold">{p.name}</span>
-                    {p.headline && <span className="line-clamp-2 block text-[12px] leading-snug text-muted-foreground">{p.headline}</span>}
+                    <span className="flex items-center gap-1.5">
+                      <span className="truncate text-[15px] font-semibold">{p.name}</span>
+                      <LinkedInMark className="size-3.5 shrink-0" />
+                    </span>
+                    {p.headline && <span className="line-clamp-2 block text-[13px] leading-snug text-muted-foreground">{p.headline}</span>}
                   </span>
                 </button>
-                <a href={p.url} target="_blank" rel="noopener noreferrer" aria-label={`Open ${p.name} on LinkedIn`} title="Open on LinkedIn" className="mr-1 grid size-9 shrink-0 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-overlay/6 hover:text-foreground">
-                  <ExternalLink className="size-4" />
+                <a href={p.url} target="_blank" rel="noopener noreferrer" aria-label={`View ${p.name} on LinkedIn`} className="li-view shrink-0">
+                  View
                 </a>
               </li>
             )
@@ -197,6 +201,35 @@ function PeopleList({ result, picked, onPick }: { result?: PeopleResult; picked?
         </ul>
       )}
     </div>
+  )
+}
+
+/** A PDF file: white page, folded corner, red PDF label. */
+function PdfIcon({ className = '' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 40 44" className={className} aria-hidden="true">
+      <path d="M8 1.5h17.5L35 11v29a2.5 2.5 0 0 1-2.5 2.5h-24A2.5 2.5 0 0 1 6 40V4a2.5 2.5 0 0 1 2-2.5" fill="#fff" stroke="#d5d9de" strokeWidth="1.2" />
+      <path d="M25.5 1.5V9a2 2 0 0 0 2 2H35" fill="#eef0f3" stroke="#d5d9de" strokeWidth="1.2" strokeLinejoin="round" />
+      <path d="M11 17h18M11 21h18M11 25h12" stroke="#c4c9d0" strokeWidth="1.6" strokeLinecap="round" />
+      <rect x="1" y="28" width="26" height="11" rx="2.5" fill="#E5252A" />
+      <text x="14" y="36.4" textAnchor="middle" fontSize="8" fontWeight="800" fill="#fff" fontFamily="-apple-system, Inter, Roboto, sans-serif" letterSpacing=".4">PDF</text>
+    </svg>
+  )
+}
+
+/** Round profile picture like LinkedIn's; their initials on grey if there is no photo or it fails to load. */
+function PersonPhoto({ person, size }: { person: Person; size: number }) {
+  const [failed, setFailed] = useState(false)
+  if (person.photo && !failed) {
+    return <img src={person.photo} alt="" width={size} height={size} loading="lazy" referrerPolicy="no-referrer" onError={() => setFailed(true)} className="rounded-full bg-muted object-cover" style={{ width: size, height: size }} />
+  }
+  return <span className="grid place-items-center rounded-full bg-[#dfe3e8] font-semibold text-[#56687a] dark:bg-[#38434f] dark:text-[#b0bac5]" style={{ width: size, height: size, fontSize: size * 0.36 }} aria-hidden="true">{initials(person.name)}</span>
+}
+
+/** The small LinkedIn "in" square, in LinkedIn blue. */
+function LinkedInMark({ className = '' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true"><rect width="24" height="24" rx="4" fill="#0A66C2" /><path fill="#fff" d="M7.1 9.6h-2.6V19h2.6zM5.8 5.4a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3M19.5 13.6c0-2.6-.6-4.2-3.4-4.2-1.4 0-2.3.7-2.6 1.4h-.1V9.6h-2.5V19h2.6v-4.6c0-1.2.2-2.4 1.7-2.4s1.5 1.4 1.5 2.5V19h2.6z" /></svg>
   )
 }
 

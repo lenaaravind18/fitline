@@ -15,6 +15,30 @@ function parseTitle(title) {
   return { name, headline: parts.join(' · ') }
 }
 
+/**
+ * Profile photos: one Google Images lookup per person, all in one batched Serper call.
+ * Only LinkedIn profile pictures (media.licdn.com .../profile-displayphoto...) are used, never logos or random images.
+ */
+async function findPhotos(key, people, company) {
+  try {
+    const r = await fetch('https://google.serper.dev/images', {
+      method: 'POST',
+      headers: { 'X-API-KEY': key, 'Content-Type': 'application/json' },
+      body: JSON.stringify(people.map((p) => ({ q: `"${p.name}" ${company} linkedin`, num: 10 }))),
+    })
+    if (!r.ok) return []
+    const data = await r.json()
+    const list = Array.isArray(data) ? data : [data]
+    return list.map((d, i) => {
+      const first = people[i].name.split(' ')[0].toLowerCase()
+      const hit = (d?.images || []).find((im) => /^https:\/\/media\.licdn\.com\/dms\/image\/.*profile-displayphoto/i.test(im.imageUrl || '') && String(im.title || '').toLowerCase().includes(first))
+      return hit ? String(hit.imageUrl).slice(0, 800) : undefined
+    })
+  } catch {
+    return []
+  }
+}
+
 export default async function handler(req, res) {
   const origin = req.headers.origin || ''
   if (ALLOWED.some((r) => r.test(origin))) {
@@ -48,6 +72,10 @@ export default async function handler(req, res) {
       seen.add(m[1].toLowerCase())
       people.push({ name, headline, url: `https://www.linkedin.com/in/${m[1]}`, snippet: String(o.snippet || '').slice(0, 160) })
       if (people.length >= 6) break
+    }
+    if (people.length) {
+      const photos = await findPhotos(key, people, company)
+      photos.forEach((u, i) => { if (u) people[i].photo = u })
     }
     // Same search from anyone is served from Vercel's edge cache for a day, which saves free searches.
     res.setHeader('Cache-Control', 'public, s-maxage=86400, stale-while-revalidate=604800')
