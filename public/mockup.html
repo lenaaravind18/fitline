@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fitwise — on iPhone</title>
+<meta name="robots" content="noindex">
+<style>
+  /* Apple product-page look: soft grey stage, SF Pro type, one device doing the talking. */
+  :root { --ink:#1d1d1f; --soft:#6e6e73; --stage:#f5f5f7; --blue:#0071e3; }
+  * { box-sizing:border-box; margin:0; }
+  html, body { height:100%; }
+  body { background:var(--stage); color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter","Segoe UI",sans-serif; -webkit-font-smoothing:antialiased; font-feature-settings:"kern" 1; }
+  main { min-height:100%; display:grid; grid-template-columns:minmax(0,440px) auto; gap:72px; align-items:center; justify-content:center; padding:48px 32px; }
+  .eyebrow { font-size:17px; font-weight:600; color:#bf4800; letter-spacing:-0.01em; }
+  h1 { font-size:clamp(40px,5vw,56px); line-height:1.05; font-weight:700; letter-spacing:-0.035em; margin-top:10px; }
+  .lede { font-size:21px; line-height:1.38; color:var(--soft); margin-top:18px; letter-spacing:-0.01em; }
+  .lede b { color:var(--ink); font-weight:600; }
+  .open { display:inline-block; margin-top:28px; padding:12px 22px; border-radius:980px; background:var(--blue); color:#fff; font-size:17px; text-decoration:none; }
+  .open:hover { background:#0077ed; }
+
+  /* Segmented control, iOS style: switches which screen the phone shows. */
+  .seg { display:inline-flex; margin-top:36px; padding:2px; border-radius:9px; background:rgb(118 118 128 / .12); }
+  .seg button { border:0; background:none; font:inherit; font-size:14px; font-weight:500; color:var(--ink); padding:7px 16px; border-radius:7px; cursor:pointer; }
+  .seg button[aria-pressed="true"] { background:#fff; box-shadow:0 3px 8px rgb(0 0 0 / .12), 0 3px 1px rgb(0 0 0 / .04); font-weight:600; }
+  .note { font-size:14px; color:var(--soft); margin-top:14px; min-height:2.8em; line-height:1.4; }
+
+  /* iPhone: titanium rim, black bezel, Dynamic Island, 390 × 844 screen. */
+  .phone { position:relative; width:414px; height:868px; padding:12px; border-radius:68px; background:#0b0b0c;
+    box-shadow: 0 0 0 2px #8e8a85, 0 0 0 5px #3a3836, 0 50px 90px -24px rgb(0 0 0 / .38), 0 20px 40px -20px rgb(0 0 0 / .3); }
+  .phone::before, .phone::after { content:""; position:absolute; left:-7px; width:4px; border-radius:2px; background:#5f5c58; }
+  .phone::before { top:180px; height:64px; }
+  .phone::after { top:262px; height:64px; }
+  .screen { position:relative; width:390px; height:844px; border-radius:56px; overflow:hidden; background:#fff; }
+  .status { position:absolute; inset:0 0 auto; height:54px; z-index:2; display:grid; grid-template-columns:1fr 126px 1fr; align-items:center; padding-top:5px; pointer-events:none; color:#000; }
+  .time { justify-self:center; padding-left:8px; font-family:-apple-system,"SF Pro Text","Inter",sans-serif; font-size:17px; font-weight:600; letter-spacing:-0.02em; }
+  .island { position:absolute; top:11px; left:50%; translate:-50% 0; width:125px; height:37px; border-radius:20px; background:#000; z-index:3; }
+  .icons { justify-self:center; padding-right:8px; display:flex; gap:6px; align-items:center; }
+  iframe { position:absolute; inset:0; width:100%; height:100%; border:0; display:block; background:#fff; }
+  .home-bar { position:absolute; bottom:8px; left:50%; translate:-50% 0; width:139px; height:5px; border-radius:3px; background:#000; z-index:2; pointer-events:none; }
+
+  /* Fit the phone to the window height; stack text over the phone on narrow screens. */
+  @media (max-height:960px) { .phone { zoom:calc(min(1, (100vh - 80px) / 868px)); } }
+  @media (max-width:900px) { main { grid-template-columns:1fr; gap:40px; text-align:center; justify-items:center; } .phone { zoom:.8; } }
+</style>
+</head>
+<body>
+  <main>
+    <section>
+      <p class="eyebrow">Fitwise</p>
+      <h1>Jobs ranked by how well you fit.</h1>
+      <p class="lede">Upload a resume once. Every role comes with a <b>fit score</b>, the <b>skills you match</b>, and <b>who to contact</b>.</p>
+      <div class="seg" role="group" aria-label="Screen">
+        <button type="button" data-to="#/" data-note="One title that switches between your roles, and the best fits first." aria-pressed="true">Home</button>
+        <button type="button" data-to="#/jobs" data-note="Tick several cities, levels and roles in a bottom sheet." aria-pressed="false">Jobs</button>
+        <button type="button" data-to="#/scout" data-note="Ask for roles, a tailored resume, or the people to reach out to." aria-pressed="false">Scout</button>
+        <button type="button" data-to="#/tracker" data-note="Saved, applied and interviewing, all in one place." aria-pressed="false">My jobs</button>
+      </div>
+      <p class="note" aria-live="polite">One title that switches between your roles, and the best fits first.</p>
+      <a class="open" href="./">Open the app</a>
+    </section>
+
+    <div class="phone"><div class="screen">
+      <div class="island"></div>
+      <div class="status" aria-hidden="true"><span class="time">9:41</span><span></span><span class="icons">
+        <svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="7.5" width="3.2" height="4.5" rx="1"/><rect x="4.8" y="5" width="3.2" height="7" rx="1"/><rect x="9.6" y="2.5" width="3.2" height="9.5" rx="1"/><rect x="14.4" y="0" width="3.2" height="12" rx="1"/></svg>
+        <svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 2.4c2.3 0 4.4.9 6 2.4.1.1.3.1.4 0l1.2-1.2c.1-.1.1-.3 0-.4A11.3 11.3 0 0 0 8 0C5.1 0 2.4 1.1.4 3.2c-.1.1-.1.3 0 .4l1.2 1.2c.1.1.3.1.4 0A8.7 8.7 0 0 1 8 2.4Zm0 3.8c1.3 0 2.5.5 3.4 1.3.1.1.3.1.4 0L13 6.3c.1-.1.1-.3 0-.4a7.3 7.3 0 0 0-10 0c-.1.1-.1.3 0 .4l1.2 1.2c.1.1.3.1.4 0 .9-.8 2.1-1.3 3.4-1.3Zm2.3 2.7c.1-.1.1-.3 0-.4a3.3 3.3 0 0 0-4.6 0c-.1.1-.1.3 0 .4l2.1 2.1c.1.1.3.1.4 0l2.1-2.1Z"/></svg>
+        <svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.8" fill="none" stroke="currentColor" opacity=".35"/><rect x="2" y="2" width="20" height="9" rx="2.5"/><path d="M25 4.3v4.4c.9-.3 1.5-1.2 1.5-2.2s-.6-1.9-1.5-2.2Z" opacity=".4"/></svg>
+      </span></div>
+      <iframe src="./#/" title="Fitwise, live on a phone screen"></iframe>
+      <div class="home-bar"></div>
+    </div></div>
+  </main>
+
+  <script>
+    const frame = document.querySelector('iframe')
+    const note = document.querySelector('.note')
+    // Inside the phone: no scrollbars, and the iPhone's bottom safe area so the tab bar clears the home indicator.
+    const css = 'html{scrollbar-width:none}::-webkit-scrollbar{display:none}:root{--native-top:54px;--native-bottom:34px}'
+    frame.addEventListener('load', () => {
+      try { const s = frame.contentDocument.createElement('style'); s.textContent = css; frame.contentDocument.head.append(s) } catch { /* other site */ }
+    })
+    document.querySelectorAll('.seg button').forEach((b) => b.addEventListener('click', () => {
+      document.querySelectorAll('.seg button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)))
+      note.textContent = b.dataset.note
+      // Same app, new tab: change the hash so it switches screens without reloading.
+      try { frame.contentWindow.location.hash = b.dataset.to.slice(1) } catch { frame.src = './' + b.dataset.to }
+    }))
+  </script>
+</body>
+</html>
