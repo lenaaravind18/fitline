@@ -317,7 +317,7 @@ function Composer({ value, onChange, onSend, busy, onStop, placeholder, onQuick 
     r.start()
   }
   return (
-    <form className="sticky bottom-[var(--tabbar)] z-20 -mx-3 bg-gradient-to-t from-background from-70% to-transparent px-3 pt-3 pb-3 sm:-mx-5 sm:px-5 md:bottom-0" onSubmit={(e) => { e.preventDefault(); onSend() }}>
+    <form className="sticky bottom-0 z-20 -mx-3 bg-gradient-to-t from-background from-70% to-transparent px-3 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] sm:-mx-5 sm:px-5 md:bottom-0" onSubmit={(e) => { e.preventDefault(); onSend() }}>
       {quick && (
         <div className="scout-quick fade-in" role="menu" aria-label="Quick actions">
           {STARTERS.map((q) => (

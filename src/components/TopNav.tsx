@@ -300,6 +300,7 @@ function PhoneTabBar() {
   const { tracked } = useStore()
   const alerts = useNewMatches().length
   const trackedCount = Object.keys(tracked).length
+  const loc = useLocation()
   const tabs = [
     { to: '/', label: 'Home', Icon: HomeIcon, end: true, badge: 0 },
     { to: '/jobs', label: 'Jobs', Icon: BriefcaseIcon, end: false, badge: 0 },
@@ -307,6 +308,8 @@ function PhoneTabBar() {
     { to: '/tracker', label: 'My jobs', Icon: TrackerIcon, end: false, badge: trackedCount, muted: true },
     { to: '/alerts', label: 'Alerts', Icon: BellIcon, end: false, badge: alerts },
   ]
+  // Scout is a full-screen chat, like other job apps' agents: no tab bar under its message box.
+  if (loc.pathname.startsWith('/scout')) return null
   return (
     <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-nav/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden" aria-label="Main">
       <div className="flex h-[58px]">
