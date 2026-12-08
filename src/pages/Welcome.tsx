@@ -123,9 +123,9 @@ export function Welcome() {
     return (
       // Phones: a plain full-screen page like native setup flows (no card, slim progress bar). Larger screens: a card.
       // Larger screens, check step: one screen tall; only the fields panel scrolls.
-      <div className={`min-h-dvh pb-[calc(48px+var(--sab))] ${phone ? 'bg-card' : ''} ${!phone && step === 'review' ? 'lg:flex lg:h-dvh lg:flex-col lg:pb-6' : ''}`}>
+      <div className={`min-h-dvh pb-[calc(48px+var(--sab))] ${phone ? 'bg-card' : 'start-bg'} ${!phone && step === 'review' ? 'lg:flex lg:h-dvh lg:flex-col lg:pb-6' : ''}`}>
         {header}
-        <main className={`mx-auto w-full px-5 ${phone ? 'max-w-[620px]' : step === 'review' ? 'max-w-[1080px] pt-6 lg:flex lg:min-h-0 lg:flex-1 lg:flex-col' : 'max-w-[620px] pt-6'}`}>
+        <main className={`mx-auto w-full px-5 ${phone ? 'max-w-[620px]' : step === 'review' ? 'max-w-[1080px] pt-6 lg:flex lg:min-h-0 lg:flex-1 lg:flex-col' : 'max-w-[1080px] pt-6'}`}>
           {phone ? <Progress at={step === 'review' ? 1 : 2} /> : <div className="mx-auto w-full max-w-[620px]"><Stepper at={step === 'review' ? 1 : 2} /></div>}
           {!phone && step === 'review' && draft ? (
             // Larger screens: what we found and the actions on the left, the fields to fix on the right.
@@ -159,7 +159,9 @@ export function Welcome() {
               </section>
             </div>
           ) : (
-          <section className={phone ? 'fade-in mt-5' : 'card fade-in mt-4 overflow-hidden !rounded-[24px]'}>
+          // Matching on larger screens: progress on the left, the best roles found so far on the right.
+          <div className={phone ? '' : 'mt-6 grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_400px]'}>
+          <section className={phone ? 'fade-in mt-5' : 'card fade-in overflow-hidden !rounded-[24px]'}>
             {step === 'review' && draft && (
               <div className={phone ? '' : 'p-7'}>
                 <h1 className={`font-bold tracking-[-0.025em] ${phone ? 'text-[28px] leading-tight' : 'text-[22px]'}`}>Check what we found</h1>
@@ -199,6 +201,8 @@ export function Welcome() {
               </div>
             )}
           </section>
+          {!phone && step === 'matching' && <LiveMatches />}
+          </div>
           )}
           {phone && step === 'review' && draft && (
             // Sticky on phones so the main action is always under the thumb.
@@ -370,6 +374,42 @@ function MatchesPreview() {
         </div>
       </div>
     </div>
+  )
+}
+
+/** While matching: the best roles ranked so far, filling in live as company boards answer. */
+function LiveMatches() {
+  const { ranked, profile } = useStore()
+  const top = ranked.filter((r) => r.fit.overall >= (profile?.minFit ?? 60)).slice(0, 5)
+  return (
+    <aside className="card fade-in hidden !rounded-[24px] p-5 lg:block" aria-live="polite">
+      <div className="flex items-center justify-between">
+        <p className="text-[15px] font-semibold">Your top matches so far</p>
+        <span className="flex items-center gap-1.5 rounded-full bg-primary-soft px-2.5 py-1 text-[12px] font-semibold text-primary">
+          <span className="size-1.5 animate-pulse rounded-full bg-primary motion-reduce:animate-none" />Live
+        </span>
+      </div>
+      <ul className="mt-4 space-y-2">
+        {top.map((r, i) => (
+          <li key={r.job.id} className={`fade-in flex items-center gap-3 rounded-2xl p-2.5 ${i === 0 ? 'bg-primary-soft/50' : 'bg-muted/50'}`}>
+            <CompanyLogo name={r.job.company} domain={r.job.domain} size={38} />
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-[14px] font-semibold">{r.job.title}</p>
+              <p className="truncate text-[12.5px] text-muted-foreground">{r.job.company}{r.job.location ? ` · ${r.job.location}` : ''}</p>
+            </div>
+            <FitRing value={r.fit.overall} size={40} stroke={4} />
+          </li>
+        ))}
+        {Array.from({ length: Math.max(0, 5 - top.length) }, (_, i) => (
+          <li key={`s${i}`} className="flex items-center gap-3 rounded-2xl bg-muted/40 p-2.5" aria-hidden="true">
+            <span className="skeleton size-[38px] rounded-xl" />
+            <span className="flex-1 space-y-2"><span className="skeleton block h-2.5 w-3/4 rounded-full" /><span className="skeleton block h-2 w-1/2 rounded-full" /></span>
+            <span className="skeleton size-10 rounded-full" />
+          </li>
+        ))}
+      </ul>
+      <p className="mt-4 text-[12.5px] text-muted-foreground">{ranked.length ? `${ranked.length.toLocaleString('en-IN')} roles scored so far. Your full list opens when we're done.` : 'Scores appear here as company careers pages answer.'}</p>
+    </aside>
   )
 }
 

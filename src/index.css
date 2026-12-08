@@ -559,3 +559,12 @@ body { overscroll-behavior-y: none; }
 @media (prefers-reduced-motion: reduce) { .auth-float { animation: none; } }
 .auth-err .input { border-color: var(--danger); }
 .auth-err .input:focus { box-shadow: 0 0 0 4px color-mix(in srgb, var(--danger) 18%, transparent); }
+
+/* Setup pages (start, check, matching): a soft nxtrole-blue glow so they carry the brand, in both themes. */
+.start-bg {
+  background:
+    radial-gradient(60% 50% at 85% 0%, color-mix(in srgb, var(--primary) 16%, transparent), transparent 70%),
+    radial-gradient(45% 40% at 0% 30%, color-mix(in srgb, var(--primary) 9%, transparent), transparent 70%),
+    var(--background);
+  background-attachment: fixed;
+}
