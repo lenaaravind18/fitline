@@ -3,7 +3,7 @@ import { useCallback, useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { MatchLoader, PARSE_STAGES, ParseLoader, STAGE_MS } from '../components/ParseLoader'
 import { ProfileEditor } from '../components/ProfileEditor'
-import { CompanyLogo, FileTypeIcon, Logo } from '../components/ui'
+import { Brand, CompanyLogo, FileTypeIcon } from '../components/ui'
 import { KaisOrb } from '../components/Orb'
 import { BOARDS } from '../lib/jobs'
 import { fileToText, parseResume, type Profile } from '../lib/parse'
@@ -109,8 +109,7 @@ export function Welcome() {
 
   const header = (
     <header className={`flex h-16 items-center gap-2.5 px-5 pt-[var(--sat)] ${phone ? 'sticky top-0 z-30 bg-card/85 backdrop-blur-xl' : 'mx-auto max-w-[1180px]'}`} style={{ boxSizing: 'content-box' }}>
-      <Logo size={28} />
-      <span className="text-[16px] font-bold tracking-tight">Fitwise</span>
+      <Brand size={28} />
       {profile ? (
         <button type="button" onClick={() => nav(-1)} className="ml-auto grid size-10 place-items-center rounded-full text-muted-foreground hover:bg-muted" aria-label="Close">
           <X className="size-5" />

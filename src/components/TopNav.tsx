@@ -1,14 +1,15 @@
 import { Menu, MenuItem, MenuLabel, MenuSeparator } from './Dropdown'
-import { ChevronDown, ChevronRight, Edit, Hamburger, LogOut, Moon, ResumeIcon, Search, Sun, UserRound, X } from './icons'
+import { ChevronDown, ChevronRight, Edit, Hamburger, Lock, LogOut, Moon, ResumeIcon, Search, Sun, UserRound, X } from './icons'
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { isFresh } from '../lib/match'
 import { useStore } from '../lib/store'
 import { BellIcon, BriefcaseIcon, HomeIcon, ScoutIcon, TrackerIcon } from './TabIcons'
-import { Avatar, Cover, Logo } from './ui'
+import { Avatar, Brand, Cover } from './ui'
 import { AvatarPicker } from './AvatarPicker'
 import { RoleTitle } from './RoleSwitch'
+import { logOut, useAccount } from '../lib/account'
 
 export function useNewMatches() {
   const { ranked, profile, lastVisit } = useStore()
@@ -51,6 +52,7 @@ export function TopNav() {
 
 function DesktopHeader() {
   const { profile, theme, toggleTheme, setProfile, tracked } = useStore()
+  const { account } = useAccount()
   const nav = useNavigate()
   const { q, setQ, submit } = useSearch()
   const alerts = useNewMatches().length
@@ -63,8 +65,7 @@ function DesktopHeader() {
     <header className="sticky top-0 z-40 hidden border-b border-border bg-nav/95 backdrop-blur-md md:block">
       <div className={`mx-auto flex h-[60px] max-w-[1180px] items-center gap-3 px-4 ${wide ? 'xl:max-w-[1440px]' : ''}`}>
         <NavLink to="/" className="flex items-center gap-2" aria-label="Fitwise home">
-          <Logo size={32} />
-          <span className="text-[16px] font-bold tracking-tight">Fitwise</span>
+          <Brand size={32} />
         </NavLink>
 
         <form onSubmit={submit} className="relative ml-1 w-full max-w-[300px]" role="search">
@@ -93,7 +94,7 @@ function DesktopHeader() {
                   <span className="relative">
                     <Icon active={isActive} className="size-6" />
                     {label === 'Alerts' && alerts > 0 && <Badge n={alerts} />}
-                    {label === 'My jobs' && trackedCount > 0 && <Badge n={trackedCount} muted />}
+                    {label === 'My jobs' && trackedCount > 0 && <Badge n={trackedCount} />}
                   </span>
                   <span className={isActive ? 'font-semibold' : ''}>{label}</span>
                   {isActive && <span className="absolute inset-x-3 bottom-0 h-[2px] rounded-t-full bg-foreground" aria-hidden="true" />}
@@ -131,6 +132,10 @@ function DesktopHeader() {
             <MenuSeparator />
             <MenuLabel>Appearance</MenuLabel>
             <MenuItem icon={theme === 'dark' ? <Sun /> : <Moon />} onSelect={toggleTheme}>{theme === 'dark' ? 'Light mode' : 'Dark mode'}</MenuItem>
+            <MenuSeparator />
+            {account
+              ? <MenuItem icon={<LogOut />} onSelect={() => { logOut(); nav('/login') }}>Log out</MenuItem>
+              : <MenuItem icon={<Lock />} onSelect={() => nav('/signup')}>Create an account</MenuItem>}
             {profile && (
               <>
                 <MenuSeparator />
@@ -216,6 +221,7 @@ function PhoneHeader() {
 /** Full-screen side menu on phones: who you are, your numbers, then everything else in one list. */
 function PhoneMenu({ onClose }: { onClose: () => void }) {
   const { profile, ranked, tracked, theme, toggleTheme, setProfile } = useStore()
+  const { account } = useAccount()
   const nav = useNavigate()
   const loc = useLocation()
   const alerts = useNewMatches().length
@@ -289,6 +295,9 @@ function PhoneMenu({ onClose }: { onClose: () => void }) {
           <span className="flex-1">Dark mode</span>
           <span className="m-switch" aria-hidden="true" aria-checked={theme === 'dark'} />
         </button>
+        {account
+          ? <MenuRow icon={<LogOut />} onClick={() => { logOut(); nav('/login') }}>Log out</MenuRow>
+          : <MenuRow icon={<Lock />} onClick={go('/signup')}>Create an account</MenuRow>}
         {profile && (
           <button
             type="button"
@@ -350,7 +359,7 @@ function PhoneTabBar() {
     { to: '/', label: 'Home', Icon: HomeIcon, end: true, badge: 0 },
     { to: '/jobs', label: 'Jobs', Icon: BriefcaseIcon, end: false, badge: 0 },
     { to: '/scout', label: 'Scout', Icon: ScoutIcon, end: false, badge: 0 },
-    { to: '/tracker', label: 'My jobs', Icon: TrackerIcon, end: false, badge: trackedCount, muted: true },
+    { to: '/tracker', label: 'My jobs', Icon: TrackerIcon, end: false, badge: trackedCount },
     { to: '/alerts', label: 'Alerts', Icon: BellIcon, end: false, badge: alerts },
   ]
   // Tabs only on top-level screens: Scout (a full-screen chat) and Profile (a sub-screen) go without,
@@ -359,7 +368,7 @@ function PhoneTabBar() {
   return (
     <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-nav/90 pb-[var(--sab)] backdrop-blur-xl md:hidden" aria-label="Main">
       <div className="flex h-[58px]">
-        {tabs.map(({ to, label, Icon, end, badge, muted }) => (
+        {tabs.map(({ to, label, Icon, end, badge }) => (
           <NavLink
             key={to}
             to={to}
@@ -371,7 +380,7 @@ function PhoneTabBar() {
             {({ isActive }) => (
               <>
                 <span className={`relative grid h-7 w-14 place-items-center rounded-full transition-colors ${isActive ? 'bg-primary-soft' : ''}`}>
-                  <span className="relative"><Icon active={isActive} className="size-6" />{badge > 0 && <Badge n={badge} muted={muted} />}</span>
+                  <span className="relative"><Icon active={isActive} className="size-6" />{badge > 0 && <Badge n={badge} />}</span>
                 </span>
                 {label}
               </>
@@ -383,9 +392,9 @@ function PhoneTabBar() {
   )
 }
 
-function Badge({ n, muted }: { n: number; muted?: boolean }) {
+function Badge({ n }: { n: number }) {
   return (
-    <span className={`absolute -top-1 -right-2.5 grid h-[16px] min-w-[16px] place-items-center rounded-full px-1 text-[10px] leading-none font-bold text-white ring-2 ring-[var(--nav)] ${muted ? 'bg-faint' : 'bg-primary'}`}>
+    <span className={`absolute -top-1 -right-2.5 grid h-[16px] min-w-[16px] place-items-center rounded-full px-1 text-[10px] leading-none font-bold text-white ring-2 ring-[var(--nav)] bg-[#ff3b30]`}>
       {n > 99 ? '99+' : n}
     </span>
   )

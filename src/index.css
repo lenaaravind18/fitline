@@ -544,3 +544,13 @@ body { overscroll-behavior-y: none; }
 /* KEBS choice chips: 38px pills, soft grey; the chosen one turns ink. */
 .m-choice { display: inline-flex; align-items: center; height: 38px; padding: 0 16px; border-radius: 999px; background: var(--muted); color: var(--soft); font-size: 14px; font-weight: 600; transition: background .15s, color .15s; }
 .m-choice[aria-pressed="true"] { background: var(--foreground); color: var(--background); }
+
+/* ---------- Sign up, log in, intro ---------- */
+/* Intro art panel: soft brand-blue light, the same family as the start screen and profile cover. */
+.auth-art { background: radial-gradient(70% 60% at 20% 10%, #e3f0ff 0%, transparent 70%), radial-gradient(60% 60% at 90% 90%, #cfe3fb 0%, transparent 70%), #eaf3fe; }
+.dark .auth-art, :root:not(.light) .auth-art { background: radial-gradient(70% 60% at 20% 10%, #1d3a63 0%, transparent 70%), radial-gradient(60% 60% at 90% 90%, #162c4d 0%, transparent 70%), #111c2e; }
+.auth-float { animation: authFloat 5s ease-in-out infinite; }
+@keyframes authFloat { 50% { transform: translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) { .auth-float { animation: none; } }
+.auth-err .input { border-color: var(--danger); }
+.auth-err .input:focus { box-shadow: 0 0 0 4px color-mix(in srgb, var(--danger) 18%, transparent); }

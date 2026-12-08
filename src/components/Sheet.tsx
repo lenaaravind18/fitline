@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { Check } from './icons'
 
 /**
  * Native-style bottom sheet: dimmed backdrop, grab handle, title, content that scrolls, safe-area padding.
@@ -69,8 +68,8 @@ export function SheetOption({ label, hint, selected, onSelect, multi = false }: 
     >
       <span className="flex-1">{label}</span>
       {hint && <span className="text-[13px] text-muted-foreground">{hint}</span>}
-      <span className={`grid size-6 place-items-center ${multi ? 'rounded-md' : 'rounded-full'} ${selected ? 'bg-primary text-primary-foreground' : 'border-[1.5px] border-line-strong'}`} aria-hidden="true">
-        {selected && <Check className="size-3.5" />}
+      <span className={`grid size-6 place-items-center ${multi ? 'rounded-md' : 'rounded-full'} ${selected ? 'bg-primary text-primary-foreground' : 'border-2 border-[var(--input)]'}`} aria-hidden="true">
+        {selected && <svg viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M3.5 8.5l3 3 6-7" /></svg>}
       </span>
     </button>
   )

@@ -79,6 +79,10 @@
   </main>
 
   <script>
+    // Status bar clock: the real local time, iOS style (12-hour, no AM/PM), refreshed every few seconds.
+    const clock = document.querySelector('.time')
+    const tick = () => { clock.textContent = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).replace(/\s?[AP]M$/i, '') }
+    tick(); setInterval(tick, 5000)
     const frame = document.querySelector('iframe')
     const note = document.querySelector('.note')
     // Inside the phone: no scrollbars, and the iPhone's bottom safe area so the tab bar clears the home indicator.
