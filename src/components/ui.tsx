@@ -1,0 +1,146 @@
+import { useState, type ReactNode } from 'react'
+import { avatarUri, coverOf, useAvatar, useCover } from '../lib/avatars'
+import { logoUrl } from '../lib/jobs'
+import { fitTone } from '../lib/match'
+
+export function Logo({ size = 28 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
+      <defs>
+        <linearGradient id="fl-g" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#3b8ee8" />
+          <stop offset="1" stopColor="#0a58b0" />
+        </linearGradient>
+      </defs>
+      <rect width="64" height="64" rx="16" fill="url(#fl-g)" />
+      <path d="M20 44V20h22M20 32h16" fill="none" stroke="#fff" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="45" cy="43" r="4" fill="#fff" />
+    </svg>
+  )
+}
+
+const LOGO_TINTS = ['#e8562a', '#5b8fef', '#16c89e', '#a78bfa', '#f0b429', '#f472b6', '#38bdf8']
+
+export function CompanyLogo({ name, domain, size = 48 }: { name: string; domain?: string; size?: number }) {
+  const [failed, setFailed] = useState(false)
+  const [loaded, setLoaded] = useState(false)
+  const src = logoUrl(domain)
+  const tint = LOGO_TINTS[[...name].reduce((a, c) => a + c.charCodeAt(0), 0) % LOGO_TINTS.length]
+  return (
+    <div
+      className={`relative grid shrink-0 place-items-center overflow-hidden rounded-lg light:shadow-[0_0_0_1px_var(--border)] ${src && !failed && !loaded ? 'skeleton' : 'bg-white'}`}
+      style={{ width: size, height: size }}
+    >
+      {src && !failed ? (
+        <img src={src} alt="" width={size * 0.62} height={size * 0.62} loading="lazy" onLoad={() => setLoaded(true)} onError={() => setFailed(true)} referrerPolicy="no-referrer" className={`logo-img ${loaded ? 'is-loaded' : ''}`} />
+      ) : (
+        <span className="grid h-full w-full place-items-center font-bold text-white" style={{ background: tint, fontSize: size * 0.4 }}>
+          {name.trim().charAt(0).toUpperCase()}
+        </span>
+      )}
+    </div>
+  )
+}
+
+/** Profile banner: the chosen colour wash with a soft curved edge, so the avatar sits in a dip. */
+export function Cover({ height, className = '', children }: { height: number; className?: string; children?: ReactNode }) {
+  const cover = coverOf(useCover())
+  return (
+    <div className={`relative overflow-hidden ${className}`} style={{ height, background: cover.background }}>
+      <svg aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[38%] w-full" viewBox="0 0 400 40" preserveAspectRatio="none">
+        <path d="M0 40 L0 22 C 70 6, 150 2, 230 16 S 360 34, 400 14 L400 40 Z" fill="var(--card)" opacity="0.35" />
+        <path d="M0 40 L0 30 C 90 14, 170 18, 250 28 S 370 38, 400 26 L400 40 Z" fill="var(--card)" />
+      </svg>
+      {children}
+    </div>
+  )
+}
+
+/** The user's own picture: their chosen cartoon avatar, or initials. */
+export function Avatar({ name, size = 40, className = '' }: { name: string; size?: number; className?: string }) {
+  const choice = useAvatar()
+  const src = choice !== 'initials' ? avatarUri(choice) : undefined
+  if (src) return <img src={src} alt="" aria-hidden="true" width={size} height={size} draggable={false} className={`shrink-0 rounded-full bg-muted ${className}`} style={{ width: size, height: size }} />
+  const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join('') || 'U'
+  return (
+    <div
+      className={`grid shrink-0 place-items-center rounded-full font-bold text-white ${className}`}
+      style={{ width: size, height: size, fontSize: size * 0.38, background: 'var(--primary)' }}
+      aria-hidden="true"
+    >
+      {initials}
+    </div>
+  )
+}
+
+const TONE_COLOR = { green: 'var(--success)', amber: 'var(--warning)', neutral: 'var(--muted-foreground)' }
+
+/** Round-capped progress ring with the % in the middle. */
+export function FitRing({ value, size = 52, stroke = 5, label = true }: { value: number; size?: number; stroke?: number; label?: boolean }) {
+  const r = (size - stroke) / 2
+  const c = 2 * Math.PI * r
+  const color = TONE_COLOR[fitTone(value)]
+  return (
+    <div className="relative shrink-0" style={{ width: size, height: size }} role="img" aria-label={`${value}% fit`}>
+      <svg width={size} height={size} className="-rotate-90">
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--track)" strokeWidth={stroke} />
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={r}
+          fill="none"
+          stroke={color}
+          strokeWidth={stroke}
+          strokeLinecap="round"
+          strokeDasharray={`${(c * Math.max(value, 2)) / 100} ${c}`}
+          style={{ transition: 'stroke-dasharray .6s cubic-bezier(.22,1,.36,1)' }}
+        />
+      </svg>
+      {label && (
+        <span className="absolute inset-0 flex items-center justify-center font-mono font-semibold tabular-nums" style={{ fontSize: size * 0.27 }}>
+          {value}
+          <span className="text-[0.6em] text-muted-foreground">%</span>
+        </span>
+      )}
+    </div>
+  )
+}
+
+export function Bar({ label, value }: { label: string; value: number }) {
+  const color = TONE_COLOR[fitTone(value)]
+  return (
+    <div>
+      <div className="mb-1.5 flex items-baseline justify-between text-[13px]">
+        <span className="text-soft">{label}</span>
+        <span className="font-mono font-semibold tabular-nums">{value}%</span>
+      </div>
+      <div className="h-2 overflow-hidden rounded-full bg-track">
+        <div className="h-full rounded-full" style={{ width: `${Math.max(value, 3)}%`, background: color, transition: 'width .6s cubic-bezier(.22,1,.36,1)' }} />
+      </div>
+    </div>
+  )
+}
+
+export function Card({ children, className = '', as: As = 'section' }: { children: ReactNode; className?: string; as?: 'section' | 'div' | 'article' | 'aside' }) {
+  return <As className={`card ${className}`}>{children}</As>
+}
+
+export function SectionTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
+  return (
+    <div className="mb-3 flex items-center justify-between gap-2">
+      <h2 className="text-[15px] font-bold tracking-tight">{children}</h2>
+      {action}
+    </div>
+  )
+}
+
+export function Empty({ icon, title, body, action }: { icon: ReactNode; title: string; body?: string; action?: ReactNode }) {
+  return (
+    <div className="flex flex-col items-center px-6 py-12 text-center">
+      <div className="mb-3 grid h-12 w-12 place-items-center rounded-full bg-muted text-muted-foreground">{icon}</div>
+      <p className="font-semibold">{title}</p>
+      {body && <p className="mt-1 max-w-sm text-[13px] text-muted-foreground">{body}</p>}
+      {action && <div className="mt-4">{action}</div>}
+    </div>
+  )
+}

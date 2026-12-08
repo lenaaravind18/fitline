@@ -1,0 +1,136 @@
+// Explainable fit score: Skills 45%, Experience 25%, Role alignment 30%.
+import type { Job } from './jobs'
+import { profileFamilies, type Profile } from './parse'
+import { norm, type Seniority } from './skills'
+
+export interface Fit {
+  overall: number
+  skills: number
+  experience: number
+  role: number
+  matched: string[]
+  missing: string[]
+  reasons: string[]
+}
+
+const RANGE_BY_SENIORITY: Record<Seniority, [number, number | undefined]> = {
+  Intern: [0, 1],
+  Entry: [0, 2],
+  Mid: [2, 6],
+  Senior: [5, undefined],
+  Lead: [8, undefined],
+  Manager: [7, undefined],
+}
+
+const STOP = new Set(['senior', 'sr', 'junior', 'jr', 'lead', 'staff', 'principal', 'i', 'ii', 'iii', 'iv', 'the', 'and', 'of', 'for', 'a', '-', '&', 'associate', 'intern', 'head', 'remote', 'india', 'team', 'new', 'grad'])
+
+function titleTokens(s: string) {
+  return new Set(norm(s).split(/[ /,()-]+/).filter((t) => t.length > 1 && !STOP.has(t)))
+}
+
+export interface MatchContext { skills: Set<string>; families: Set<string>; roleTokens: Set<string>; coreRole?: string; years: number }
+
+export function contextFor(p: Profile): MatchContext {
+  return {
+    skills: new Set(p.skills),
+    families: new Set(profileFamilies(p)),
+    roleTokens: titleTokens([p.targetRole, ...p.experience.slice(0, 1).map((e) => e.title)].join(' ')),
+    coreRole: [...titleTokens(p.targetRole)].pop(),
+    years: p.years,
+  }
+}
+
+const clamp = (n: number) => Math.max(0, Math.min(1, n))
+
+export function scoreJob(job: Job, ctx: MatchContext): Fit {
+  const reasons: string[] = []
+
+  // Skills
+  const matched = job.skills.filter((s) => ctx.skills.has(s))
+  const missing = job.skills.filter((s) => !ctx.skills.has(s))
+  let skills: number
+  if (job.skills.length === 0) skills = ctx.families.size && job.families.some((f) => ctx.families.has(f)) ? 0.6 : 0.3
+  // Long posts list nice-to-haves too, so full marks needs ~85% of up to 12 listed skills.
+  else skills = clamp(matched.length / Math.max(3, Math.min(job.skills.length, 12) * 0.85))
+  if (matched.length) reasons.push(`You have ${matched.length} of the ${job.skills.length} skills this post mentions`)
+
+  // Experience
+  const [dMin, dMax] = RANGE_BY_SENIORITY[job.seniority]
+  const min = job.expMin ?? dMin
+  const max = job.expMax ?? (job.expMin !== undefined ? undefined : dMax)
+  const y = ctx.years
+  let experience = 1
+  if (y < min) experience = clamp(1 - (min - y) * 0.2)
+  else if (max !== undefined && y > max + 2) experience = clamp(1 - (y - max - 2) * 0.12)
+  const reqText = job.expMin !== undefined ? (job.expMax !== undefined ? `${job.expMin}–${job.expMax} yrs` : `${job.expMin}+ yrs`) : `${job.seniority.toLowerCase()} level`
+  if (y >= min && (max === undefined || y <= max + 0.5)) reasons.push(`Your ${fmtYears(y)} fits the ${reqText} it asks for`)
+  else if (y < min) reasons.push(`Asks for ${reqText}; you have ${fmtYears(y)}`)
+  else if (experience >= 0.85) reasons.push(`You're a little above the ${reqText} it asks for`)
+  else reasons.push(`You may be more senior than this ${reqText} role`)
+
+  // Role alignment
+  const famHit = job.families.some((f) => ctx.families.has(f))
+  const jt = titleTokens(job.title)
+  let overlap = 0
+  for (const t of jt) if (ctx.roleTokens.has(t)) overlap++
+  const sim = jt.size ? overlap / Math.min(jt.size, Math.max(ctx.roleTokens.size, 1)) : 0
+  let role = Math.max(famHit ? 0.75 : 0.15, sim)
+  // The core noun of the role you want ("analyst" in "Data Analyst") matters more than shared words.
+  const hasCore = !!ctx.coreRole && jt.has(ctx.coreRole)
+  if (famHit && overlap >= 2 && hasCore) role = 1
+  else if (famHit && hasCore) role = Math.max(role, 0.9)
+  else if (famHit && overlap >= 1) role = Math.max(Math.min(role, 0.8), 0.75)
+  else if (hasCore) role = Math.max(role, 0.6)
+  // A specialised track you haven't worked in (Test, Security, ML…) caps role alignment.
+  const otherTrack = job.families.find((f) => !ctx.families.has(f) && f !== 'Software Engineering')
+  if (otherTrack && role > 0.7) role = 0.7
+  if (famHit) reasons.push(`Same track as your work: ${job.families.find((f) => ctx.families.has(f))}`)
+
+  const overall = Math.round((skills * 0.45 + experience * 0.25 + role * 0.3) * 100)
+  return {
+    overall,
+    skills: Math.round(skills * 100),
+    experience: Math.round(experience * 100),
+    role: Math.round(role * 100),
+    matched,
+    missing,
+    reasons,
+  }
+}
+
+export function fmtYears(y: number) {
+  if (y <= 0) return 'no full-time experience'
+  if (y < 1) return 'under a year'
+  const r = Math.round(y)
+  return `${r} year${r === 1 ? '' : 's'}`
+}
+
+export interface Ranked { job: Job; fit: Fit }
+
+export function inRegions(job: Job, regions: Profile['regions']) {
+  if (!regions.length || regions.includes('Anywhere')) return true
+  return (regions.includes('India') && job.india) || (regions.includes('Remote') && job.remoteIndia)
+}
+
+export function rankJobs(jobs: Job[], p: Profile): Ranked[] {
+  const ctx = contextFor(p)
+  return jobs
+    .filter((j) => inRegions(j, p.regions))
+    .map((job) => ({ job, fit: scoreJob(job, ctx) }))
+    .sort((a, b) => b.fit.overall - a.fit.overall || +new Date(b.job.firstSeen) - +new Date(a.job.firstSeen))
+}
+
+export function fitTone(n: number): 'green' | 'amber' | 'neutral' {
+  return n >= 75 ? 'green' : n >= 55 ? 'amber' : 'neutral'
+}
+
+export function timeAgo(iso?: string) {
+  if (!iso) return ''
+  const s = (Date.now() - +new Date(iso)) / 1000
+  if (s < 3600) return `${Math.max(1, Math.round(s / 60))}m ago`
+  if (s < 86400) return `${Math.round(s / 3600)}h ago`
+  const d = Math.round(s / 86400)
+  if (d < 30) return `${d}d ago`
+  const m = Math.round(d / 30)
+  return m < 12 ? `${m}mo ago` : `${Math.round(m / 12)}y ago`
+}

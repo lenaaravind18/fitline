@@ -1,0 +1,301 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/figtree/wght.css';
+@import '@fontsource-variable/geist-mono/wght.css';
+
+/*
+ * Design system from the KEBS B2B SaaS app (shadcn new-york tokens):
+ * dark by default, layered like Linear; `.light` on <html> for the Creatio-style light mode.
+ * Brand primary is blue; AI moments use gold.
+ */
+@custom-variant light (&:where(.light, .light *));
+
+@theme inline {
+  --font-sans: 'Figtree Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, 'Cascadia Mono', monospace;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-hover: var(--card-hover);
+  --color-popover: var(--popover);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-soft: var(--primary-soft);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted-hover: var(--muted-hover);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-nav: var(--nav);
+  --color-subtle: var(--subtle);
+  --color-faint: var(--faint);
+  --color-soft: var(--soft);
+  --color-track: var(--track);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-ai: var(--ai);
+  --color-raised: var(--raised);
+
+  --shadow-card: var(--card-shadow);
+  --shadow-overlay: var(--overlay-shadow);
+  /* KEBS B2B SaaS dropdown tokens */
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-line-strong: var(--line-strong);
+  --color-status: var(--status);
+  --color-overlay: var(--overlay);
+  --shadow-raised: var(--raised-shadow);
+  --ease-power3-out: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-power3-in: cubic-bezier(0.5, 0, 0.75, 0);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+}
+
+/* ---- Dark (default) ---- */
+:root {
+  color-scheme: dark;
+  --radius: 0.5rem;
+  --background: #17181b;
+  --foreground: #e6e6e9;
+  --card: #1f2125;
+  --card-hover: #25272b;
+  --popover: #282a2f;
+  --raised: #282a2f;
+  --primary: #2f81e4;
+  --primary-foreground: #ffffff;
+  --primary-hover: #4a93ec;
+  --primary-soft: #16283f;
+  --muted: #2c2e33;
+  --muted-foreground: #8b8d94;
+  --muted-hover: #35373d;
+  --border: rgb(255 255 255 / 0.09);
+  --input: #3a3c42;
+  --ring: #4c9df7;
+  --nav: #131416;
+  --subtle: #8b8d94;
+  --faint: #4a4c52;
+  --soft: #a1a1aa;
+  --track: #34363b;
+  --success: #22c55e;
+  --warning: #fbbf24;
+  --danger: #f97373;
+  --ai: #f0b429;
+  --card-shadow: 0px 4px 4px 0px rgba(42, 42, 42, 0.32), 0px 0px 0px 1px #0e0e0e,
+    inset 0px 1px 0px 0px rgba(255, 255, 255, 0.06), inset 0px 0px 0px 1px rgba(255, 255, 255, 0.06);
+  --overlay-shadow: 0px 16px 40px 0px rgba(0, 0, 0, 0.5), 0px 0px 0px 1px #0e0e0e;
+  --secondary: #24262a;
+  --secondary-foreground: #ececee;
+  --line-strong: rgb(255 255 255 / 0.12);
+  --status: #16c89e;
+  --overlay: #ffffff;
+  --raised-shadow: 0px 0px 0px 1px rgba(0, 0, 0, 0.4), inset 0px 1px 0px 0px rgba(255, 255, 255, 0.1), inset 0px 0px 0px 1px rgba(255, 255, 255, 0.06);
+
+  --tag-green-bg: #1f3a2d; --tag-green-border: #275137; --tag-green-text: #b1ebc5;
+  --tag-red-bg: #3e1d1e; --tag-red-border: #4c2324; --tag-red-text: #febfc6;
+  --tag-blue-bg: #1d2b3e; --tag-blue-border: #23354c; --tag-blue-text: #bfdbfe;
+  --tag-purple-bg: #231f3a; --tag-purple-border: #4b437b; --tag-purple-text: #b7aee9;
+  --tag-amber-bg: #31221b; --tag-amber-border: #6c4830; --tag-amber-text: #fed7aa;
+  --tag-ai-bg: #2a2210; --tag-ai-border: #44371a; --tag-ai-text: #f0b429;
+  --tag-neutral-bg: #26282c; --tag-neutral-border: #33353a; --tag-neutral-text: #cfcfcf;
+
+  --hero-a: rgba(76, 157, 247, 0.26);
+  --hero-b: rgba(120, 200, 255, 0.12);
+}
+
+/* ---- Light ---- */
+:root.light {
+  color-scheme: light;
+  --background: #f4f2ee;
+  --foreground: #181818;
+  --card: #ffffff;
+  --card-hover: #fafafa;
+  --popover: #ffffff;
+  --raised: #f2f2f3;
+  --primary: #0a66c2;
+  --primary-foreground: #ffffff;
+  --primary-hover: #004c9b;
+  --primary-soft: #e6f0fb;
+  --muted: #f3f3f3;
+  --muted-foreground: #6b6b6b;
+  --muted-hover: #e6e6e6;
+  --border: #e3e3e3;
+  --input: #d6d6d6;
+  --ring: #0a66c2;
+  --nav: #ffffff;
+  --subtle: #707070;
+  --faint: #c4c4c4;
+  --soft: #4a4a4a;
+  --track: #ececee;
+  --success: #16a34a;
+  --warning: #d97706;
+  --danger: #dc2626;
+  --ai: #b7791f;
+  --card-shadow: 0px 0px 0px 1px #e3e3e3;
+  --overlay-shadow: 0px 16px 40px 0px rgba(0, 0, 0, 0.1), 0px 0px 0px 1px #e6e6e6;
+  --secondary: #ffffff;
+  --secondary-foreground: #181818;
+  --line-strong: #e6e6e6;
+  --status: #0fa884;
+  --overlay: #000000;
+  --raised-shadow: 0px 0px 0px 1px #e6e6e6;
+
+  --tag-green-bg: #effaf3; --tag-green-border: #c6ecd3; --tag-green-text: #166534;
+  --tag-red-bg: #fef2f2; --tag-red-border: #fbd5d5; --tag-red-text: #b42318;
+  --tag-blue-bg: #eff6ff; --tag-blue-border: #cfe0fb; --tag-blue-text: #1d4ed8;
+  --tag-purple-bg: #f5f3ff; --tag-purple-border: #ddd6fe; --tag-purple-text: #6d28d9;
+  --tag-amber-bg: #fff7ed; --tag-amber-border: #fed7aa; --tag-amber-text: #9a3412;
+  --tag-ai-bg: #fffbeb; --tag-ai-border: #fde68a; --tag-ai-text: #92600e;
+  --tag-neutral-bg: #f4f4f5; --tag-neutral-border: #e4e4e7; --tag-neutral-text: #3f3f46;
+
+  --hero-a: rgba(10, 102, 194, 0.14);
+  --hero-b: rgba(120, 190, 255, 0.2);
+}
+
+html, body, #root { min-height: 100%; }
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: 6px; }
+::selection { background: color-mix(in srgb, var(--primary) 35%, transparent); }
+
+.card {
+  background: var(--card);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--card-shadow);
+}
+.hero-glow {
+  background:
+    radial-gradient(120% 140% at 0% 0%, var(--hero-a), transparent 60%),
+    radial-gradient(90% 120% at 100% 0%, var(--hero-b), transparent 60%),
+    var(--card);
+}
+.tag { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px; border-radius: 999px; font-size: 12px; font-weight: 600; border: 1px solid; white-space: nowrap; }
+.tag-green { background: var(--tag-green-bg); border-color: var(--tag-green-border); color: var(--tag-green-text); }
+.tag-red { background: var(--tag-red-bg); border-color: var(--tag-red-border); color: var(--tag-red-text); }
+.tag-blue { background: var(--tag-blue-bg); border-color: var(--tag-blue-border); color: var(--tag-blue-text); }
+.tag-purple { background: var(--tag-purple-bg); border-color: var(--tag-purple-border); color: var(--tag-purple-text); }
+.tag-amber { background: var(--tag-amber-bg); border-color: var(--tag-amber-border); color: var(--tag-amber-text); }
+.tag-ai { background: var(--tag-ai-bg); border-color: var(--tag-ai-border); color: var(--tag-ai-text); }
+.tag-neutral { background: var(--tag-neutral-bg); border-color: var(--tag-neutral-border); color: var(--tag-neutral-text); }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; padding: 0 16px; border-radius: 999px; font-weight: 600; font-size: 14px; transition: background .15s, transform .12s, box-shadow .15s; white-space: nowrap; cursor: pointer; }
+.btn:active:not(:disabled) { transform: scale(.97); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn-primary { background: var(--primary); color: var(--primary-foreground); }
+.btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+.btn-outline { box-shadow: inset 0 0 0 1px var(--input); color: var(--foreground); }
+.btn-outline:hover:not(:disabled) { background: var(--muted); }
+.btn-ghost { color: var(--soft); }
+.btn-ghost:hover:not(:disabled) { background: var(--muted); color: var(--foreground); }
+.btn-sm { height: 30px; padding: 0 12px; font-size: 13px; }
+
+.input { width: 100%; height: 38px; padding: 0 12px; border-radius: var(--radius-md); background: var(--background); border: 1px solid var(--input); color: var(--foreground); font: inherit; outline: none; transition: border-color .15s, box-shadow .15s; }
+.input:focus { border-color: var(--ring); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 20%, transparent); }
+textarea.input { height: auto; padding: 10px 12px; resize: vertical; }
+
+/* Skeletons: one soft light band sweeps across the whole screen. The gradient is fixed to the
+   viewport, so every bone on the page catches the same band at the same moment. */
+:root { --shimmer: rgba(255, 255, 255, 0.055); --bone: var(--muted); }
+.light { --shimmer: rgba(255, 255, 255, 0.75); --bone: #ecebe8; }
+@layer components {
+.skeleton {
+  background-color: var(--bone);
+  background-image: linear-gradient(100deg, transparent 0%, var(--shimmer) 50%, transparent 100%);
+  background-repeat: no-repeat;
+  background-size: 45vw 100%;
+  background-attachment: fixed;
+  animation: shimmer 1.6s cubic-bezier(.4, 0, .2, 1) infinite;
+  border-radius: 6px;
+}
+}
+/* Bones on the white resume page stay light in dark mode too. */
+.resume-bone { --bone: #ececec; --shimmer: rgba(255, 255, 255, 0.9); }
+@keyframes shimmer { from { background-position: -45vw 0; } to { background-position: 145vw 0; } }
+/* Logos fade in over a bone instead of popping in. */
+.logo-img { opacity: 0; transition: opacity .25s ease; }
+.logo-img.is-loaded { opacity: 1; }
+.fade-in { animation: fadeIn .25s cubic-bezier(.22,1,.36,1); }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } }
+
+.prose-job { color: var(--soft); font-size: 14px; line-height: 1.65; overflow-wrap: anywhere; }
+.prose-job h1, .prose-job h2, .prose-job h3, .prose-job h4 { color: var(--foreground); font-weight: 700; font-size: 15px; margin: 18px 0 6px; }
+.prose-job p { margin: 0 0 10px; }
+.prose-job ul, .prose-job ol { margin: 0 0 12px; padding-left: 20px; list-style: disc; }
+.prose-job li { margin: 3px 0; }
+.prose-job a { color: var(--primary); }
+.prose-job strong, .prose-job b { color: var(--foreground); }
+
+.scroll-thin::-webkit-scrollbar { width: 8px; }
+.scroll-thin::-webkit-scrollbar-thumb { background: var(--muted-hover); border-radius: 8px; }
+.scroll-thin::-webkit-scrollbar-track { background: transparent; }
+
+/* Resume parsing: a highlight band sweeps down the page. */
+.scan-line {
+  background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--primary) 28%, transparent) 70%, var(--primary) 100%);
+  height: 18px;
+  animation: scan 1.6s cubic-bezier(.45,0,.55,1) infinite;
+}
+@keyframes scan { 0% { transform: translateY(-18px); } 100% { transform: translateY(76px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* ---- Phone app ---- */
+:root { --tabbar: calc(58px + env(safe-area-inset-bottom)); }
+html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
+body { overscroll-behavior-y: none; }
+.pb-tabbar { padding-bottom: calc(var(--tabbar) + 20px); }
+@media (min-width: 768px) { .pb-tabbar { padding-bottom: 40px; } }
+
+@media (max-width: 767px) {
+  /* LinkedIn-app feed: cards run edge to edge with a hairline, separated by the page colour. */
+  .m-flat { border-radius: 0; box-shadow: none; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .btn { height: 40px; }
+  .btn-sm { height: 34px; }
+  .input { height: 44px; font-size: 16px; } /* 16px stops iOS zooming into inputs */
+  textarea.input { font-size: 15px; }
+  select.input { font-size: 14px; }
+}
+
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+.sheet-in { animation: sheetIn .32s cubic-bezier(.32,.72,0,1); }
+@keyframes sheetIn { from { transform: translateY(24px); opacity: 0; } }
+.press { transition: transform .12s cubic-bezier(.22,1,.36,1); }
+.press:active { transform: scale(.98); }
+
+/* Tailored resume: only the resume page prints. */
+#print-resume { display: none; }
+@media print {
+  /* No page margin means no browser date/URL header and footer; the table adds the spacing on every page. */
+  @page { size: A4; margin: 0; }
+  body > *:not(#print-resume) { display: none !important; }
+  #print-resume { display: block !important; color: #1a1a1a; background: #fff; padding: 0 17mm; }
+  #print-resume .print-frame { width: 100%; border-collapse: collapse; }
+  #print-resume .print-frame > * > tr > td { padding: 0; }
+  #print-resume .print-space { height: 13mm; }
+  html, body { background: #fff !important; }
+}
+
+/* KEBS dropdown open animation: fade + zoom from 95% + slide 8px from the trigger side. */
+@keyframes dd-in-bottom { from { opacity: 0; transform: translateY(-8px) scale(.95); } }
+@keyframes dd-in-top { from { opacity: 0; transform: translateY(8px) scale(.95); } }
+@keyframes dd-out { to { opacity: 0; transform: scale(.95); } }
+.dd[data-state=open][data-side=bottom] { animation: dd-in-bottom 200ms var(--ease-power3-out) both; }
+.dd[data-state=open][data-side=top] { animation: dd-in-top 200ms var(--ease-power3-out) both; }
+.dd[data-state=closed] { animation: dd-out 150ms var(--ease-power3-in) both; }

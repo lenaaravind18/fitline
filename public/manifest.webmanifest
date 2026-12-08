@@ -1,0 +1,22 @@
+{
+  "name": "Fitwise: jobs ranked by fit",
+  "short_name": "Fitwise",
+  "description": "Upload your resume once and see live roles ranked by how well they fit you. Free.",
+  "id": "./",
+  "start_url": "./#/",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#17181b",
+  "theme_color": "#17181b",
+  "categories": ["business", "productivity"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Jobs", "url": "./#/jobs", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Tracker", "url": "./#/tracker", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

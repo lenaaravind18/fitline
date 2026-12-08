@@ -1,0 +1,129 @@
+import { Plus, X } from './icons'
+import { useState } from 'react'
+import type { Profile } from '../lib/parse'
+import { searchSkills, SKILL_BY_NAME } from '../lib/skills'
+
+const REGIONS: Profile['regions'][number][] = ['India', 'Remote', 'Anywhere']
+
+export function ProfileEditor({ value, onChange }: { value: Profile; onChange: (p: Profile) => void }) {
+  const [q, setQ] = useState('')
+  const set = <K extends keyof Profile>(k: K, v: Profile[K]) => onChange({ ...value, [k]: v })
+  const suggestions = searchSkills(q, value.skills)
+  const byCat = new Map<string, string[]>()
+  for (const s of value.skills) {
+    const c = SKILL_BY_NAME.get(s)?.category || 'Other'
+    byCat.set(c, [...(byCat.get(c) || []), s])
+  }
+  const add = (s: string) => {
+    if (!value.skills.includes(s)) set('skills', [...value.skills, s])
+    setQ('')
+  }
+
+  return (
+    <div className="space-y-5">
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label="Name" id="pf-name">
+          <input id="pf-name" className="input" value={value.name} onChange={(e) => set('name', e.target.value)} />
+        </Field>
+        <Field label="Role you want" id="pf-role" hint="Drives role alignment, e.g. Data Analyst">
+          <input id="pf-role" className="input" value={value.targetRole} onChange={(e) => set('targetRole', e.target.value)} placeholder="e.g. Backend Engineer" />
+        </Field>
+        <Field label="Years of experience" id="pf-years" hint="Full-time work, internships count as part">
+          <input id="pf-years" type="number" min={0} max={45} step={0.5} className="input" value={value.years} onChange={(e) => set('years', Math.max(0, +e.target.value || 0))} />
+        </Field>
+        <Field label="City" id="pf-city">
+          <input id="pf-city" className="input" value={value.location} onChange={(e) => set('location', e.target.value)} placeholder="e.g. Bengaluru" />
+        </Field>
+      </div>
+
+      <div>
+        <p className="mb-1.5 text-[13px] font-semibold">Where you want to work</p>
+        <div className="flex flex-wrap gap-2">
+          {REGIONS.map((r) => {
+            const on = value.regions.includes(r)
+            return (
+              <button
+                key={r}
+                type="button"
+                aria-pressed={on}
+                onClick={() => {
+                  if (r === 'Anywhere') return set('regions', on ? ['India'] : ['Anywhere'])
+                  const next = on ? value.regions.filter((x) => x !== r) : [...value.regions.filter((x) => x !== 'Anywhere'), r]
+                  set('regions', next.length ? next : ['Anywhere'])
+                }}
+                className={`btn btn-sm ${on ? 'btn-primary' : 'btn-outline'}`}
+              >
+                {r === 'India' ? 'In India' : r === 'Remote' ? 'Remote' : 'Anywhere in the world'}
+              </button>
+            )
+          })}
+        </div>
+      </div>
+
+      <div>
+        <p className="mb-1.5 text-[13px] font-semibold">Alert me about roles at or above <span className="font-mono text-primary">{value.minFit}%</span> fit</p>
+        <input type="range" min={40} max={90} step={5} value={value.minFit} onChange={(e) => set('minFit', +e.target.value)} className="w-full accent-[var(--primary)]" aria-label="Minimum fit for alerts" />
+      </div>
+
+      <div>
+        <div className="mb-1.5 flex items-baseline justify-between">
+          <p className="text-[13px] font-semibold">Skills <span className="font-normal text-muted-foreground">({value.skills.length})</span></p>
+          <p className="text-[12px] text-muted-foreground">Remove anything wrong, add anything we missed</p>
+        </div>
+        <div className="relative mb-3">
+          <input
+            className="input"
+            placeholder="Add a skill, e.g. Kubernetes"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault()
+                if (suggestions[0]) add(suggestions[0].name)
+              }
+            }}
+            aria-label="Add a skill"
+          />
+          {suggestions.length > 0 && (
+            <div className="absolute inset-x-0 top-full z-10 mt-1 rounded-lg bg-popover p-1 shadow-overlay">
+              {suggestions.map((s) => (
+                <button key={s.name} type="button" onClick={() => add(s.name)} className="flex w-full items-center justify-between rounded-md px-2.5 py-1.5 text-left text-[13.5px] hover:bg-muted">
+                  <span className="flex items-center gap-2"><Plus className="size-3.5 text-muted-foreground" />{s.name}</span>
+                  <span className="text-[12px] text-muted-foreground">{s.category}</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+        {value.skills.length === 0 && <p className="text-[13px] text-muted-foreground">No skills yet. Add a few so we can match you.</p>}
+        <div className="space-y-3">
+          {[...byCat.entries()].map(([cat, list]) => (
+            <div key={cat}>
+              <p className="mb-1.5 text-[12.5px] font-medium text-muted-foreground">{cat}</p>
+              <div className="flex flex-wrap gap-1.5">
+                {list.map((s) => (
+                  <span key={s} className="tag tag-neutral !pr-1">
+                    {s}
+                    <button type="button" onClick={() => set('skills', value.skills.filter((x) => x !== s))} className="grid size-4 place-items-center rounded-full hover:bg-muted-hover" aria-label={`Remove ${s}`}>
+                      <X className="size-3" />
+                    </button>
+                  </span>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function Field({ label, id, hint, children }: { label: string; id: string; hint?: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <label htmlFor={id} className="mb-1.5 block text-[13px] font-semibold">{label}</label>
+      {children}
+      {hint && <p className="mt-1 text-[12px] text-muted-foreground">{hint}</p>}
+    </div>
+  )
+}

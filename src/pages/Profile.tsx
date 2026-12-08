@@ -1,0 +1,85 @@
+import { Check, Edit, FileUp } from '../components/icons'
+import { AvatarPicker } from '../components/AvatarPicker'
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { ProfileEditor } from '../components/ProfileEditor'
+import { Avatar, Card, Cover } from '../components/ui'
+import type { Profile as P } from '../lib/parse'
+import { useStore } from '../lib/store'
+
+export function Profile() {
+  const { profile, setProfile, ranked } = useStore()
+  const [draft, setDraft] = useState<P | null>(profile)
+  const [saved, setSaved] = useState(false)
+  const [picking, setPicking] = useState(false)
+  useEffect(() => setDraft(profile), [profile])
+  if (!profile || !draft) return null
+  const dirty = JSON.stringify(draft) !== JSON.stringify(profile)
+
+  return (
+    <div className="pb-tabbar mx-auto max-w-[760px] space-y-3 pt-0 md:px-4 md:pt-5">
+      <Card className="m-flat overflow-hidden">
+        <Cover height={120}>
+          <button type="button" onClick={() => setPicking(true)} className="absolute top-3 right-3 grid size-9 place-items-center rounded-full bg-card/80 text-foreground shadow-raised backdrop-blur transition-colors hover:bg-card" aria-label="Change cover and avatar" title="Change cover"><Edit className="size-4" /></button>
+        </Cover>
+        <div className="relative -mt-12 flex flex-wrap items-end gap-4 px-5 pb-5">
+          <button type="button" onClick={() => setPicking(true)} className="press group relative shrink-0 rounded-full" aria-label="Change avatar" title="Change avatar">
+            <Avatar name={draft.name} size={96} className="ring-4 ring-[var(--card)]" />
+            <span className="absolute right-0 bottom-0 grid size-8 place-items-center rounded-full border-[3px] border-card bg-secondary text-secondary-foreground shadow-raised transition-colors group-hover:bg-muted"><Edit className="size-4" /></span>
+          </button>
+          {picking && <AvatarPicker name={draft.name} onClose={() => setPicking(false)} />}
+          <div className="min-w-0 flex-1 pb-1">
+            <h1 className="text-[22px] leading-tight font-bold">{draft.name}</h1>
+            <p className="text-[13.5px] text-soft">{draft.headline}</p>
+            <p className="text-[12.5px] text-muted-foreground">{draft.fileName ? `From ${draft.fileName}` : ''}{draft.fileName ? ' · ' : ''}{ranked.filter((r) => r.fit.overall >= draft.minFit).length} roles at {draft.minFit}%+ fit</p>
+          </div>
+          <Link to="/welcome" className="btn btn-outline btn-sm"><FileUp className="size-4" />Upload a new resume</Link>
+        </div>
+      </Card>
+
+      {draft.experience.length > 0 && (
+        <Card className="m-flat p-5">
+          <h2 className="mb-3 text-[16px] font-bold">Experience</h2>
+          <ul className="space-y-3">
+            {draft.experience.map((e, i) => (
+              <li key={i} className="flex gap-3">
+                <span className="mt-1 size-2 shrink-0 rounded-full bg-primary" />
+                <div>
+                  <p className="text-[14px] font-semibold">{e.title}</p>
+                  <p className="text-[12.5px] text-muted-foreground">{[e.company, e.from && `${e.from}–${e.to || ''}`].filter(Boolean).join(' · ')}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+          {draft.education.length > 0 && (
+            <>
+              <h3 className="mt-5 mb-2 text-[14px] font-bold">Education</h3>
+              <ul className="space-y-1 text-[13px] text-soft">{draft.education.map((e, i) => <li key={i}>{e}</li>)}</ul>
+            </>
+          )}
+        </Card>
+      )}
+
+      <Card className="m-flat p-5">
+        <h2 className="mb-4 text-[16px] font-bold">What you're looking for</h2>
+        <ProfileEditor value={draft} onChange={(p) => { setDraft(p); setSaved(false) }} />
+      </Card>
+
+      <div className="sticky bottom-[calc(var(--tabbar)+12px)] z-10 flex justify-end gap-2 px-4 md:bottom-4 md:px-0">
+        {dirty && <button type="button" className="btn btn-outline bg-card" onClick={() => setDraft(profile)}>Discard</button>}
+        <button
+          type="button"
+          className="btn btn-primary shadow-lg"
+          disabled={!dirty}
+          onClick={() => {
+            const headline = [draft.targetRole, draft.years ? `${Math.round(draft.years)} yrs` : 'Early career', draft.location].filter(Boolean).join(' · ')
+            setProfile({ ...draft, headline, updatedAt: new Date().toISOString() })
+            setSaved(true)
+          }}
+        >
+          {saved && !dirty ? <><Check className="size-4" />Saved</> : 'Save and re-rank'}
+        </button>
+      </div>
+    </div>
+  )
+}

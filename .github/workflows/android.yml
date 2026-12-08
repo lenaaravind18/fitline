@@ -1,0 +1,50 @@
+name: Android app
+
+# Builds an installable Fitwise APK on GitHub's free runners: no Android Studio needed locally.
+# Run it from the Actions tab ("Run workflow") or by pushing to main.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - run: npm run build
+      - run: npx cap sync android
+      - name: Build APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+      - name: Collect
+        run: |
+          mkdir -p out
+          cp android/app/build/outputs/apk/debug/app-debug.apk out/Fitwise.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Fitwise-android
+          path: out/Fitwise.apk
+      - name: Publish a release (download the APK on your phone from the Releases page)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "android-${{ github.run_number }}" out/Fitwise.apk \
+            --repo "${{ github.repository }}" \
+            --title "Fitwise for Android (build ${{ github.run_number }})" \
+            --notes "Install: open this page on your Android phone, download Fitwise.apk and allow installing from your browser." \
+            --latest

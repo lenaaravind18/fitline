@@ -1,0 +1,174 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { BOARDS, cacheFresh, loadAllJobs, readCache, type FeedStatus, type Job } from './jobs'
+import { rankJobs, type Ranked } from './match'
+import { setNativeTheme } from './native'
+import type { Profile } from './parse'
+
+export const STAGES = ['Saved', 'Applied', 'Interview', 'Offer', 'Closed'] as const
+export type Stage = (typeof STAGES)[number]
+
+export interface Tracked {
+  stage: Stage
+  job: Omit<Job, 'html'>
+  fit?: number
+  note?: string
+  updatedAt: string
+}
+
+interface Store {
+  profile: Profile | null
+  setProfile: (p: Profile | null) => void
+  tracked: Record<string, Tracked>
+  track: (job: Job, stage: Stage | null, fit?: number) => void
+  setNote: (id: string, note: string) => void
+  theme: 'dark' | 'light'
+  toggleTheme: () => void
+  jobs: Job[]
+  feed: FeedStatus[]
+  loading: boolean
+  fetchedAt: number | null
+  refresh: () => void
+  ranked: Ranked[]
+  lastVisit: number
+  hidden: Set<string>
+  hide: (id: string) => void
+}
+
+const Ctx = createContext<Store | null>(null)
+
+// Read once per page load (outside React, so StrictMode's double render can't overwrite it).
+const LAST_VISIT: number = (() => {
+  let prev = Date.now() - 7 * 86400000
+  try {
+    const v = localStorage.getItem('fitline.lastVisit')
+    if (v) prev = +v
+    localStorage.setItem('fitline.lastVisit', String(Date.now()))
+  } catch { /* ignore */ }
+  return prev
+})()
+
+function load<T>(key: string, fallback: T): T {
+  try {
+    const v = localStorage.getItem(key)
+    return v ? (JSON.parse(v) as T) : fallback
+  } catch {
+    return fallback
+  }
+}
+function save(key: string, v: unknown) {
+  try { localStorage.setItem(key, JSON.stringify(v)) } catch { /* storage unavailable */ }
+}
+
+export function StoreProvider({ children }: { children: ReactNode }) {
+  const [profile, setProfileState] = useState<Profile | null>(() => load('fitline.profile', null))
+  const [tracked, setTracked] = useState<Record<string, Tracked>>(() => load('fitline.tracked', {}))
+  const [hiddenArr, setHidden] = useState<string[]>(() => load('fitline.hidden', []))
+  const [theme, setTheme] = useState<'dark' | 'light'>(() => (document.documentElement.classList.contains('light') ? 'light' : 'dark'))
+  const [jobs, setJobs] = useState<Job[]>([])
+  const [fetchedAt, setFetchedAt] = useState<number | null>(null)
+  const [feed, setFeed] = useState<FeedStatus[]>(() => BOARDS.map((board) => ({ board, state: 'loading', count: 0 })))
+  const [loading, setLoading] = useState(true)
+  const lastVisit = LAST_VISIT
+
+  const setProfile = useCallback((p: Profile | null) => {
+    setProfileState(p)
+    if (p) save('fitline.profile', p)
+    else try { localStorage.removeItem('fitline.profile') } catch { /* ignore */ }
+  }, [])
+
+  const track = useCallback((job: Job, stage: Stage | null, fit?: number) => {
+    setTracked((t) => {
+      const next = { ...t }
+      if (!stage) delete next[job.id]
+      else {
+        const { html: _html, ...compact } = job
+        next[job.id] = { stage, job: compact, fit: fit ?? t[job.id]?.fit, note: t[job.id]?.note, updatedAt: new Date().toISOString() }
+      }
+      save('fitline.tracked', next)
+      return next
+    })
+  }, [])
+
+  const setNote = useCallback((id: string, note: string) => {
+    setTracked((t) => {
+      if (!t[id]) return t
+      const next = { ...t, [id]: { ...t[id], note } }
+      save('fitline.tracked', next)
+      return next
+    })
+  }, [])
+
+  const hide = useCallback((id: string) => {
+    setHidden((h) => {
+      const next = [...h, id].slice(-500)
+      save('fitline.hidden', next)
+      return next
+    })
+  }, [])
+
+  const toggleTheme = useCallback(() => {
+    setTheme((t) => {
+      const next = t === 'dark' ? 'light' : 'dark'
+      document.documentElement.classList.toggle('light', next === 'light')
+      document.querySelector('meta[name=theme-color]')?.setAttribute('content', next === 'light' ? '#ffffff' : '#17181b')
+      setNativeTheme(next)
+      try { localStorage.setItem('fitline.theme', next) } catch { /* ignore */ }
+      return next
+    })
+  }, [])
+
+  const abort = useRef<AbortController | null>(null)
+  const refresh = useCallback(() => {
+    abort.current?.abort()
+    const ac = new AbortController()
+    abort.current = ac
+    setLoading(true)
+    let lastPaint = 0
+    loadAllJobs((status, partial) => {
+      setFeed(status)
+      // Show jobs as boards arrive, but don't re-rank on every single board.
+      if (Date.now() - lastPaint > 600 || status.every((s) => s.state !== 'loading')) {
+        lastPaint = Date.now()
+        setJobs(partial)
+      }
+    }, ac.signal)
+      .then((all) => {
+        if (ac.signal.aborted) return
+        setJobs(all)
+        setFetchedAt(Date.now())
+      })
+      .finally(() => { if (!ac.signal.aborted) setLoading(false) })
+  }, [])
+
+  // Show the cached feed at once; fetch a fresh one when it is older than a few hours.
+  useEffect(() => {
+    let live = true
+    readCache().then((c) => {
+      if (!live) return
+      if (c) {
+        setJobs(c.jobs)
+        setFetchedAt(c.at)
+        setFeed(BOARDS.map((board) => ({ board, state: 'ok', count: c.jobs.filter((j) => j.board === board.slug).length })))
+      }
+      if (!cacheFresh(c)) refresh()
+      else setLoading(false)
+    })
+    return () => {
+      live = false
+      abort.current?.abort()
+    }
+  }, [refresh])
+
+  const hidden = useMemo(() => new Set(hiddenArr), [hiddenArr])
+  const ranked = useMemo(() => (profile ? rankJobs(jobs.filter((j) => !hidden.has(j.id)), profile) : []), [jobs, profile, hidden])
+
+  const value: Store = { profile, setProfile, tracked, track, setNote, theme, toggleTheme, jobs, feed, loading, fetchedAt, refresh, ranked, lastVisit, hidden, hide }
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>
+}
+
+// eslint-disable-next-line react-refresh/only-export-components
+export function useStore() {
+  const s = useContext(Ctx)
+  if (!s) throw new Error('useStore outside StoreProvider')
+  return s
+}
