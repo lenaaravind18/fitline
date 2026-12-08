@@ -147,9 +147,9 @@ function PhoneSummary({ strong, saved, applied }: { strong: number; saved: numbe
   if (!profile) return null
   return (
     <div className="px-4 pt-4 md:hidden">
-      <p className="text-[13px] font-semibold text-muted-foreground">{greeting()}</p>
-      <h1 className="truncate text-[26px] leading-tight font-bold tracking-[-0.03em]">{profile.name.split(' ')[0]}</h1>
-      <div className="mt-3 grid grid-cols-3 gap-2">
+      {/* The greeting lives in the top bar on phones */}
+      <h1 className="sr-only">Your matches</h1>
+      <div className="grid grid-cols-3 gap-2">
         <Mini n={strong} label="Matches" to="/jobs" />
         <Mini n={saved} label="Saved" to="/tracker" />
         <Mini n={applied} label="Applied" to="/tracker" />
@@ -158,10 +158,6 @@ function PhoneSummary({ strong, saved, applied }: { strong: number; saved: numbe
   )
 }
 
-function greeting() {
-  const h = new Date().getHours()
-  return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'
-}
 
 function Mini({ n, label, to }: { n: number; label: string; to: string }) {
   const { jobs, loading } = useStore()

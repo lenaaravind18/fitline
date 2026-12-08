@@ -157,6 +157,11 @@ function DesktopHeader() {
 }
 
 /** Phone header: your photo (opens the side menu) and a search pill, like the big job apps. */
+function greeting() {
+  const h = new Date().getHours()
+  return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'
+}
+
 /** Phone title per tab. Sub-screens (Scout, Profile) draw their own back bar instead. */
 const PHONE_TITLES: [RegExp, string][] = [[/^\/jobs/, 'Jobs'], [/^\/tracker/, 'My jobs'], [/^\/alerts/, 'Alerts']]
 
@@ -192,7 +197,12 @@ function PhoneHeader() {
           </form>
         ) : (
           <>
-            {title ? <p className="flex-1 truncate text-[20px] font-bold tracking-[-0.02em]">{title}</p> : <span className="flex flex-1 items-center gap-2"><Logo size={26} /><span className="text-[20px] font-bold tracking-[-0.02em]">Fitwise</span></span>}
+            {title ? <p className="flex-1 truncate text-[20px] font-bold tracking-[-0.02em]">{title}</p> : (
+              <span className="min-w-0 flex-1 leading-tight">
+                <span className="block text-[12px] font-medium text-muted-foreground">{greeting()}</span>
+                <span className="block truncate text-[17px] font-bold tracking-[-0.01em]">{profile?.name && profile.name !== 'You' ? profile.name.split(' ')[0] : 'Welcome'}</span>
+              </span>
+            )}
             {onJobs && <button type="button" onClick={() => setSearching(true)} className="grid size-11 place-items-center rounded-full active:bg-muted" aria-label="Search jobs"><Search className="size-[22px]" /></button>}
           </>
         )}
