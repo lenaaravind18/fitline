@@ -27,7 +27,6 @@ Stack: Vite, React 19, TypeScript, Tailwind 4, HashRouter, Fluent UI icons. Must
 - `SERPER_API_KEY` in Vercel (Settings > Environment Variables) for real LinkedIn contacts.
 - Optional `GEMINI_API_KEY` (free, aistudio.google.com) so Scout can answer free-form questions.
 - Optional Adzuna or Jooble key for TCS, Wipro, Virtusa, Deloitte, EY, KPMG.
-- `LINKEDIN_CLIENT_ID` + `LINKEDIN_CLIENT_SECRET` in Vercel for Sign in with LinkedIn (`api/linkedin.js`, `src/lib/linkedin.ts`): photo, name and email only. LinkedIn app needs the product "Sign In with LinkedIn using OpenID Connect" and the redirect URL https://fitline-nu.vercel.app/api/linkedin. Until then the photo picker shows the manual open-profile-and-save steps.
 
 ## Auto-update
 - Every build writes `dist/version.json` (`vite.config.ts`); `src/lib/update.ts` checks it every 5 min and on return to the screen,
