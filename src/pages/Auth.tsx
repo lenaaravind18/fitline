@@ -29,7 +29,7 @@ export function Start() {
   const liOn = useLinkedInEnabled()
   const liMsg = useLinkedInMessage()
   return (
-    <AuthShell>
+    <AuthShell brand={false}>
       <div className="hidden lg:block">
         <h1 className="text-[40px] leading-[1.08] font-bold tracking-[-0.035em] text-balance">Find the jobs that fit you</h1>
         <p className="mt-3 max-w-[38ch] text-[16px] leading-relaxed text-muted-foreground">Upload your resume once. nxtrole scores every open role for you, shows the skills you match, and finds the people to talk to.</p>
@@ -202,15 +202,17 @@ export function LogIn() {
 
 // ---------- pieces ----------
 
-function AuthShell({ children, back = false }: { children: ReactNode; back?: boolean }) {
+function AuthShell({ children, back = false, brand = true }: { children: ReactNode; back?: boolean; brand?: boolean }) {
   const nav = useNavigate()
   return (
     <div className="min-h-dvh bg-card lg:grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-4 lg:p-4">
       <Showcase />
       <main className="mx-auto flex min-h-dvh w-full max-w-[440px] flex-col px-5 pt-[calc(8px+var(--sat))] pb-[calc(20px+var(--sab))] md:pt-12 lg:min-h-[calc(100dvh-2rem)] lg:justify-center lg:py-10">
-        {back && (
-          <div className="-ml-2 flex h-12 items-center">
-            <button type="button" onClick={() => nav(-1)} aria-label="Back" className="grid size-11 place-items-center rounded-full active:bg-muted"><ArrowLeft className="size-[22px]" /></button>
+        {/* Phones: the brand sits on top of every sign-in screen (wide screens show it on the side panel). */}
+        {(back || brand) && (
+          <div className={`flex h-12 items-center ${back ? '-ml-2' : ''}`}>
+            {back && <button type="button" onClick={() => nav(-1)} aria-label="Back" className="grid size-11 place-items-center rounded-full active:bg-muted lg:-ml-0"><ArrowLeft className="size-[22px]" /></button>}
+            {brand && <Brand size={26} className={`lg:hidden ${back ? 'ml-auto' : ''}`} />}
           </div>
         )}
         {children}

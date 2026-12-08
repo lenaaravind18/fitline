@@ -6,7 +6,7 @@ import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { isFresh } from '../lib/match'
 import { useStore } from '../lib/store'
 import { BellIcon, BriefcaseIcon, HomeIcon, ScoutIcon, TrackerIcon } from './TabIcons'
-import { Avatar, Brand, Cover } from './ui'
+import { Avatar, Brand, Cover, Logo } from './ui'
 import { AvatarPicker } from './AvatarPicker'
 import { RoleTitle } from './RoleSwitch'
 import { logOut, useAccount } from '../lib/account'
@@ -210,6 +210,7 @@ function PhoneHeader() {
               profile ? <RoleTitle size={18} className="min-w-0 flex-1" /> : <p className="flex-1 truncate text-[20px] font-bold tracking-[-0.02em]">nxtrole</p>
             )}
             {onJobs && <button type="button" onClick={() => setSearching(true)} className="grid size-11 place-items-center rounded-full active:bg-muted" aria-label="Search jobs"><Search className="size-[22px]" /></button>}
+            {!title && !onJobs && <NavLink to="/" aria-label="nxtrole home" className="grid size-11 shrink-0 place-items-center"><Logo size={28} /></NavLink>}
           </>
         )}
       </div>
@@ -315,9 +316,10 @@ function PhoneMenu({ onClose }: { onClose: () => void }) {
         )}
       </nav>
 
-      <p className="px-5 pt-4 pb-[calc(20px+var(--sab))] text-[12px] leading-snug text-muted-foreground">
-        Free. Your resume stays on this phone and is never uploaded.
-      </p>
+      <div className="flex items-center gap-3 px-5 pt-4 pb-[calc(20px+var(--sab))]">
+        <Brand size={24} />
+        <p className="text-[12px] leading-snug text-muted-foreground">Free. Your resume stays on this phone and is never uploaded.</p>
+      </div>
     </div>,
     document.body,
   )

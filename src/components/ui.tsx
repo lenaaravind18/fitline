@@ -39,7 +39,16 @@ export function Brand({ size = 28, className = '' }: { size?: number; className?
   return (
     <span className={`inline-flex items-center gap-2 ${className}`}>
       <Logo size={size} />
-      <span className="font-extrabold tracking-[-0.035em]" style={{ fontSize: Math.round(size * 0.68) }}>nxtrole</span>
+      <Wordmark size={Math.round(size * 0.68)} />
+    </span>
+  )
+}
+
+/** The name, set as "nxt" in brand blue and "role" in the text colour: your next role. */
+export function Wordmark({ size = 19, className = '' }: { size?: number; className?: string }) {
+  return (
+    <span className={`font-extrabold tracking-[-0.04em] ${className}`} style={{ fontSize: size }} aria-label="nxtrole">
+      <span aria-hidden="true" className="text-primary">nxt</span><span aria-hidden="true">role</span>
     </span>
   )
 }
