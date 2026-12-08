@@ -262,8 +262,10 @@ body { overscroll-behavior-y: none; }
 @media (min-width: 768px) { .pb-tabbar { padding-bottom: 40px; } }
 
 @media (max-width: 767px) {
-  /* LinkedIn-app feed: cards run edge to edge with a hairline, separated by the page colour. */
-  .m-flat { border-radius: 0; box-shadow: none; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  /* Phone feed: cards sit inset from the screen edge with rounded corners, like the KEBS app. */
+  .m-flat { margin-inline: 12px; border-radius: 16px; }
+  /* Bars that should still run edge to edge (the sticky filter row). */
+  .m-bar { border-radius: 0; box-shadow: none; border-bottom: 1px solid var(--border); }
   .btn { height: 40px; }
   .btn-sm { height: 34px; }
   .input { height: 44px; font-size: 16px; } /* 16px stops iOS zooming into inputs */
@@ -322,3 +324,10 @@ body { overscroll-behavior-y: none; }
 .scout-send:hover:not(:disabled) { transform: scale(1.06); }
 .scout-send:disabled { opacity: .35; }
 .scout-send.stop { background: var(--foreground); color: var(--background); }
+
+/* Phone side menu */
+@keyframes drawerIn { from { transform: translateX(-100%); } }
+@keyframes drawerFade { from { opacity: 0; } }
+.drawer-in { animation: drawerIn .28s cubic-bezier(.2,.8,.2,1); }
+.drawer-fade { animation: drawerFade .2s ease-out; }
+@media (prefers-reduced-motion: reduce) { .drawer-in, .drawer-fade { animation: none; } }

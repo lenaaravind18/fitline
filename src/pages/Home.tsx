@@ -71,10 +71,10 @@ export function Home() {
       </aside>
 
       {/* Center: feed */}
-      <main className="min-w-0 space-y-2 md:space-y-3">
+      <main className="min-w-0 space-y-3">
         <InstallBanner />
         <PhoneSummary strong={strong} saved={t.filter((x) => x.stage === 'Saved').length} applied={t.filter((x) => x.stage !== 'Saved').length} />
-        <Card className="m-flat sticky top-[calc(57px+env(safe-area-inset-top))] z-20 p-3 md:static md:p-4">
+        <Card className="m-bar sticky top-[calc(57px+env(safe-area-inset-top))] z-20 p-3 md:static md:p-4">
           <div className="hidden items-center gap-3 md:flex">
             <Avatar name={profile.name} size={44} />
             <Link to="/scout" className="flex h-11 flex-1 items-center gap-2 rounded-full px-4 text-[13.5px] text-muted-foreground shadow-[inset_0_0_0_1px_var(--input)] hover:bg-muted">
@@ -146,7 +146,7 @@ function PhoneSummary({ strong, saved, applied }: { strong: number; saved: numbe
   const { profile } = useStore()
   if (!profile) return null
   return (
-    <Link to="/profile" className="press flex items-center gap-3 px-4 pt-4 pb-2 md:hidden">
+    <Link to="/profile" className="card press mx-3 mt-3 flex items-center gap-3 p-4 md:hidden">
       <div className="min-w-0 flex-1">
         <p className="truncate text-[20px] leading-tight font-bold tracking-tight">Hi {profile.name.split(' ')[0]}</p>
         <p className="truncate text-[13px] text-muted-foreground">{profile.headline}</p>
