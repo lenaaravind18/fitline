@@ -123,7 +123,7 @@ export function FitRing({ value, size = 52, stroke = 5, label = true }: { value:
       {label && (
         <span className="absolute inset-0 flex items-center justify-center font-mono font-semibold tabular-nums" style={{ fontSize: size * 0.27 }}>
           {value}
-          <span className="text-[0.6em] text-muted-foreground">%</span>
+          <span className="text-muted-foreground" style={{ fontSize: Math.max(9, size * 0.15) }}>%</span>
         </span>
       )}
     </div>

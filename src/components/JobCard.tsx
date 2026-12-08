@@ -83,9 +83,9 @@ export function PhoneJobCard({ r, rank, isNew }: { r: Ranked; rank?: number; isN
         <div className="flex items-start gap-3">
           <CompanyLogo name={job.company} domain={job.domain} size={44} />
           <div className="min-w-0 flex-1">
-            <p className="line-clamp-2 text-[16px] leading-snug font-bold tracking-[-0.01em]">{job.title}</p>
+            <p className="line-clamp-2 text-[16px] leading-snug font-semibold tracking-[-0.01em]">{job.title}</p>
             <p className="truncate text-[14px] text-soft">{job.company}</p>
-            <p className="truncate text-[13px] text-muted-foreground">{job.location}{job.remote && !/remote/i.test(job.location) ? ' · Remote' : ''}</p>
+            <p className="truncate text-[14px] text-muted-foreground">{job.location}{job.remote && !/remote/i.test(job.location) ? ' · Remote' : ''}</p>
           </div>
         </div>
         {fit.matched.length > 0 && (
@@ -98,7 +98,7 @@ export function PhoneJobCard({ r, rank, isNew }: { r: Ranked; rank?: number; isN
 
       <div className="flex items-center gap-2 border-t border-border py-1 pr-1 pl-4">
         <span className={`tag ${FIT_TAG[fitTone(fit.overall)]}`}>{fit.overall}% fit</span>
-        <span className="min-w-0 truncate text-[12.5px] text-muted-foreground">
+        <span className="min-w-0 truncate text-[12px] text-muted-foreground">
           {isNew ? <b className="font-semibold text-primary">New</b> : rank !== undefined && rank < 3 ? `#${rank + 1} for you` : null}
           {(isNew || (rank !== undefined && rank < 3)) && job.postedAt ? ' · ' : ''}
           {job.postedAt && timeAgo(job.postedAt)}
@@ -134,9 +134,9 @@ export function JobRow({ r, active, onSelect }: { r: Ranked; active: boolean; on
     >
       <CompanyLogo name={job.company} domain={job.domain} size={40} />
       <div className="min-w-0 flex-1">
-        <p className={`text-[14.5px] leading-snug font-semibold ${active ? 'text-primary' : ''}`}>{job.title}</p>
-        <p className="truncate text-[13px] text-soft">{job.company}</p>
-        <p className="truncate text-[12.5px] text-muted-foreground">{job.location}</p>
+        <p className={`text-[16px] leading-snug font-semibold tracking-[-0.01em] ${active ? 'text-primary' : ''}`}>{job.title}</p>
+        <p className="truncate text-[14px] text-soft">{job.company}</p>
+        <p className="truncate text-[14px] text-muted-foreground">{job.location}</p>
         <p className="mt-1 flex items-center gap-2 text-[12px] text-muted-foreground">
           {tracked[job.id] && <span className="font-semibold text-primary">{tracked[job.id].stage}</span>}
           {job.postedAt && <span>{timeAgo(job.postedAt)}</span>}
