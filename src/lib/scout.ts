@@ -132,6 +132,10 @@ function parseQuery(text: string, c: Ctx): Query {
   if (company) q.company = company
   const cityWords = new Set(Object.values(CITY_LABELS).flatMap((l) => norm(l).split(' ')))
   q.words = norm(text).split(' ').filter((w) => w.length > 1 && !FILLER.has(w) && !cityWords.has(w) && !/^[\d+\-–.%]+$/.test(w) && !(company && norm(company).split(' ').includes(w)))
+  // "Remote Data Analyst roles" for a Data Analyst means "remote roles in my field", the same set the
+  // Jobs page shows, not a literal title match (which would drop Business Analyst, BI Analyst and so on).
+  const roleWords = new Set(norm(c.profile.targetRole || '').split(' ').filter(Boolean))
+  if (q.words.length && q.words.every((w) => roleWords.has(w))) q.words = []
   return q
 }
 

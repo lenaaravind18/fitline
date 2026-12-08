@@ -464,7 +464,7 @@ function JobsCard({ card, byId, onAsk, onSay, tracked, track, isLast }: CardProp
     setPicked([])
   }
   const dislike = () => {
-    for (const r of chosen) hide(r.job.id)
+    hide(chosen.map((r) => r.job.id))
     setPicked([])
     const n = chosen.length
     onSay(`Got it. I've hidden ${n === 1 ? 'that role' : `those ${n} roles`} and won't show ${n === 1 ? 'it' : 'them'} again. Tell me what to look for instead, or try one of these:`, ['Show remote roles', "What's new for me today?", "Who's hiring people like me?"])

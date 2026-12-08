@@ -105,7 +105,8 @@ export function contactsFrom(text = '') {
 }
 
 export function outreachFor(profile: Profile, job: Job, fit: Fit): ContactTarget[] {
-  const role = coreTitle(job.title)
+  // Tidy half-spaced dashes from job boards: "Analyst -Financial" -> "Analyst – Financial".
+  const role = coreTitle(job.title).replace(/\s+-(?=\S)|(?<=\S)-\s+/g, ' – ')
   const company = job.company
   const fam = job.families[0] || roleFamilies(job.title)[0]
   const managerTitle = MANAGER_BY_FAMILY[fam] || (job.department ? `${job.department} Manager` : 'Hiring Manager')
@@ -164,7 +165,7 @@ export function outreachFor(profile: Profile, job: Job, fit: Fit): ContactTarget
     },
     {
       kind: 'manager',
-      title: `${managerTitle}s at ${company}`,
+      title: `${plural(managerTitle)} at ${company}`,
       why: 'Likely hiring managers for this team. A short, specific note works best.',
       linkedin: linkedinPeople(`${company} ${managerTitle}`),
       google: googleXray(company, managerTitle),
@@ -182,8 +183,8 @@ export function outreachFor(profile: Profile, job: Job, fit: Fit): ContactTarget
     },
     {
       kind: 'peer',
-      title: `${role}s at ${company}`,
-      why: 'People in the same role can tell you about the work and may refer you.',
+      title: `Peers at ${company}`,
+      why: `People working as ${role} can tell you about the work and may refer you.`,
       linkedin: linkedinPeople(`${company} ${role}`),
       google: googleXray(company, role),
       search: { company, role: role },
@@ -223,3 +224,6 @@ export function outreachFor(profile: Profile, job: Job, fit: Fit): ContactTarget
   }
   return out
 }
+
+/** "Analytics Manager" -> "Analytics Managers"; leaves words already ending in s alone. */
+function plural(t: string) { return /s$/i.test(t) ? t : /[^aeiou]y$/i.test(t) ? `${t.slice(0, -1)}ies` : `${t}s` }

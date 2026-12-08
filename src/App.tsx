@@ -1,6 +1,7 @@
 import { HashRouter, Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom'
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { TopNav } from './components/TopNav'
+import { UndoBar } from './components/UndoBar'
 import { StoreProvider, useStore } from './lib/store'
 import { Alerts } from './pages/Alerts'
 import { Home } from './pages/Home'
@@ -13,12 +14,19 @@ import { Welcome } from './pages/Welcome'
 function Shell() {
   const { profile } = useStore()
   const loc = useLocation()
-  useEffect(() => { if (!loc.pathname.startsWith('/jobs')) window.scrollTo(0, 0) }, [loc.pathname])
+  // New tab: start at the top. Back from a job to the Jobs list: keep the place in the list.
+  const prev = useRef(loc.pathname)
+  useEffect(() => {
+    const within = prev.current.startsWith('/jobs') && loc.pathname.startsWith('/jobs')
+    if (!within) window.scrollTo(0, 0)
+    prev.current = loc.pathname
+  }, [loc.pathname])
   if (!profile) return <Navigate to="/welcome" replace />
   return (
     <>
       <TopNav />
       <Outlet />
+      <UndoBar />
     </>
   )
 }

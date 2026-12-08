@@ -31,7 +31,12 @@ interface Store {
   ranked: Ranked[]
   lastVisit: number
   hidden: Set<string>
-  hide: (id: string) => void
+  /** Hides one or more jobs and offers Undo for a few seconds. */
+  hide: (ids: string | string[]) => void
+  /** The last hide, while its Undo is still on screen. */
+  lastHidden: string[] | null
+  undoHide: () => void
+  clearUndo: () => void
 }
 
 const Ctx = createContext<Store | null>(null)
@@ -98,13 +103,23 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     })
   }, [])
 
-  const hide = useCallback((id: string) => {
+  const [lastHidden, setLastHidden] = useState<string[] | null>(null)
+  const hide = useCallback((ids: string | string[]) => {
+    const list = Array.isArray(ids) ? ids : [ids]
     setHidden((h) => {
-      const next = [...h, id].slice(-500)
+      const next = [...h, ...list].slice(-500)
       save('fitline.hidden', next)
       return next
     })
+    setLastHidden(list)
   }, [])
+  const undoHide = useCallback(() => {
+    setLastHidden((last) => {
+      if (last) setHidden((h) => { const next = h.filter((id) => !last.includes(id)); save('fitline.hidden', next); return next })
+      return null
+    })
+  }, [])
+  const clearUndo = useCallback(() => setLastHidden(null), [])
 
   const toggleTheme = useCallback(() => {
     setTheme((t) => {
@@ -187,7 +202,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const hidden = useMemo(() => new Set(hiddenArr), [hiddenArr])
   const ranked = useMemo(() => (profile ? rankJobs(jobs.filter((j) => !hidden.has(j.id)), profile) : []), [jobs, profile, hidden])
 
-  const value: Store = { profile, setProfile, tracked, track, setNote, theme, toggleTheme, jobs, feed, loading, fetchedAt, refresh, ranked, lastVisit, hidden, hide }
+  const value: Store = { profile, setProfile, tracked, track, setNote, theme, toggleTheme, jobs, feed, loading, fetchedAt, refresh, ranked, lastVisit, hidden, hide, lastHidden, undoHide, clearUndo }
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }
 

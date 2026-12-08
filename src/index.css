@@ -514,3 +514,7 @@ body { overscroll-behavior-y: none; }
   h1, h2, h3 { text-wrap: balance; }
   p { text-wrap: pretty; }
 }
+
+/* Snackbar: rises a little and fades in. */
+.snack-in { animation: snackIn .28s cubic-bezier(.32,.72,0,1); }
+@keyframes snackIn { from { transform: translateY(12px); opacity: 0; } }

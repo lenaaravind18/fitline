@@ -140,7 +140,7 @@ export function Jobs() {
     <div className="sticky top-0 z-[1] border-b border-border bg-card px-4 py-3 max-md:static">
       <p className="text-[15px] font-bold">{q ? `“${q}”` : `Top matches for ${profile?.targetRole || 'you'}`}</p>
       <p className="flex items-center gap-1.5 text-[12.5px] text-muted-foreground">
-        {list.length.toLocaleString('en-IN')} results, ranked by fit
+        {!jobs.length && loading ? 'Finding roles for you…' : `${list.length.toLocaleString('en-IN')} results, ranked by fit`}
         {loading && <><Loader2 className="size-3 animate-spin" />updating</>}
       </p>
     </div>
@@ -182,7 +182,7 @@ export function Jobs() {
         <div className="px-4 pt-3 pb-2">
           <p className="text-[17px] font-bold tracking-tight">{q ? `“${q}”` : `Top matches for ${profile?.targetRole || 'you'}`}</p>
           <p className="flex items-center gap-1.5 text-[12.5px] text-muted-foreground">
-            {list.length.toLocaleString('en-IN')} results, ranked by fit
+            {!jobs.length && loading ? 'Finding roles for you…' : `${list.length.toLocaleString('en-IN')} results, ranked by fit`}
             {loading && <><Loader2 className="size-3 animate-spin" />updating</>}
           </p>
         </div>
