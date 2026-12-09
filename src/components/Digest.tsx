@@ -5,7 +5,7 @@ import { buildDigest, hourLabel, markReady, readRemind, saveRemind, useReady } f
 import type { Ranked } from '../lib/match'
 import { isNative, setDailyReminder } from '../lib/native'
 import { useStore } from '../lib/store'
-import { Bell, BellRing, CircleCheckFilled, Sparkles } from './icons'
+import { Bell, BellRing, CircleCheckFilled, Lightbulb } from './icons'
 import { Sheet, SheetOption } from './Sheet'
 import { CompanyLogo } from './ui'
 
@@ -31,7 +31,7 @@ export function DigestRow() {
 
   return (
     <section className="card m-flat flex items-center gap-3 p-3 pl-3.5" aria-label="What needs you today">
-      <span className="grid size-9 shrink-0 place-items-center rounded-full bg-primary-soft text-primary"><Sparkles className="size-[18px]" /></span>
+      <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[var(--tag-amber-bg)] text-[var(--tag-amber-text)]"><Lightbulb className="size-5" /></span>
       <Link to={to} className="min-w-0 flex-1 text-[13.5px] leading-snug">
         <b className="font-semibold">{parts[0]}</b>
         {parts.length > 1 && <span className="text-muted-foreground"> · {parts.slice(1).join(' · ')}</span>}

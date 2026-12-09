@@ -4,6 +4,7 @@ export {
   Add20Regular as Plus,
   Alert20Regular as Bell,
   AlertOn20Regular as BellRing,
+  LightbulbFilament20Filled as Lightbulb,
   ArrowClockwise20Regular as RefreshCw,
   ArrowDownload20Regular as Download,
   ArrowLeft20Regular as ArrowLeft,
