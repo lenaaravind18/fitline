@@ -84,8 +84,8 @@ async function adzuna(q) {
   return pages.flat().filter(Boolean).map((x) => ({
     id: String(x.id),
     title: clean(x.title, 120),
-    company: clean(x.company?.display_name, 60) || undefined,
-    location: [x.location?.display_name, 'India'].filter(Boolean).join(', '),
+    company: clean(x.company?.display_name, 60) || 'Company not named',
+    location: /india/i.test(x.location?.display_name || '') ? x.location.display_name : [x.location?.display_name, 'India'].filter(Boolean).join(', '),
     url: x.redirect_url,
     postedAt: x.created,
     type: x.contract_time ? x.contract_time.replace('_', '-') : undefined,
