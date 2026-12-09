@@ -94,7 +94,7 @@ export function JobDetail({ job, fit, phone = false, rail = false }: { job: Job;
           <li className="flex items-center gap-2"><Briefcase className="size-4 text-muted-foreground" />{[job.type, job.seniority !== 'Mid' ? job.seniority : null, expText].filter(Boolean).join(' · ')}</li>
           {job.department && <li className="flex items-center gap-2"><Building2 className="size-4 text-muted-foreground" />{job.department}</li>}
           <li className="flex items-center gap-2"><MapPin className="size-4 text-muted-foreground" />{job.remote ? 'Remote friendly' : job.india ? 'On-site or hybrid in India' : 'On-site or hybrid'}</li>
-          <li className="flex items-center gap-2"><Clock className="size-4 text-muted-foreground" />First seen {timeAgo(job.firstSeen)} on the company's {job.source === 'remotive' || job.source === 'arbeitnow' ? 'job board listing' : 'careers page'}</li>
+          <li className="flex items-center gap-2"><Clock className="size-4 text-muted-foreground" />First seen {timeAgo(job.firstSeen)} on the company's {job.source === 'remotive' || job.source === 'arbeitnow' || job.source === 'adzuna' ? 'job board listing' : 'careers page'}</li>
         </ul>
 
         <div className={`mt-4 flex flex-wrap items-center gap-2 ${phone ? 'hidden' : ''}`}>

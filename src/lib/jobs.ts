@@ -1,10 +1,12 @@
 ﻿// Live jobs from free, public, key-less job-board APIs (all send CORS headers, so the browser
 // calls them directly: no server, no cost). Greenhouse, Lever and Ashby are the applicant-tracking
-// systems companies use for their careers pages; Remotive and Arbeitnow are open job boards.
+// systems companies use for their careers pages; SmartRecruiters hosts many Indian employers
+// (Swiggy, Bosch, Freshworks); Remotive and Arbeitnow are open job boards; Adzuna is an Indian
+// job aggregator, searched on the server when its key is set.
 
 import { extractSkills, roleFamilies, seniorityOf, SOFT, type Seniority } from './skills'
 
-export type Source = 'greenhouse' | 'lever' | 'ashby' | 'remotive' | 'arbeitnow' | 'workday' | 'ibm'
+export type Source = 'greenhouse' | 'lever' | 'ashby' | 'smartrecruiters' | 'remotive' | 'arbeitnow' | 'workday' | 'ibm' | 'adzuna'
 
 export interface Job {
   id: string
@@ -90,7 +92,48 @@ export const BOARDS: Board[] = [
   wd('adobe', 'Adobe', 'adobe.com', 'adobe.wd5.myworkdayjobs.com', 'adobe', 'external_experienced'),
   wd('nvidia', 'NVIDIA', 'nvidia.com', 'nvidia.wd5.myworkdayjobs.com', 'nvidia', 'NVIDIAExternalCareerSite'),
   wd('mastercard', 'Mastercard', 'mastercard.com', 'mastercard.wd1.myworkdayjobs.com', 'mastercard', 'CorporateCareers'),
+  wd('target', 'Target', 'target.com', 'target.wd5.myworkdayjobs.com', 'target', 'targetcareers'),
+  wd('wellsfargo', 'Wells Fargo', 'wellsfargo.com', 'wf.wd1.myworkdayjobs.com', 'wf', 'WellsFargoJobs'),
+  wd('barclays', 'Barclays', 'barclays.com', 'barclays.wd3.myworkdayjobs.com', 'barclays', 'External_Career_Site_Barclays'),
+  wd('morganstanley', 'Morgan Stanley', 'morganstanley.com', 'ms.wd5.myworkdayjobs.com', 'ms', 'External'),
+  wd('citi', 'Citi', 'citi.com', 'citi.wd5.myworkdayjobs.com', 'citi', '2'),
+  wd('statestreet', 'State Street', 'statestreet.com', 'statestreet.wd1.myworkdayjobs.com', 'statestreet', 'Global'),
+  wd('workday', 'Workday', 'workday.com', 'workday.wd5.myworkdayjobs.com', 'workday', 'Workday'),
+  wd('hp', 'HP', 'hp.com', 'hp.wd5.myworkdayjobs.com', 'hp', 'ExternalCareerSite'),
+  wd('thomsonreuters', 'Thomson Reuters', 'thomsonreuters.com', 'thomsonreuters.wd5.myworkdayjobs.com', 'thomsonreuters', 'External_Career_Site'),
+  wd('autodesk', 'Autodesk', 'autodesk.com', 'autodesk.wd1.myworkdayjobs.com', 'autodesk', 'Ext'),
+  wd('cisco', 'Cisco', 'cisco.com', 'cisco.wd5.myworkdayjobs.com', 'cisco', 'Cisco_Careers'),
+  wd('micron', 'Micron', 'micron.com', 'micron.wd1.myworkdayjobs.com', 'micron', 'External'),
+  wd('analogdevices', 'Analog Devices', 'analog.com', 'analogdevices.wd1.myworkdayjobs.com', 'analogdevices', 'External'),
+  wd('novartis', 'Novartis', 'novartis.com', 'novartis.wd3.myworkdayjobs.com', 'novartis', 'Novartis_Careers'),
+  wd('gsk', 'GSK', 'gsk.com', 'gsk.wd5.myworkdayjobs.com', 'gsk', 'GSKCareers'),
+  wd('pfizer', 'Pfizer', 'pfizer.com', 'pfizer.wd1.myworkdayjobs.com', 'pfizer', 'PfizerCareers'),
   { source: 'ibm', slug: 'ibm', company: 'IBM', domain: 'ibm.com' },
+  // SmartRecruiters: the slug is the part after jobs.smartrecruiters.com/. Only India roles are asked for.
+  { source: 'smartrecruiters', slug: 'Swiggy', company: 'Swiggy', domain: 'swiggy.com' },
+  { source: 'smartrecruiters', slug: 'BoschGroup', company: 'Bosch', domain: 'bosch.com' },
+  { source: 'smartrecruiters', slug: 'Freshworks', company: 'Freshworks', domain: 'freshworks.com' },
+  { source: 'smartrecruiters', slug: 'NielsenIQ', company: 'NielsenIQ', domain: 'nielseniq.com' },
+  { source: 'smartrecruiters', slug: 'Experian', company: 'Experian', domain: 'experian.com' },
+  { source: 'smartrecruiters', slug: 'Wise', company: 'Wise', domain: 'wise.com' },
+  { source: 'smartrecruiters', slug: 'Continental', company: 'Continental', domain: 'continental.com' },
+  { source: 'smartrecruiters', slug: 'Grab', company: 'Grab', domain: 'grab.com' },
+  { source: 'smartrecruiters', slug: 'WesternDigital', company: 'Western Digital', domain: 'westerndigital.com' },
+  { source: 'smartrecruiters', slug: 'Unacademy', company: 'Unacademy', domain: 'unacademy.com' },
+  { source: 'smartrecruiters', slug: 'Cars24', company: 'Cars24', domain: 'cars24.com' },
+  { source: 'smartrecruiters', slug: 'Upstox', company: 'Upstox', domain: 'upstox.com' },
+  { source: 'smartrecruiters', slug: 'Whatfix', company: 'Whatfix', domain: 'whatfix.com' },
+  // More India-heavy careers boards.
+  { source: 'greenhouse', slug: 'razorpaysoftwareprivatelimited', company: 'Razorpay', domain: 'razorpay.com' },
+  { source: 'greenhouse', slug: 'agoda', company: 'Agoda', domain: 'agoda.com' },
+  { source: 'greenhouse', slug: 'toast', company: 'Toast', domain: 'toasttab.com' },
+  { source: 'greenhouse', slug: 'observeai', company: 'Observe.AI', domain: 'observe.ai' },
+  { source: 'greenhouse', slug: 'turing', company: 'Turing', domain: 'turing.com' },
+  { source: 'greenhouse', slug: 'coursera', company: 'Coursera', domain: 'coursera.org' },
+  { source: 'ashby', slug: 'tekion', company: 'Tekion', domain: 'tekion.com' },
+  { source: 'ashby', slug: 'bureau', company: 'Bureau', domain: 'bureau.id' },
+  { source: 'lever', slug: 'fampay', company: 'FamPay', domain: 'famapp.in' },
+  { source: 'adzuna', slug: 'adzuna', company: 'Adzuna', domain: 'adzuna.in' },
   { source: 'remotive', slug: 'remotive', company: 'Remotive', domain: 'remotive.com' },
   { source: 'arbeitnow', slug: 'arbeitnow', company: 'Arbeitnow', domain: 'arbeitnow.com' },
 ]
@@ -172,6 +215,16 @@ function finish(partial: Omit<Job, 'skills' | 'expMin' | 'expMax' | 'seniority' 
   }
 }
 
+/** Runs fn over items, n at a time; a failed item becomes undefined. */
+async function pool<T, R>(items: T[], n: number, fn: (x: T) => Promise<R>): Promise<(R | undefined)[]> {
+  const out: (R | undefined)[] = []
+  let i = 0
+  await Promise.all(Array.from({ length: Math.min(n, items.length) }, async () => {
+    while (i < items.length) { const k = i++; out[k] = await fn(items[k]).catch(() => undefined) }
+  }))
+  return out
+}
+
 async function getJson(url: string, signal?: AbortSignal) {
   const r = await fetch(url, { signal })
   if (!r.ok) throw new Error(`${r.status} ${url}`)
@@ -180,15 +233,34 @@ async function getJson(url: string, signal?: AbortSignal) {
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 async function loadBoard(b: Board, seen: Record<string, string>, fr: boolean, signal?: AbortSignal, query = ''): Promise<Job[]> {
-  if (b.source === 'workday' || b.source === 'ibm') {
+  if (b.source === 'workday' || b.source === 'ibm' || b.source === 'adzuna') {
     // These are searched, not listed in full: without a target role there's nothing to ask for.
     if (!query) return []
     const qs = new URLSearchParams({ kind: b.source, q: query, ...(b.host ? { host: b.host, tenant: b.tenant!, site: b.site! } : {}) })
     const d = await getJson(`${API}/api/bigco?${qs}`, signal)
+    const prefix = { ibm: 'ib', adzuna: 'az', workday: 'wd' }[b.source]
     return (d.jobs as any[]).map((x) => ({
-      ...finish({ id: `${b.source === 'ibm' ? 'ib' : 'wd'}-${b.slug}-${x.id}`, source: b.source, title: x.title, company: b.company, domain: b.domain, location: x.location || '', url: x.url, postedAt: x.postedAt, type: x.type, department: x.department, text: htmlToText(x.html || ''), board: b.slug }, seen, fr),
+      ...finish({ id: `${prefix}-${b.slug}-${x.id}`, source: b.source, title: x.title, company: x.company || b.company, domain: x.company ? undefined : b.domain, location: x.location || '', url: x.url, postedAt: x.postedAt, type: x.type, department: x.department, text: htmlToText(x.html || ''), board: b.slug }, seen, fr),
       html: x.html,
     }))
+  }
+  if (b.source === 'smartrecruiters') {
+    // The list has no description, so read the details of the first 40 (most recent) India roles.
+    const base = `https://api.smartrecruiters.com/v1/companies/${b.slug}/postings`
+    const qs = new URLSearchParams({ country: 'in', limit: '100', ...(query ? { q: query } : {}) })
+    const d = await getJson(`${base}?${qs}`, signal)
+    const list = (d.content as any[]).slice(0, 40)
+    const details = await pool(list, 6, (x) => getJson(`${base}/${x.id}`, signal))
+    return list.map((x, i) => {
+      const det = details[i]
+      const s = det?.jobAd?.sections || {}
+      const html = ['jobDescription', 'qualifications', 'additionalInformation'].map((k) => s[k]?.text ? `${s[k].title ? `<h3>${s[k].title}</h3> ` : ''}${s[k].text}` : '').join('')
+      const loc = x.location || {}
+      return {
+        ...finish({ id: `sr-${b.slug}-${x.id}`, source: 'smartrecruiters', title: x.name, company: b.company, domain: b.domain, location: loc.fullLocation || [loc.city, 'India'].filter(Boolean).join(', '), url: det?.postingUrl || `https://jobs.smartrecruiters.com/${b.slug}/${x.id}`, postedAt: x.releasedDate, type: x.typeOfEmployment?.label, department: x.department?.label || x.function?.label, text: htmlToText(html) || `${x.function?.label || ''} ${x.experienceLevel?.label || ''}`, remoteHint: loc.remote, board: b.slug }, seen, fr),
+        html,
+      }
+    })
   }
   if (b.source === 'greenhouse') {
     const d = await getJson(`https://boards-api.greenhouse.io/v1/boards/${b.slug}/jobs?content=true`, signal)
@@ -340,7 +412,13 @@ export async function loadDescription(job: Job): Promise<string> {
     const lists = (x.lists || []).map((l: { text: string; content: string }) => `<h3>${l.text}</h3><ul>${l.content}</ul>`).join('')
     return `${x.description || ''}${lists}${x.additional || ''}`
   }
-  if (job.source === 'workday' || job.source === 'ibm') {
+  if (job.source === 'smartrecruiters') {
+    const id = job.id.slice(`sr-${job.board}-`.length)
+    const d = await getJson(`https://api.smartrecruiters.com/v1/companies/${job.board}/postings/${id}`)
+    const s = d.jobAd?.sections || {}
+    return ['jobDescription', 'qualifications', 'additionalInformation'].map((k) => s[k]?.text ? `${s[k].title ? `<h3>${s[k].title}</h3> ` : ''}${s[k].text}` : '').join('')
+  }
+  if (job.source === 'workday' || job.source === 'ibm' || job.source === 'adzuna') {
     // The server already fetched these with full text; ask again (served from the edge cache).
     const b = BOARDS.find((x) => x.slug === job.board)
     if (b) {

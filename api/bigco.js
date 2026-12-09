@@ -1,10 +1,11 @@
 // GET /api/bigco?kind=workday&host=accenture.wd103.myworkdayjobs.com&tenant=accenture&site=AccentureCareers&q=Product%20Designer
 // GET /api/bigco?kind=ibm&q=Product%20Designer
+// GET /api/bigco?kind=adzuna&q=Product%20Designer  (Adzuna India; needs ADZUNA_APP_ID and ADZUNA_APP_KEY)
 // Large employers publish jobs on Workday or their own search API. Those don't allow browser
 // requests from other sites, so this function fetches them and returns India roles for one search.
 // Results are cached at Vercel's edge for six hours, so each company is asked rarely.
 
-const ALLOWED = [/^https:\/\/fitline-nu\.vercel\.app$/, /^https:\/\/fitline-[\w-]+-lena-aravinds-projects\.vercel\.app$/, /^https?:\/\/localhost(:\d+)?$/, /^capacitor:\/\/localhost$/]
+const ALLOWED = [/^https:\/\/(fitline-nu|nxtrole-app)\.vercel\.app$/, /^https:\/\/fitline-[\w-]+-lena-aravinds-projects\.vercel\.app$/, /^https?:\/\/localhost(:\d+)?$/, /^capacitor:\/\/localhost$/]
 const WD_HOST = /^[a-z0-9-]+\.wd\d{1,3}\.myworkdayjobs\.com$/
 const clean = (s, n = 80) => String(s || '').replace(/[\n\r"]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n)
 const UA = { 'User-Agent': 'Mozilla/5.0 (compatible; nxtrole job search)', Accept: 'application/json' }
@@ -69,6 +70,30 @@ async function ibm(q) {
   }))
 }
 
+// Adzuna gathers Indian job boards and company sites. Free key: developer.adzuna.com.
+async function adzuna(q) {
+  const id = process.env.ADZUNA_APP_ID, key = process.env.ADZUNA_APP_KEY
+  if (!id || !key) return []
+  const esc = (t) => String(t || '').replace(/[<>&]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' })[c])
+  const pages = await pool([1, 2], 2, async (p) => {
+    const r = await fetch(`https://api.adzuna.com/v1/api/jobs/in/search/${p}?${new URLSearchParams({ app_id: id, app_key: key, what: q, results_per_page: '50', 'content-type': 'application/json' })}`, { headers: UA })
+    if (!r.ok) throw new Error(`adzuna ${r.status}`)
+    return (await r.json()).results || []
+  })
+  if (!pages[0]) throw new Error('adzuna failed')
+  return pages.flat().filter(Boolean).map((x) => ({
+    id: String(x.id),
+    title: clean(x.title, 120),
+    company: clean(x.company?.display_name, 60) || undefined,
+    location: [x.location?.display_name, 'India'].filter(Boolean).join(', '),
+    url: x.redirect_url,
+    postedAt: x.created,
+    type: x.contract_time ? x.contract_time.replace('_', '-') : undefined,
+    department: x.category?.label,
+    html: `<p>${esc(x.description)}</p>`,
+  }))
+}
+
 export default async function handler(req, res) {
   const origin = req.headers.origin || ''
   if (ALLOWED.some((r) => r.test(origin))) { res.setHeader('Access-Control-Allow-Origin', origin); res.setHeader('Vary', 'Origin') }
@@ -83,6 +108,8 @@ export default async function handler(req, res) {
       jobs = await workday(host, tenant, site, q)
     } else if (req.query.kind === 'ibm') {
       jobs = await ibm(q)
+    } else if (req.query.kind === 'adzuna') {
+      jobs = await adzuna(q)
     } else return res.status(400).json({ error: 'unknown kind' })
     res.setHeader('Cache-Control', 'public, s-maxage=21600, stale-while-revalidate=86400')
     return res.status(200).json({ jobs })

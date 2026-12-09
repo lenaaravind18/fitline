@@ -285,7 +285,7 @@ function FeedStatus() {
       <p className="text-[13px] text-soft"><b className="font-mono text-foreground">{jobs.length.toLocaleString('en-IN')}</b> roles from {ok} sources</p>
       <p className="mt-0.5 text-[12px] text-muted-foreground">{loading ? 'Checking careers pages…' : fetchedAt ? `Updated ${timeAgo(new Date(fetchedAt).toISOString())}` : ''}</p>
       <div className="mt-3 flex items-center gap-3 text-[12px] text-muted-foreground">
-        <span className="flex items-center gap-1"><CircleCheck className="size-3.5 text-success" />Careers pages · Workday · IBM</span>
+        <span className="flex items-center gap-1"><CircleCheck className="size-3.5 text-success" />Careers pages · Workday · SmartRecruiters</span>
       </div>
       {failed.length > 0 && !loading && (
         <p className="mt-2 flex items-start gap-1 text-[12px] text-muted-foreground"><TriangleAlert className="mt-0.5 size-3.5 shrink-0 text-warning" />{failed.map((f) => f.board.company).join(', ')} didn't respond this time.</p>
