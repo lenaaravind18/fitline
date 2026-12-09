@@ -1,6 +1,7 @@
 // Explainable fit score: Skills 45%, Experience 25%, Role alignment 30%.
 import type { Job } from './jobs'
 import { allRoles, expandRole, profileFamilies, type Profile } from './parse'
+import { belowFloor, belowLevel, KEEP_DAYS, untrusted } from './screen'
 import { norm, type Seniority } from './skills'
 
 /** The job is the kind of role you do or want (same track, or your core job title). */
@@ -130,7 +131,7 @@ export function inRegions(job: Job, regions: Profile['regions']) {
 
 const DAY = 86400000
 /** Roles posted longer ago than this are left out: careers pages keep filled and evergreen listings for months. */
-export const MAX_AGE_DAYS = 180
+export const MAX_AGE_DAYS = KEEP_DAYS
 /** How long a role counts as new. */
 export const NEW_DAYS = 14
 
@@ -147,15 +148,38 @@ export function isFresh(job: Job, since: number) {
 /** Older posts sink below recent ones of similar fit; the fit shown is unchanged. */
 function agePenalty(job: Job) {
   const d = ageDays(job)
-  return d <= 30 ? 0 : d <= 60 ? 3 : d <= 90 ? 6 : 10
+  return d <= 21 ? 0 : d <= 35 ? 2 : 4
+}
+
+/** Passes the checks a careful job hunter runs first: recent, a named employer with no fees, not below your level or your lowest pay. */
+export function passesScreen(job: Job, p: Profile) {
+  return ageDays(job) <= MAX_AGE_DAYS && !untrusted(job) && !belowLevel(job, p.years) && !belowFloor(job, p.minPay)
+}
+
+/** Roles that span two of your tracks (design and code, say) rank a little higher than ones that use only one. */
+function spanLift(job: Job, ctx: MatchContext) {
+  return job.families.filter((f) => ctx.families.has(f)).length >= 2 ? 4 : 0
+}
+
+/** How many postings the checks left out, and why. */
+export function screenedOut(jobs: Job[], p: Profile) {
+  let old = 0, trust = 0, junior = 0, pay = 0
+  for (const j of jobs) {
+    if (!inRegions(j, p.regions)) continue
+    if (ageDays(j) > MAX_AGE_DAYS) old++
+    else if (untrusted(j)) trust++
+    else if (belowLevel(j, p.years)) junior++
+    else if (belowFloor(j, p.minPay)) pay++
+  }
+  return { old, trust, junior, pay }
 }
 
 export function rankJobs(jobs: Job[], p: Profile): Ranked[] {
   const ctx = contextFor(p)
   return jobs
-    .filter((j) => inRegions(j, p.regions) && ageDays(j) <= MAX_AGE_DAYS)
+    .filter((j) => inRegions(j, p.regions) && passesScreen(j, p))
     .map((job) => ({ job, fit: scoreJob(job, ctx) }))
-    .sort((a, b) => b.fit.overall - agePenalty(b.job) - (a.fit.overall - agePenalty(a.job)) || ageDays(a.job) - ageDays(b.job))
+    .sort((a, b) => b.fit.overall - agePenalty(b.job) + spanLift(b.job, ctx) - (a.fit.overall - agePenalty(a.job) + spanLift(a.job, ctx)) || ageDays(a.job) - ageDays(b.job))
 }
 
 export function fitTone(n: number): 'green' | 'amber' | 'neutral' {

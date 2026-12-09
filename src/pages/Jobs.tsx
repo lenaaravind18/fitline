@@ -12,7 +12,7 @@ import type { Job } from '../lib/jobs'
 import type { Fit } from '../lib/match'
 import { Bone } from '../components/Skeletons'
 import { Empty } from '../components/ui'
-import { ageDays, contextFor, inRegions, isFresh, MAX_AGE_DAYS, scoreJob, type Ranked } from '../lib/match'
+import { contextFor, inRegions, isFresh, passesScreen, scoreJob, type Ranked } from '../lib/match'
 import { norm } from '../lib/skills'
 import { useStore } from '../lib/store'
 import { CITY_LABELS, inCity, setCity, useCity } from '../lib/city'
@@ -48,7 +48,7 @@ export function Jobs() {
   const base: Ranked[] = useMemo(() => {
     if (!everywhere || !profile) return ranked
     const ctx = contextFor(profile)
-    return jobs.filter((j) => !inRegions(j, profile.regions) && ageDays(j) <= MAX_AGE_DAYS).map((job) => ({ job, fit: scoreJob(job, ctx) })).concat(ranked).sort((a, b) => b.fit.overall - a.fit.overall)
+    return jobs.filter((j) => !inRegions(j, profile.regions) && passesScreen(j, profile)).map((job) => ({ job, fit: scoreJob(job, ctx) })).concat(ranked).sort((a, b) => b.fit.overall - a.fit.overall)
   }, [everywhere, ranked, jobs, profile])
 
   // Jobs for your roles: all of them, or the one picked in the role chip.

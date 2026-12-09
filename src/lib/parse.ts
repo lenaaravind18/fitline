@@ -16,6 +16,12 @@ export interface Profile {
   education: string[]
   regions: ('India' | 'Remote' | 'Anywhere')[]
   minFit: number
+  /** Current CTC, in lakhs a year. Optional; also fills application forms. */
+  ctc?: number
+  /** Lowest pay you'd accept, in lakhs a year: roles that state less are left out. */
+  minPay?: number
+  /** Notice period, as forms ask it ("Immediate", "30 days"…). */
+  notice?: string
   fileName?: string
   /** The resume's own text, kept on the device to build job-specific versions. */
   resumeText?: string

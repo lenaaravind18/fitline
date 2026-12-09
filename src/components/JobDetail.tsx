@@ -1,4 +1,4 @@
-import { Bookmark, BookmarkCheck, Briefcase, Building2, Clock, MapPin, Plus } from './icons'
+import { Bookmark, BookmarkCheck, Briefcase, Building2, Clock, MapPin, Money, Plus, TriangleAlert } from './icons'
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { loadDescription, type Job } from '../lib/jobs'
@@ -11,6 +11,8 @@ import { CopyDescription } from './CopyDescription'
 import { Select } from './Dropdown'
 import { DescriptionSkeleton } from './Skeletons'
 import { Bar, CompanyLogo, FitRing } from './ui'
+import { useFlags } from '../lib/flags'
+import { lpa } from '../lib/screen'
 
 const ALLOWED = new Set(['P', 'UL', 'OL', 'LI', 'H1', 'H2', 'H3', 'H4', 'H5', 'STRONG', 'B', 'EM', 'I', 'BR', 'A', 'DIV', 'SPAN', 'U'])
 
@@ -63,6 +65,7 @@ export function useDescription(job: Job) {
 export function JobDetail({ job, fit, phone = false, rail = false }: { job: Job; fit: Fit; phone?: boolean; rail?: boolean }) {
   const { tracked, track, profile, setProfile } = useStore()
   const { html, descState } = useDescription(job)
+  const flags = useFlags(job)
   const t = tracked[job.id]
   // ?apply=1 (from a role Scout shortlisted) opens the application straight away.
   const [params, setParams] = useSearchParams()
@@ -101,6 +104,8 @@ export function JobDetail({ job, fit, phone = false, rail = false }: { job: Job;
           <li className="flex items-center gap-2"><Briefcase className="size-4 text-muted-foreground" />{[job.type, job.seniority !== 'Mid' ? job.seniority : null, expText].filter(Boolean).join(' · ')}</li>
           {job.department && <li className="flex items-center gap-2"><Building2 className="size-4 text-muted-foreground" />{job.department}</li>}
           <li className="flex items-center gap-2"><MapPin className="size-4 text-muted-foreground" />{job.remote ? 'Remote friendly' : job.india ? 'On-site or hybrid in India' : 'On-site or hybrid'}</li>
+          {job.pay && <li className="flex items-center gap-2"><Money className="size-4 text-muted-foreground" />{job.pay[0] === job.pay[1] ? lpa(job.pay[0]) : `${lpa(job.pay[0]).replace(' LPA', '')}–${lpa(job.pay[1])}`}</li>}
+          {flags.map((f) => <li key={f.label} className="flex items-start gap-2 text-[var(--tag-amber-text)]"><TriangleAlert className="mt-0.5 size-4 shrink-0" /><span><b className="font-semibold">{f.label}.</b> {f.why}.</span></li>)}
           <li className="flex items-center gap-2"><Clock className="size-4 text-muted-foreground" />First seen {timeAgo(job.firstSeen)} on the company's {job.source === 'remotive' || job.source === 'arbeitnow' || job.source === 'adzuna' ? 'job board listing' : 'careers page'}</li>
         </ul>
 

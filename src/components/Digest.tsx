@@ -1,53 +1,13 @@
-// Scout's to-do row on Home, and the shortlist picker shared with the Scout chat.
-import { useMemo, useState } from 'react'
+// The shortlist picker used in the Scout chat, and the daily reminder button (Android).
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { buildDigest, hourLabel, markReady, readRemind, saveRemind, useReady } from '../lib/digest'
+import { hourLabel, markReady, readRemind, saveRemind } from '../lib/digest'
 import type { Ranked } from '../lib/match'
-import { isNative, setDailyReminder } from '../lib/native'
+import { setDailyReminder } from '../lib/native'
 import { useStore } from '../lib/store'
-import { Bell, BellRing, CircleCheckFilled, Lightbulb } from './icons'
+import { Bell, BellRing, CircleCheckFilled } from './icons'
 import { Sheet, SheetOption } from './Sheet'
 import { CompanyLogo } from './ui'
-
-/**
- * Home, Best fit tab: one slim row that only shows when there's something to act on —
- * new strong matches (Shortlist), roles ready to apply, or follow-ups due.
- */
-export function DigestRow() {
-  const { profile, ranked, tracked, lastVisit, jobs } = useStore()
-  const readyIds = useReady()
-  const [picking, setPicking] = useState(false)
-  const d = useMemo(() => (profile ? buildDigest(ranked, profile, tracked, lastVisit, readyIds) : null), [ranked, profile, tracked, lastVisit, readyIds])
-  if (!profile || !d || !jobs.length) return null
-  const n = { fresh: d.fresh.length, ready: d.ready.length, due: d.due.length }
-  if (!n.fresh && !n.ready && !n.due) return null
-
-  const parts = [
-    n.fresh && `${n.fresh} new at ${profile.minFit}%+`,
-    n.ready && `${n.ready} ready to apply`,
-    n.due && `${n.due} follow-up${n.due === 1 ? '' : 's'} due`,
-  ].filter(Boolean) as string[]
-  const to = n.fresh ? '/alerts' : '/tracker'
-
-  return (
-    <section className="card m-flat flex items-center gap-3 p-3 pl-3.5" aria-label="What needs you today">
-      <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[var(--tag-amber-bg)] text-[var(--tag-amber-text)]"><Lightbulb className="size-5" /></span>
-      <Link to={to} className="min-w-0 flex-1 text-[13.5px] leading-snug">
-        <b className="font-semibold">{parts[0]}</b>
-        {parts.length > 1 && <span className="text-muted-foreground"> · {parts.slice(1).join(' · ')}</span>}
-      </Link>
-      {isNative && <ReminderButton role={profile.targetRole || ''} />}
-      {n.fresh > 0 ? (
-        <button type="button" className="btn btn-primary btn-sm shrink-0" onClick={() => setPicking(true)}>Shortlist</button>
-      ) : n.ready > 0 ? (
-        <Link to="/tracker" className="btn btn-primary btn-sm shrink-0">Apply</Link>
-      ) : (
-        <Link to="/scout?q=Who%20should%20I%20follow%20up%20with%3F" className="btn btn-outline btn-sm shrink-0">Draft</Link>
-      )}
-      {picking && <ShortlistSheet picks={d.picks} onClose={() => setPicking(false)} />}
-    </section>
-  )
-}
 
 /** Tick the roles you want; Scout saves them to My jobs and marks them ready to apply. */
 export function ShortlistPicker({ picks, onDone }: { picks: Ranked[]; onDone?: (n: number) => void }) {
@@ -100,20 +60,9 @@ export function ShortlistPicker({ picks, onDone }: { picks: Ranked[]; onDone?: (
   )
 }
 
-function ShortlistSheet({ picks, onClose }: { picks: Ranked[]; onClose: () => void }) {
-  return (
-    <Sheet title="Shortlist with Scout" onClose={onClose}>
-      <div className="px-2 pb-3">
-        <p className="px-2 pb-2 text-[13px] text-soft">Untick any you don't want. Scout gets a tailored resume, cover letter and form answers ready for each.</p>
-        <ShortlistPicker picks={picks} />
-      </div>
-    </Sheet>
-  )
-}
-
 const HOURS = [7, 8, 9, 10, 12, 18, 20]
 
-function ReminderButton({ role }: { role: string }) {
+export function ReminderButton({ role }: { role: string }) {
   const [r, setR] = useState(readRemind)
   const [open, setOpen] = useState(false)
   const [msg, setMsg] = useState('')

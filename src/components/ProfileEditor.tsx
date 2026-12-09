@@ -5,6 +5,7 @@ import { canonicalRole, searchRoles, suggestRoles } from '../lib/roles'
 import { searchSkills, SKILL_BY_NAME, SKILLS_BY_CATEGORY, type SkillCategory } from '../lib/skills'
 
 const REGIONS: Profile['regions'][number][] = ['India', 'Remote', 'Anywhere']
+const NOTICE = ['Immediate', '15 days', '30 days', '60 days', '90 days']
 
 export function ProfileEditor({ value, onChange }: { value: Profile; onChange: (p: Profile) => void }) {
   const [q, setQ] = useState('')
@@ -65,6 +66,25 @@ export function ProfileEditor({ value, onChange }: { value: Profile; onChange: (
             )
           })}
         </div>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label="Current CTC (LPA)" id="pf-ctc" hint="Roles that say they pay less get a flag">
+          <input id="pf-ctc" type="number" inputMode="decimal" min={0} max={300} step={0.5} className="input" value={value.ctc ?? ''} placeholder="e.g. 9" onChange={(e) => set('ctc', e.target.value === '' ? undefined : Math.max(0, +e.target.value))} />
+        </Field>
+        <Field label="Lowest pay you'd accept (LPA)" id="pf-minpay" hint="Roles that say they pay less are left out">
+          <input id="pf-minpay" type="number" inputMode="decimal" min={0} max={300} step={0.5} className="input" value={value.minPay ?? ''} placeholder="Optional" onChange={(e) => set('minPay', e.target.value === '' ? undefined : Math.max(0, +e.target.value))} />
+        </Field>
+      </div>
+
+      <div>
+        <p className="mb-1.5 text-[13px] font-semibold">Notice period</p>
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Notice period">
+          {NOTICE.map((n) => (
+            <button key={n} type="button" aria-pressed={value.notice === n} onClick={() => set('notice', value.notice === n ? undefined : n)} className="m-choice">{n}</button>
+          ))}
+        </div>
+        <p className="mt-1 text-[12px] text-muted-foreground">Roles that want immediate joiners get a flag. Pay and notice also fill application forms, and stay on this device.</p>
       </div>
 
       <div>

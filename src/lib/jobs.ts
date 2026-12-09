@@ -4,6 +4,7 @@
 // (Swiggy, Bosch, Freshworks); Remotive and Arbeitnow are open job boards; Adzuna is an Indian
 // job aggregator, searched on the server when its key is set.
 
+import { payRange, trustIssue, wantsImmediate } from './screen'
 import { extractSkills, roleFamilies, seniorityOf, SOFT, type Seniority } from './skills'
 
 export type Source = 'greenhouse' | 'lever' | 'ashby' | 'smartrecruiters' | 'remotive' | 'arbeitnow' | 'workday' | 'ibm' | 'adzuna'
@@ -29,6 +30,12 @@ export interface Job {
   expMax?: number
   seniority: Seniority
   families: string[]
+  /** Why the posting can't be trusted (no named employer, a fee, gig pay), read from its full text. */
+  trust?: string
+  /** Pay range the posting states, in lakhs a year. */
+  pay?: [number, number]
+  /** Asks for immediate joiners. */
+  immediate?: boolean
   /** Plain-text excerpt kept in the cache; the full description is loaded on demand. */
   excerpt: string
   /** Full HTML description, only in memory. */
@@ -188,7 +195,7 @@ export function cleanLocation(l: string) {
   return [...new Map(parts.map((p) => [p.toLowerCase(), p])).values()].join(" · ")
 }
 
-function finish(partial: Omit<Job, 'skills' | 'expMin' | 'expMax' | 'seniority' | 'families' | 'excerpt' | 'india' | 'remote' | 'remoteIndia' | 'firstSeen'> & { text: string; remoteHint?: boolean }, seen: Record<string, string>, firstRun = false): Job {
+function finish(partial: Omit<Job, 'skills' | 'expMin' | 'expMax' | 'seniority' | 'families' | 'excerpt' | 'india' | 'remote' | 'remoteIndia' | 'firstSeen' | 'trust' | 'pay' | 'immediate'> & { text: string; remoteHint?: boolean }, seen: Record<string, string>, firstRun = false): Job {
   const { text, remoteHint, ...j } = partial
   j.location = cleanLocation(j.location)
   const full = `${j.title}. ${text}`
@@ -212,6 +219,9 @@ function finish(partial: Omit<Job, 'skills' | 'expMin' | 'expMax' | 'seniority' 
     families: roleFamilies(j.title),
     excerpt: text.slice(0, 420),
     firstSeen,
+    trust: trustIssue(j.company, j.title, text),
+    pay: payRange(text),
+    immediate: wantsImmediate(text) || undefined,
   }
 }
 

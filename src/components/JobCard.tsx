@@ -4,7 +4,19 @@ import type { Ranked } from '../lib/match'
 import { fitTone, isFresh, timeAgo } from '../lib/match'
 import { useIsPhone } from '../lib/useMedia'
 import { useStore } from '../lib/store'
+import type { Job } from '../lib/jobs'
+import { useFlags } from '../lib/flags'
 import { CompanyLogo, FitRing } from './ui'
+
+function Flags({ job, className = '' }: { job: Job; className?: string }) {
+  const flags = useFlags(job)
+  if (!flags.length) return null
+  return (
+    <span className={`flex flex-wrap gap-1.5 ${className}`}>
+      {flags.map((f) => <span key={f.label} className={`tag tag-${f.tone}`} title={f.why}>{f.label}</span>)}
+    </span>
+  )
+}
 
 /** A feed post: one matched job with the "why" up front, like a LinkedIn update. */
 export function JobPost({ r, rank }: { r: Ranked; rank?: number }) {
@@ -24,6 +36,7 @@ export function JobPost({ r, rank }: { r: Ranked; rank?: number }) {
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             {rank !== undefined && rank < 3 && <span className="text-[12px] font-medium text-muted-foreground">#{rank + 1} for you</span>}
             {isNew && <span className="tag tag-blue">New</span>}
+            <Flags job={job} />
           </div>
           <Link to={`/jobs/${encodeURIComponent(job.id)}`} className="mt-0.5 block text-[16px] leading-snug font-bold tracking-tight hover:text-primary hover:underline">
             {job.title}
@@ -95,6 +108,7 @@ export function PhoneJobCard({ r, rank, isNew }: { r: Ranked; rank?: number; isN
             <span className="min-w-0 truncate"><b className="font-semibold text-foreground">{fit.matched.length} of {total} skills</b> match · {fit.matched.slice(0, 3).join(', ')}</span>
           </p>
         )}
+        <Flags job={job} className="mt-2.5" />
       </Link>
 
       <div className="flex items-center gap-2 border-t border-border py-1 pr-1 pl-4">
@@ -143,6 +157,7 @@ export function JobRow({ r, active, onSelect }: { r: Ranked; active: boolean; on
           {job.postedAt && <span>{timeAgo(job.postedAt)}</span>}
           {fit.matched.length > 0 && <span>· {fit.matched.length} skills match</span>}
         </p>
+        <Flags job={job} className="mt-1.5" />
       </div>
       <FitRing value={fit.overall} size={42} stroke={4} />
     </button>

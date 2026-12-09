@@ -1,4 +1,5 @@
 import { createContext, startTransition, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { saveAnswer } from './apply'
 import { BOARDS, cacheFresh, cleanLocation, loadAllJobs, readCache, roleQuery, TTL, type FeedStatus, type Job } from './jobs'
 import { rankJobs, type Ranked } from './match'
 import { setNativeTheme } from './native'
@@ -86,7 +87,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const setProfile = useCallback((p: Profile | null) => {
     setProfileState(p)
-    if (p) save('fitline.profile', p)
+    if (p) {
+      save('fitline.profile', p)
+      // The same answers application forms ask for, so they're typed once.
+      if (p.ctc) saveAnswer('currentSalary', `${p.ctc} LPA`)
+      if (p.notice) saveAnswer('noticePeriod', p.notice)
+    }
     else try { localStorage.removeItem('fitline.profile') } catch { /* ignore */ }
   }, [])
 

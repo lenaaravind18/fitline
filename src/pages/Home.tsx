@@ -1,12 +1,11 @@
 import { Bookmark, CircleCheck, Loader2, Clock, MapPin, Plus, RefreshCw, Sparkles, Send, SlidersHorizontal, TriangleAlert } from '../components/icons'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { DigestRow } from '../components/Digest'
 import { InstallBanner } from '../components/InstallBanner'
 import { JobPost } from '../components/JobCard'
 import { FeedSkeleton, NumberBone, SideListSkeleton } from '../components/Skeletons'
 import { Avatar, Card, CompanyLogo, Cover, Empty, SectionTitle } from '../components/ui'
-import { ageDays, timeAgo } from '../lib/match'
+import { ageDays, screenedOut, timeAgo } from '../lib/match'
 import { roleFamilies, SKILL_BY_NAME, type SkillCategory } from '../lib/skills'
 import { useStore } from '../lib/store'
 import { CITY_OPTIONS, inCity, setCity, useCity } from '../lib/city'
@@ -97,8 +96,6 @@ export function Home() {
             <Select variant="chip" size="sm" className="m-pill" sheet={phone} multiple label="Experience" value={exp} onChange={(v) => { setExp(v); setShown(PAGE) }} options={EXP_OPTIONS} active={exp !== 'any'} icon={<Clock />} align="end" />
           </div>
         </Card>
-
-        {filter === 'Best fit' && <DigestRow />}
 
         <div className="flex items-center gap-3 px-4 text-[12px] text-muted-foreground md:px-1">
           <span className="h-px flex-1 bg-border" />
@@ -267,8 +264,10 @@ function TopCompanies() {
 }
 
 function FeedStatus() {
-  const { feed, loading, refresh, fetchedAt, jobs } = useStore()
+  const { feed, loading, refresh, fetchedAt, jobs, profile } = useStore()
   const ok = feed.filter((f) => f.state === 'ok').length
+  const out = useMemo(() => (profile ? screenedOut(jobs, profile) : null), [jobs, profile])
+  const why = out ? ([[out.old, 'older than 45 days'], [out.trust, 'no named employer, fees or gig pay'], [out.junior, 'below your level'], [out.pay, 'below your lowest pay']] as const).filter(([n]) => n > 0) : []
   const failed = feed.filter((f) => f.state === 'error')
   return (
     <Card className="p-4">
@@ -280,6 +279,9 @@ function FeedStatus() {
       <div className="mt-3 flex items-center gap-3 text-[12px] text-muted-foreground">
         <span className="flex items-center gap-1"><CircleCheck className="size-3.5 text-success" />Careers pages · Workday · SmartRecruiters</span>
       </div>
+      {why.length > 0 && (
+        <p className="mt-2 text-[12px] text-muted-foreground">Left out {why.map(([n, w]) => `${n.toLocaleString('en-IN')} ${w}`).join(', ')}.</p>
+      )}
       {failed.length > 0 && !loading && (
         <p className="mt-2 flex items-start gap-1 text-[12px] text-muted-foreground"><TriangleAlert className="mt-0.5 size-3.5 shrink-0 text-warning" />{failed.map((f) => f.board.company).join(', ')} didn't respond this time.</p>
       )}
