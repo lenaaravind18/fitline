@@ -1,7 +1,7 @@
 import { Bookmark, CircleCheck, Loader2, Clock, MapPin, Plus, RefreshCw, Sparkles, Send, SlidersHorizontal, TriangleAlert } from '../components/icons'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { DigestCard } from '../components/Digest'
+import { DigestRow } from '../components/Digest'
 import { InstallBanner } from '../components/InstallBanner'
 import { JobPost } from '../components/JobCard'
 import { FeedSkeleton, NumberBone, SideListSkeleton } from '../components/Skeletons'
@@ -98,7 +98,7 @@ export function Home() {
           </div>
         </Card>
 
-        {filter === 'Best fit' && <DigestCard />}
+        {filter === 'Best fit' && <DigestRow />}
 
         <div className="flex items-center gap-3 px-4 text-[12px] text-muted-foreground md:px-1">
           <span className="h-px flex-1 bg-border" />

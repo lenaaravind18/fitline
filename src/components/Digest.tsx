@@ -1,4 +1,4 @@
-// Scout's daily digest on Home, and the shortlist picker shared with the Scout chat.
+// Scout's to-do row on Home, and the shortlist picker shared with the Scout chat.
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { buildDigest, hourLabel, markReady, readRemind, saveRemind, useReady } from '../lib/digest'
@@ -9,84 +9,43 @@ import { Bell, BellRing, CircleCheckFilled, Sparkles } from './icons'
 import { Sheet, SheetOption } from './Sheet'
 import { CompanyLogo } from './ui'
 
-const today = () => new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'short' })
-
-export function DigestCard() {
+/**
+ * Home, Best fit tab: one slim row that only shows when there's something to act on —
+ * new strong matches (Shortlist), roles ready to apply, or follow-ups due.
+ */
+export function DigestRow() {
   const { profile, ranked, tracked, lastVisit, jobs } = useStore()
   const readyIds = useReady()
   const [picking, setPicking] = useState(false)
   const d = useMemo(() => (profile ? buildDigest(ranked, profile, tracked, lastVisit, readyIds) : null), [ranked, profile, tracked, lastVisit, readyIds])
   if (!profile || !d || !jobs.length) return null
-  const top = d.picks.slice(0, 3)
-  const quiet = !d.fresh.length && !d.due.length && !d.ready.length
+  const n = { fresh: d.fresh.length, ready: d.ready.length, due: d.due.length }
+  if (!n.fresh && !n.ready && !n.due) return null
+
+  const parts = [
+    n.fresh && `${n.fresh} new at ${profile.minFit}%+`,
+    n.ready && `${n.ready} ready to apply`,
+    n.due && `${n.due} follow-up${n.due === 1 ? '' : 's'} due`,
+  ].filter(Boolean) as string[]
+  const to = n.fresh ? '/alerts' : '/tracker'
 
   return (
-    <section className="card m-flat overflow-hidden" aria-label="Scout's daily digest">
-      <header className="flex items-center gap-3 px-4 pt-4">
-        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-primary-soft text-primary"><Sparkles className="size-[18px]" /></span>
-        <div className="min-w-0 flex-1">
-          <h2 className="text-[15px] leading-tight font-bold">Your daily digest</h2>
-          <p className="text-[12.5px] text-muted-foreground">{today()}</p>
-        </div>
-        {isNative && <ReminderButton role={profile.targetRole || ''} />}
-      </header>
-
-      <div className="mt-3 grid grid-cols-3 gap-2 px-4">
-        <Stat to="/alerts" n={d.fresh.length} label={`new at ${profile.minFit}%+`} />
-        <Stat to="/tracker" n={d.due.length} label={d.due.length === 1 ? 'follow-up due' : 'follow-ups due'} tone={d.due.length ? 'warn' : undefined} />
-        <Stat to="/tracker" n={d.ready.length} label="ready to apply" tone={d.ready.length ? 'good' : undefined} />
-      </div>
-
-      {quiet && !top.length ? (
-        <p className="px-4 pt-3 pb-4 text-[13px] text-soft">Nothing new above {profile.minFit}% fit today. Scout checks every careers page again each time you open nxtrole.</p>
+    <section className="card m-flat flex items-center gap-3 p-3 pl-3.5" aria-label="What needs you today">
+      <span className="grid size-9 shrink-0 place-items-center rounded-full bg-primary-soft text-primary"><Sparkles className="size-[18px]" /></span>
+      <Link to={to} className="min-w-0 flex-1 text-[13.5px] leading-snug">
+        <b className="font-semibold">{parts[0]}</b>
+        {parts.length > 1 && <span className="text-muted-foreground"> · {parts.slice(1).join(' · ')}</span>}
+      </Link>
+      {isNative && <ReminderButton role={profile.targetRole || ''} />}
+      {n.fresh > 0 ? (
+        <button type="button" className="btn btn-primary btn-sm shrink-0" onClick={() => setPicking(true)}>Shortlist</button>
+      ) : n.ready > 0 ? (
+        <Link to="/tracker" className="btn btn-primary btn-sm shrink-0">Apply</Link>
       ) : (
-        <>
-          {top.length > 0 && (
-            <>
-              <p className="px-4 pt-4 text-[12px] font-semibold text-muted-foreground">{d.picksAreNew ? 'New today' : 'Your best open matches'}</p>
-              <ul className="mt-1">
-                {top.map((r) => <PickRow key={r.job.id} r={r} />)}
-              </ul>
-            </>
-          )}
-          <div className="flex flex-wrap items-center gap-2 border-t border-border px-4 py-3">
-            {d.picks.length > 0 && (
-              <button type="button" className="btn btn-primary btn-sm" onClick={() => setPicking(true)}>
-                Shortlist {d.picks.length > 1 ? `top ${Math.min(5, d.picks.length)}` : 'it'}
-              </button>
-            )}
-            {d.ready.length > 0 && <Link to="/tracker" className="btn btn-outline btn-sm">Apply to {d.ready.length} ready</Link>}
-            {d.due.length > 0 && <Link to="/scout?q=Who%20should%20I%20follow%20up%20with%3F" className="btn btn-ghost btn-sm">Draft follow-ups</Link>}
-          </div>
-        </>
+        <Link to="/scout?q=Who%20should%20I%20follow%20up%20with%3F" className="btn btn-outline btn-sm shrink-0">Draft</Link>
       )}
       {picking && <ShortlistSheet picks={d.picks} onClose={() => setPicking(false)} />}
     </section>
-  )
-}
-
-function Stat({ to, n, label, tone }: { to: string; n: number; label: string; tone?: 'warn' | 'good' }) {
-  const color = tone === 'warn' ? 'text-[var(--tag-amber-text)]' : tone === 'good' ? 'text-success' : 'text-foreground'
-  return (
-    <Link to={to} className="press rounded-xl bg-muted/60 px-3 py-2.5 hover:bg-muted">
-      <b className={`block font-mono text-[20px] leading-none font-semibold ${color}`}>{n}</b>
-      <span className="mt-1 block text-[11.5px] leading-tight text-muted-foreground">{label}</span>
-    </Link>
-  )
-}
-
-function PickRow({ r }: { r: Ranked }) {
-  return (
-    <li>
-      <Link to={`/jobs/${encodeURIComponent(r.job.id)}`} className="flex items-center gap-3 px-4 py-2 hover:bg-card-hover">
-        <CompanyLogo name={r.job.company} domain={r.job.domain} size={34} />
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-[13.5px] font-semibold">{r.job.title}</span>
-          <span className="block truncate text-[12px] text-muted-foreground">{r.job.company} · {r.job.location}</span>
-        </span>
-        <span className="font-mono text-[12.5px] font-semibold text-success">{r.fit.overall}%</span>
-      </Link>
-    </li>
   )
 }
 
@@ -166,8 +125,8 @@ function ReminderButton({ role }: { role: string }) {
   }
   return (
     <>
-      <button type="button" onClick={() => { setMsg(''); setOpen(true) }} className={`btn btn-sm ${r.on ? 'btn-outline' : 'btn-ghost'} shrink-0`} aria-label={r.on ? `Daily reminder at ${hourLabel(r.hour)}` : 'Set a daily reminder'}>
-        {r.on ? <BellRing className="size-4 text-primary" /> : <Bell className="size-4" />}{r.on ? hourLabel(r.hour) : 'Remind me'}
+      <button type="button" onClick={() => { setMsg(''); setOpen(true) }} className={`btn btn-sm btn-ghost shrink-0 px-2 ${r.on ? 'text-primary' : 'text-muted-foreground'}`} title={r.on ? `Reminder at ${hourLabel(r.hour)}` : 'Daily reminder'} aria-label={r.on ? `Daily reminder at ${hourLabel(r.hour)}` : 'Set a daily reminder'}>
+        {r.on ? <BellRing className="size-[18px]" /> : <Bell className="size-[18px]" />}
       </button>
       {open && (
         <Sheet title="Daily reminder" onClose={() => setOpen(false)}>
