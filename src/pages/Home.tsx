@@ -1,10 +1,10 @@
-import { Bookmark, CircleCheck, Loader2, Clock, MapPin, Plus, RefreshCw, Sparkles, Send, SlidersHorizontal, TriangleAlert, BellRing } from '../components/icons'
+import { Bookmark, CircleCheck, Loader2, Clock, MapPin, Plus, RefreshCw, Sparkles, Send, SlidersHorizontal, TriangleAlert } from '../components/icons'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { DigestCard } from '../components/Digest'
 import { InstallBanner } from '../components/InstallBanner'
 import { JobPost } from '../components/JobCard'
 import { FeedSkeleton, NumberBone, SideListSkeleton } from '../components/Skeletons'
-import { useNewMatches } from '../components/TopNav'
 import { Avatar, Card, CompanyLogo, Cover, Empty, SectionTitle } from '../components/ui'
 import { ageDays, timeAgo } from '../lib/match'
 import { roleFamilies, SKILL_BY_NAME, type SkillCategory } from '../lib/skills'
@@ -25,7 +25,6 @@ export function Home() {
   const phone = useIsPhone()
   const [filter, setFilter] = useState<Filter>('Best fit')
   const [shown, setShown] = useState(PAGE)
-  const newMatches = useNewMatches()
   const city = useCity()
   const exp = useExp()
   const roleView = useRoleView()
@@ -99,13 +98,7 @@ export function Home() {
           </div>
         </Card>
 
-        {newMatches.length > 0 && filter === 'Best fit' && (
-          <Link to="/alerts" className="card m-flat press flex items-center gap-3 p-3.5 hover:bg-card-hover">
-            <span className="grid size-9 place-items-center rounded-full bg-primary-soft text-primary"><BellRing className="size-[18px]" /></span>
-            <span className="flex-1 text-[13.5px]"><b>{newMatches.length} new role{newMatches.length === 1 ? '' : 's'}</b> at {profile.minFit}%+ fit since your last visit</span>
-            <span className="text-[13px] font-semibold text-primary">See them</span>
-          </Link>
-        )}
+        {filter === 'Best fit' && <DigestCard />}
 
         <div className="flex items-center gap-3 px-4 text-[12px] text-muted-foreground md:px-1">
           <span className="h-px flex-1 bg-border" />

@@ -7,6 +7,7 @@ import { ArrowLeft, ArrowRight, Briefcase, Check, ChevronDown, Copy, Edit, MapPi
 import { KaisOrb } from '../components/Orb'
 import { ArrowUp20Filled, Mic20Regular, History20Regular, ThumbLike20Regular, ThumbLike20Filled, ThumbDislike20Regular, ThumbDislike20Filled, Compose20Regular, Stop20Filled, Flash20Filled, ArrowDown20Regular, ThumbDislike16Regular } from '@fluentui/react-icons'
 import { ApplySheet } from '../components/ApplySheet'
+import { ShortlistPicker } from '../components/Digest'
 import { ContactRow, CopyButton } from '../components/ApplyKit'
 import { cityOf } from '../lib/people'
 import { useDescription } from '../components/JobDetail'
@@ -406,6 +407,10 @@ function ScoutCard(p: CardProps) {
   if (card.type === 'gaps') return <GapsCard items={card.items} of={card.of} profile={p.profile} />
   if (card.type === 'market') return <MarketCard companies={card.companies} cities={card.cities} onAsk={p.onAsk} />
   if (card.type === 'followups') return <FollowupsCard ids={card.ids} {...p} />
+  if (card.type === 'shortlist') {
+    const picks = card.ids.map((id) => byId.get(id)).filter(Boolean) as Ranked[]
+    return picks.length ? <div className="scout-card"><ShortlistPicker picks={picks} /></div> : <Gone />
+  }
   const r = byId.get(card.jobId)
   if (!r) return <Gone />
   if (card.type === 'apply') return <ApplyCard r={r} {...p} />

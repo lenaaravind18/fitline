@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Notification icon: a white "next" chevron, as Android tints status-bar icons itself. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M6.3,4.3a1.5,1.5 0,0 1,2.1 0l6.6,6.6a1.5,1.5 0,0 1,0 2.1l-6.6,6.6a1.5,1.5 0,1 1,-2.1 -2.1L11.9,12 6.3,6.4a1.5,1.5 0,0 1,0 -2.1z M13.3,4.3a1.5,1.5 0,0 1,2.1 0l6.6,6.6a1.5,1.5 0,0 1,0 2.1l-6.6,6.6a1.5,1.5 0,1 1,-2.1 -2.1L18.9,12 13.3,6.4a1.5,1.5 0,0 1,0 -2.1z" />
+</vector>

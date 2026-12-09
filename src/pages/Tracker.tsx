@@ -1,8 +1,9 @@
-import { ChevronLeft, ChevronRight, ExternalLink, KanbanSquare, Trash2 } from '../components/icons'
+import { ChevronLeft, ChevronRight, CircleCheckFilled, ExternalLink, KanbanSquare, Trash2 } from '../components/icons'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CompanyLogo, Empty } from '../components/ui'
 import type { Job } from '../lib/jobs'
+import { useReady } from '../lib/digest'
 import { timeAgo } from '../lib/match'
 import { STAGES, useStore, type Stage, type Tracked } from '../lib/store'
 import { useIsPhone } from '../lib/useMedia'
@@ -102,6 +103,7 @@ export function Tracker() {
 function TrackCard({ id, t, onDrag, prev, next, onMove, onRemove }: { id: string; t: Tracked; onDrag: (id: string | null) => void; prev?: Stage; next?: Stage; onMove: (s: Stage) => void; onRemove: () => void }) {
   const { setNote } = useStore()
   const [noteOpen, setNoteOpen] = useState(false)
+  const ready = useReady().includes(id) && t.stage === 'Saved'
   return (
     <article draggable={!('ontouchstart' in window)} onDragStart={() => onDrag(id)} onDragEnd={() => onDrag(null)} className="card cursor-grab p-3 active:cursor-grabbing max-md:!rounded-2xl max-md:p-4">
       <div className="flex gap-2.5">
@@ -113,6 +115,13 @@ function TrackCard({ id, t, onDrag, prev, next, onMove, onRemove }: { id: string
         {t.fit !== undefined && <span className="font-mono text-[12px] font-semibold text-success">{t.fit}%</span>}
       </div>
       {t.note && !noteOpen && <p className="mt-2 rounded-md bg-muted px-2 py-1.5 text-[12px] text-soft">{t.note}</p>}
+      {ready && (
+        <div className="mt-2 flex items-center gap-2 rounded-md bg-[var(--tag-green-bg)] px-2.5 py-2 text-[12px] text-[var(--tag-green-text)]">
+          <CircleCheckFilled className="size-4 shrink-0" />
+          <span className="flex-1">Ready: resume, cover letter and answers prepared</span>
+          <Link to={`/jobs/${encodeURIComponent(id)}?apply=1`} className="font-semibold underline underline-offset-2">Apply</Link>
+        </div>
+      )}
       <Nudge t={t} />
       {noteOpen && (
         <textarea autoFocus rows={2} className="input mt-2 text-[12.5px]" defaultValue={t.note} placeholder="Recruiter name, next step, salary…" onBlur={(e) => { setNote(id, e.target.value.trim()); setNoteOpen(false) }} aria-label="Note" />

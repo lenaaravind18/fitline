@@ -4,6 +4,7 @@
 import { useSyncExternalStore } from 'react'
 import type { Answers } from './apply'
 import { CITIES, CITY_LABELS, inCity } from './city'
+import { buildDigest } from './digest'
 import { inYears } from './experience'
 import { isFresh, onTrack, type Ranked } from './match'
 import type { Profile } from './parse'
@@ -20,6 +21,7 @@ export type Card =
   | { type: 'prep'; jobId: string; questions: string[] }
   | { type: 'contacts'; jobId: string }
   | { type: 'letter'; jobId: string }
+  | { type: 'shortlist'; ids: string[] }
 
 export interface Msg {
   role: 'user' | 'ai'
@@ -81,6 +83,7 @@ const mine = (c: Ctx) => c.ranked.filter((r) => onTrack(r.fit))
 
 export const STARTERS = [
   "What's new for me today?",
+  'Shortlist my top matches',
   'Remote design roles posted this week',
   'Design roles for 2–4 years experience',
   'Senior roles in Bengaluru above 80% fit',
@@ -268,8 +271,23 @@ function brief(c: Ctx): Reply {
     text: lines.join('\n'),
     card: top.length ? { type: 'jobs', ids: top.map((r) => r.job.id), total: fresh.length || strong.length } : undefined,
     patch: { lastJobs: top.map((r) => r.job.id) },
-    follow: [top[0] ? 'Apply to the first one' : 'Show remote roles', due.length ? 'Who should I follow up with?' : 'Which skills should I learn next?', "Who's hiring people like me?"],
+    follow: [top[0] ? 'Shortlist my top matches' : 'Show remote roles', top[0] ? 'Apply to the first one' : "Who's hiring people like me?", due.length ? 'Who should I follow up with?' : 'Which skills should I learn next?'],
     steps: ['Checking every careers page for new roles', `Scoring them against your resume`, 'Looking at your applications'],
+  }
+}
+
+/** Scout picks the roles worth applying to; you tick the ones to keep and they're saved, ready to apply. */
+function shortlist(c: Ctx): Reply {
+  const d = buildDigest(c.ranked, c.profile, c.tracked, c.lastVisit, [])
+  if (!d.picks.length) return { text: `Nothing open is above your ${c.profile.minFit}% bar right now, so there's nothing to shortlist. Lower your minimum fit in your profile, or ask me again tomorrow.`, follow: ["What's new for me today?", 'Which skills should I learn next?'] }
+  const n = d.picks.length
+  const lead = d.picksAreNew ? `**${n}** new ${n === 1 ? 'role clears' : 'roles clear'}` : `Nothing new today, but these **${n}** open ${n === 1 ? 'role clears' : 'roles clear'}`
+  return {
+    text: `${lead} your ${c.profile.minFit}% bar. ${n === 1 ? "I've ticked it." : `I've ticked the top ${Math.min(5, n)}.`} Untick any you don't want, then tap **Shortlist**: I'll save them to My jobs with a tailored resume, cover letter and form answers ready for each. Nothing is sent until you apply.`,
+    card: { type: 'shortlist', ids: d.picks.map((r) => r.job.id) },
+    patch: { lastJobs: d.picks.slice(0, 5).map((r) => r.job.id) },
+    follow: ['Apply to the first one', 'Who should I follow up with?'],
+    steps: ['Checking every careers page for new roles', `Keeping roles at ${c.profile.minFit}%+ fit you haven't saved`, 'Ranking them by fit'],
   }
 }
 
@@ -344,6 +362,8 @@ export function respond(text: string, c: Ctx): Reply {
   if (inFlow) return inFlow
 
   if (/^(hi|hello|hey|good (morning|afternoon|evening)|yo)\b/.test(t) || /\b(brief|what'?s new|anything new|updates?|today for me|morning)\b/.test(t)) return brief(c)
+
+  if (/\b(shortlist|short-list|short list|auto[- ]?apply|prepare (my )?applications?)\b/.test(t)) return shortlist(c)
 
   if (/\b(apply|applying)\b/.test(t)) {
     const r = jobFrom(text, c)

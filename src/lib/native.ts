@@ -20,3 +20,32 @@ export async function setupNative(theme: 'dark' | 'light') {
     else history.back()
   })
 }
+
+const REMINDER_ID = 9001
+
+/**
+ * Schedules (or cancels) Scout's daily reminder on the phone. Returns 'ok', 'denied' when notifications
+ * are blocked, or 'old-app' when the installed app predates reminders.
+ */
+export async function setDailyReminder(on: boolean, hour: number, role: string): Promise<'ok' | 'denied' | 'old-app' | 'web'> {
+  if (!isNative) return 'web'
+  try {
+    const { LocalNotifications } = await import('@capacitor/local-notifications')
+    await LocalNotifications.cancel({ notifications: [{ id: REMINDER_ID }] }).catch(() => {})
+    if (!on) return 'ok'
+    const perm = await LocalNotifications.requestPermissions()
+    if (perm.display !== 'granted') return 'denied'
+    await LocalNotifications.schedule({
+      notifications: [{
+        id: REMINDER_ID,
+        title: 'Your nxtrole digest is ready',
+        body: `See today's new ${role || 'job'} matches and anything due a follow-up.`,
+        schedule: { on: { hour, minute: 0 }, allowWhileIdle: true },
+        smallIcon: 'ic_stat_nxtrole',
+      }],
+    })
+    return 'ok'
+  } catch {
+    return 'old-app'
+  }
+}

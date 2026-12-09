@@ -1,5 +1,6 @@
 import { Bookmark, BookmarkCheck, Briefcase, Building2, Clock, MapPin, Plus } from './icons'
 import { useEffect, useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { loadDescription, type Job } from '../lib/jobs'
 import type { Fit } from '../lib/match'
 import { timeAgo } from '../lib/match'
@@ -63,7 +64,13 @@ export function JobDetail({ job, fit, phone = false, rail = false }: { job: Job;
   const { tracked, track, profile, setProfile } = useStore()
   const { html, descState } = useDescription(job)
   const t = tracked[job.id]
-  const [applying, setApplying] = useState(false)
+  // ?apply=1 (from a role Scout shortlisted) opens the application straight away.
+  const [params, setParams] = useSearchParams()
+  const [applying, setApplyingState] = useState(() => params.get('apply') === '1')
+  const setApplying = (on: boolean) => {
+    setApplyingState(on)
+    if (!on && params.has('apply')) setParams({}, { replace: true })
+  }
 
   const safe = useMemo(() => (html ? sanitize(html) : ''), [html])
 
